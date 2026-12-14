@@ -60,7 +60,7 @@ identity tables and inserts its own test roles and users.
 ```bash
 # 1. API on :5180 using the throwaway database (raise the per-IP rate limits for the test run)
 ConnectionStrings__DefaultConnection="Host=localhost;Database=lawms_e2e;Username=...;Password=..." \
-RateLimits__LoginPerIpPerMinute=500 RateLimits__RefreshPerIpPerMinute=500 \
+DevelopmentSeed__Enabled=false RateLimits__LoginPerIpPerMinute=500 RateLimits__RefreshPerIpPerMinute=500 \
 dotnet run --project API --urls http://localhost:5180
 
 # 2. Tests (they start ng serve themselves)
