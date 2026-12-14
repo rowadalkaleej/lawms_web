@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, ElementRef, computed, inject, viewChild } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
+import { MatBottomSheet } from '@angular/material/bottom-sheet';
 import { MatButtonModule } from '@angular/material/button';
 import { MatMenuModule } from '@angular/material/menu';
 import { ActivatedRoute, NavigationEnd, NavigationStart, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
@@ -11,9 +12,11 @@ import { LanguageService } from '../core/i18n/language.service';
 import { TranslatePipe } from '../core/i18n/translate.pipe';
 import { IconComponent } from '../core/ui/icon.component';
 import { LogoComponent } from '../core/ui/logo.component';
-import { NAV, visibleNav } from './nav';
+import { MoreSheetComponent } from './more-sheet.component';
+import { NAV, PHONE_TAB_COUNT, PHONE_TAB_ROUTES, RAIL_COUNT, RAIL_ROUTES, primaryItems, urlIn, visibleNav } from './nav';
 import { PageCrumb } from './page-crumb';
 import { SidePanelComponent } from './side-panel/side-panel.component';
+import { Viewport } from './viewport';
 
 @Component({
   selector: 'lawms-shell',
@@ -28,11 +31,26 @@ export class ShellComponent {
   private readonly router = inject(Router);
   private readonly route = inject(ActivatedRoute);
   protected readonly language = inject(LanguageService);
+  protected readonly viewport = inject(Viewport);
+  private readonly sheet = inject(MatBottomSheet);
 
   protected readonly user = this.store.user;
   protected readonly initial = this.store.initial;
   protected readonly nav = computed(() => visibleNav((p) => this.store.has(p)));
   protected readonly crumbExtra = inject(PageCrumb).extra;
+  private readonly url = toSignal(
+    this.router.events.pipe(
+      filter((e) => e instanceof NavigationEnd),
+      map(() => this.router.url),
+    ),
+    { initialValue: this.router.url },
+  );
+  /** Phone tab bar and tablet rail: the main sections; "More" holds the rest and lights up on their pages. */
+  protected readonly tabItems = computed(() => primaryItems(this.nav(), PHONE_TAB_ROUTES, PHONE_TAB_COUNT));
+  protected readonly tabMoreActive = computed(() => !urlIn(this.url(), this.tabItems()) && urlIn(this.url(), this.nav().flatMap((g) => g.items)));
+  protected readonly railItems = computed(() => primaryItems(this.nav(), RAIL_ROUTES, RAIL_COUNT));
+  protected readonly railHasMore = computed(() => this.nav().flatMap((g) => g.items).length > this.railItems().length);
+  protected readonly railMoreActive = computed(() => !urlIn(this.url(), this.railItems()) && urlIn(this.url(), this.nav().flatMap((g) => g.items)));
   private readonly scroll = viewChild.required<ElementRef<HTMLElement>>('scroll');
   protected readonly displayName = computed(() => {
     const u = this.user();
@@ -74,6 +92,10 @@ export class ShellComponent {
       // The page scrolls inside the content area, not the window, so reset it on each new page.
       if (e instanceof NavigationEnd) this.scroll().nativeElement.scrollTop = 0;
     });
+  }
+
+  protected openMore(): void {
+    this.sheet.open(MoreSheetComponent, { panelClass: 'lawms-more-sheet', autoFocus: 'first-tabbable' });
   }
 
   protected logout(): void {

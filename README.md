@@ -74,7 +74,7 @@ LAWMS_E2E_DB=postgresql://user:pass@localhost:5432/lawms_e2e npm run e2e
 ```
 src/app/
   core/       auth (session, store, interceptor, guards, directives), http, i18n, ui (icons, logo, pattern)
-  layout/     shell: floating sidebar menu, breadcrumb, resizable side panel (opens a record's full-page route)
+  layout/     shell: floating sidebar (desktop), navy rail (tablets/foldables), bottom tab bar + "more" sheet (phones); resizable side panel, a bottom sheet on phones (opens a record's full-page route)
   features/   auth (login, forgot, reset, change password), profile, admin (users, roles & matrix)
   shared/     status pages (403, 404, coming soon)
 e2e/          Playwright tests and their test-data setup

@@ -63,3 +63,23 @@ export function visibleNav(has: (p: string) => boolean): NavGroup[] {
     items: g.items.filter((i) => (!i.permission || has(i.permission)) && (!i.anyPermission || i.anyPermission.some(has))),
   })).filter((g) => g.items.length > 0);
 }
+
+/** Phone tab bar: these first, filled up from the menu order when the user cannot see one of them. */
+export const PHONE_TAB_ROUTES = ['/overview', '/inbox', '/tasks', '/admin/users'];
+export const PHONE_TAB_COUNT = 4;
+/** Tablet and foldable rail. */
+export const RAIL_ROUTES = ['/overview', '/inbox', '/tasks', '/work-items', '/reports', '/admin/users', '/admin/roles'];
+export const RAIL_COUNT = 7;
+
+/** The visible items for a short bar: preferred routes first (in that order), then the rest of the menu. */
+export function primaryItems(groups: NavGroup[], preferred: readonly string[], count: number): NavItem[] {
+  const all = groups.flatMap((g) => g.items);
+  const first = preferred.map((r) => all.find((i) => i.route === r)).filter((i): i is NavItem => !!i);
+  return [...first, ...all.filter((i) => !first.includes(i))].slice(0, count);
+}
+
+/** True when the URL belongs to one of the items (the item itself or a page under it). */
+export function urlIn(url: string, items: readonly NavItem[]): boolean {
+  const path = url.split(/[?#]/)[0];
+  return items.some((i) => path === i.route || path.startsWith(i.route + '/'));
+}

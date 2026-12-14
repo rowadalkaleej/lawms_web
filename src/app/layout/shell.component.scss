@@ -1,8 +1,9 @@
-/* Design C: a floating navy sidebar card at the inline start, content beside it, side panel over the content. */
+/* Design C on desktop: a floating navy sidebar card at the inline start, content beside it, side panel over the content.
+   Design R1 below 1100px: a navy rail on tablets and foldables, a bottom tab bar on phones. */
 :host { display: block; }
 .skip { position: absolute; top: -100px; inset-inline-start: 12px; z-index: 30; background: #fff; padding: 8px 12px; border-radius: 8px; }
 .skip:focus { top: 12px; }
-.layout { display: flex; height: 100vh; }
+.layout { display: flex; height: 100vh; height: 100dvh; }
 
 .side {
   flex: 0 0 248px; margin: 14px; margin-inline-end: 0; display: flex; flex-direction: column; min-height: 0;
@@ -40,15 +41,43 @@
 .menu-icon { margin-inline-end: 10px; color: var(--lawms-navy); }
 main { max-width: 1296px; margin: 0 auto; padding: 16px 28px 40px; outline: none; }
 
-/* Phones and small tablets: the sidebar card sits above the page and the page scrolls normally. */
-@media (max-width: 900px) {
-  .layout { display: block; height: auto; }
-  .side { margin: 10px; }
-  .menu { overflow: visible; display: flex; flex-wrap: wrap; gap: 0 8px; }
-  .group { flex: 1 1 200px; }
-  .content { position: static; }
-  .scroll { position: static; overflow: visible; }
-  .top { padding: 10px 16px 0; }
-  main { padding: 12px 16px 32px; }
-  .school { display: none; }
+
+/* Tablets and open foldables: a navy rail with labelled icons. */
+.rail {
+  flex: 0 0 88px; margin: 12px; margin-inline-end: 0; display: flex; flex-direction: column; align-items: stretch; gap: 6px; min-height: 0;
+  background: var(--lawms-navy-dark); color: #fff; border-radius: 22px; padding: 12px 8px; box-shadow: 0 12px 32px rgba(26, 45, 99, 0.25);
 }
+.rail-brand { display: flex; justify-content: center; padding-bottom: 6px; border-radius: 14px; }
+.rail-menu { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 2px; scrollbar-width: none; }
+.rail-item {
+  display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 8px 2px; border: 0; border-radius: 14px; background: transparent;
+  color: #e6eefa; text-decoration: none; font: inherit; font-size: 11.5px; line-height: 1.2; text-align: center; cursor: pointer;
+}
+.rail-item:hover { background: rgba(255, 255, 255, 0.1); color: #fff; }
+.rail-item.on { background: var(--lawms-orange); color: var(--lawms-navy-dark); font-weight: 700; }
+.rail-me { display: flex; justify-content: center; padding: 8px 0 2px; border: 0; border-top: 1px solid rgba(255, 255, 255, 0.12); background: transparent; cursor: pointer; }
+.rail-item:focus-visible, .rail-me:focus-visible, .rail-brand:focus-visible { outline: 3px solid var(--lawms-orange); outline-offset: 2px; }
+.is-rail .top { padding: 16px 22px 0; }
+.is-rail main { padding: 14px 22px 32px; }
+
+/* Phones: compact header, a floating tab bar at the bottom; the page scrolls above it. */
+.is-phone .content { flex: 1; }
+.is-phone .scroll { padding-bottom: calc(100px + env(safe-area-inset-bottom)); }
+.ptop { display: flex; align-items: center; gap: 8px; padding: 12px 14px 4px; }
+.pbrand { display: inline-flex; border-radius: 12px; }
+.ptitle { margin: 0; margin-inline-end: auto; font-size: 18px; font-weight: 700; color: var(--lawms-ink); min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.round { width: 40px; height: 40px; border: 0; border-radius: 50%; background: #fff; color: var(--lawms-navy); font: inherit; font-weight: 700; font-size: 13px; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; box-shadow: var(--lawms-shadow); flex: 0 0 auto; }
+.me-round { background: transparent; box-shadow: none; padding: 0; }
+.me-round .avatar { width: 40px; height: 40px; }
+.round:focus-visible, .pbrand:focus-visible, .tab:focus-visible { outline: 3px solid var(--lawms-orange); outline-offset: 2px; }
+.is-phone main { padding: 8px 14px 24px; }
+.tabs {
+  position: fixed; inset-inline: 12px; bottom: calc(14px + env(safe-area-inset-bottom)); z-index: 30; height: 66px; display: flex; gap: 4px; padding: 6px;
+  background: var(--lawms-navy-dark); border-radius: 24px; box-shadow: 0 12px 32px rgba(26, 45, 99, 0.3);
+}
+.tab {
+  flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; border: 0; border-radius: 16px;
+  background: transparent; color: #e6eefa; font: inherit; font-size: 11.5px; line-height: 1.2; text-decoration: none; cursor: pointer;
+}
+.tab span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding: 0 2px; }
+.tab.on { background: var(--lawms-orange); color: var(--lawms-navy-dark); font-weight: 700; }
