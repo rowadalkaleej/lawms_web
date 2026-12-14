@@ -1,0 +1,67 @@
+<div class="lawms-page-head">
+  <div><h1>{{ 'users.title' | t }}</h1><p>{{ 'users.subtitle' | t }}</p></div>
+  <button *lawmsHasPermission="P.users.create" mat-flat-button class="lawms-cta" type="button" (click)="create()" data-testid="new-user">
+    <lawms-icon name="plus" [size]="18" class="gap" />{{ 'users.new' | t }}
+  </button>
+</div>
+
+<div class="stats">
+  <div class="stat lawms-card"><span class="si navy"><lawms-icon name="users" [size]="24" /></span><div><div class="sl">{{ 'users.statTotal' | t }}</div><strong>{{ counts()?.total ?? '–' }}</strong></div></div>
+  <div class="stat lawms-card"><span class="si green"><lawms-icon name="check" [size]="24" /></span><div><div class="sl">{{ 'users.statActive' | t }}</div><strong>{{ counts()?.active ?? '–' }}</strong></div></div>
+  <div class="stat lawms-card"><span class="si gray"><lawms-icon name="ban" [size]="24" /></span><div><div class="sl">{{ 'users.statInactive' | t }}</div><strong>{{ counts()?.inactive ?? '–' }}</strong></div></div>
+  @if (roles().length) {
+    <div class="stat lawms-card"><span class="si slate"><lawms-icon name="shield" [size]="24" /></span><div><div class="sl">{{ 'users.statRoles' | t }}</div><strong>{{ roles().length }}</strong></div></div>
+  }
+</div>
+
+<section class="lawms-card table-card">
+  <div class="toolbar">
+    <label class="search">
+      <lawms-icon name="search" [size]="18" />
+      <span class="visually-hidden">{{ 'common.search' | t }}</span>
+      <input type="search" [placeholder]="'users.searchPlaceholder' | t" [ngModel]="search()" (ngModelChange)="onSearch($event)" data-testid="user-search" />
+    </label>
+    <mat-button-toggle-group [value]="status()" (change)="setStatus($event.value)" [attr.aria-label]="'users.colStatus' | t">
+      <mat-button-toggle value="all">{{ 'common.all' | t }}</mat-button-toggle>
+      <mat-button-toggle value="active">{{ 'users.filterActive' | t }}</mat-button-toggle>
+      <mat-button-toggle value="inactive">{{ 'users.filterInactive' | t }}</mat-button-toggle>
+    </mat-button-toggle-group>
+    @if (roles().length) {
+      <mat-form-field appearance="outline" class="role-filter" subscriptSizing="dynamic">
+        <mat-label>{{ 'users.role' | t }}</mat-label>
+        <mat-select [value]="roleId()" (selectionChange)="setRole($event.value)">
+          <mat-option value="">{{ 'users.allRoles' | t }}</mat-option>
+          @for (r of roles(); track r.id) { <mat-option [value]="r.id">{{ roleName(r) }}</mat-option> }
+        </mat-select>
+      </mat-form-field>
+    }
+  </div>
+
+  @if (error()) { <div class="lawms-alert error pad" role="alert"><span>{{ error() }}</span></div> }
+
+  <div class="scroll">
+    <table [attr.aria-busy]="loading()">
+      <thead><tr>
+        <th scope="col">{{ 'users.colName' | t }}</th><th scope="col">{{ 'users.colTitle' | t }}</th><th scope="col">{{ 'users.colRoles' | t }}</th>
+        <th scope="col">{{ 'users.colStatus' | t }}</th><th scope="col">{{ 'users.colLastLogin' | t }}</th><th scope="col"><span class="visually-hidden">{{ 'common.actions' | t }}</span></th>
+      </tr></thead>
+      <tbody>
+        @for (u of result()?.items ?? []; track u.id) {
+          <tr data-testid="user-row">
+            <td><a class="who" [routerLink]="['/admin/users', u.id]">
+              <span class="avatar" [style.background]="avatar(u).bg" [style.color]="avatar(u).fg">{{ initial(u) }}</span>
+              <span><span class="nm">{{ name(u) }}</span><span class="em ltr">{{ u.email }}</span></span></a></td>
+            <td class="muted">{{ title(u) }}</td>
+            <td><span class="chips">@for (r of u.roles; track r.id) { <span class="lawms-chip">{{ roleName(r) }}</span> }</span></td>
+            <td><span class="lawms-badge" [class]="statusKey(u)"><span class="dot"></span>{{ 'users.status.' + statusKey(u) | t }}</span></td>
+            <td class="muted small">{{ last(u) }}</td>
+            <td class="end"><a mat-icon-button [routerLink]="['/admin/users', u.id]" [attr.aria-label]="('users.open' | t) + ' ' + name(u)"><lawms-icon name="edit" [size]="18" /></a></td>
+          </tr>
+        } @empty {
+          @if (!loading()) { <tr><td colspan="6" class="empty">{{ 'users.empty' | t }}</td></tr> }
+        }
+      </tbody>
+    </table>
+  </div>
+  <mat-paginator [length]="result()?.totalCount ?? 0" [pageIndex]="page() - 1" [pageSize]="pageSize()" [pageSizeOptions]="[10, 20, 50, 100]" (page)="onPage($event)" />
+</section>

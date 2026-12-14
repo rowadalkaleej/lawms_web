@@ -1,0 +1,33 @@
+:host { display: flex; flex-direction: column; gap: 20px; }
+.gap { margin-inline-end: 6px; }
+.stats { display: flex; flex-wrap: wrap; gap: 16px; }
+.stat { flex: 1 1 200px; padding: 18px 20px; display: flex; gap: 14px; align-items: center; }
+.stat strong { font-size: 30px; }
+.sl { font-size: 14px; color: var(--lawms-muted); }
+.si { width: 52px; height: 52px; border-radius: 16px; display: inline-flex; align-items: center; justify-content: center; }
+.si.navy { background: var(--lawms-tint); color: var(--lawms-navy); }
+.si.green { background: #e3f5ea; color: var(--lawms-green-text); }
+.si.gray { background: #eef0f3; color: #4a4f5a; }
+.si.slate { background: #efeafe; color: #5b3fc4; }
+.table-card { overflow: hidden; }
+.toolbar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; padding: 16px 20px; border-bottom: 1px solid var(--lawms-line); }
+.search { flex: 1 1 260px; height: 44px; display: flex; align-items: center; gap: 10px; padding: 0 14px; background: var(--lawms-bg); border-radius: 12px; color: var(--lawms-muted); }
+.search input { flex: 1; min-width: 0; border: 0; background: transparent; outline: none; font: inherit; font-size: 14px; color: var(--lawms-ink); }
+.role-filter { width: 220px; }
+.pad { margin: 12px 20px 0; }
+.scroll { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font-size: 15px; min-width: 860px; }
+thead tr { background: #f8fafe; }
+th { text-align: start; padding: 12px 14px; font-weight: 500; color: var(--lawms-muted); font-size: 13px; }
+th:first-child, td:first-child { padding-inline-start: 20px; }
+td { padding: 12px 14px; border-top: 1px solid var(--lawms-line); vertical-align: middle; }
+.who { display: flex; gap: 12px; align-items: center; text-decoration: none; color: var(--lawms-ink); }
+.who > span:last-child { display: flex; flex-direction: column; }
+.nm { font-weight: 500; }
+.em { font-size: 12px; color: var(--lawms-muted); }
+.avatar { width: 42px; height: 42px; border-radius: 14px; display: inline-flex; align-items: center; justify-content: center; font-weight: 700; flex: 0 0 42px; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.muted { color: #3a4560; }
+.small { font-size: 14px; color: var(--lawms-muted); }
+.end { text-align: end; }
+.empty { text-align: center; color: var(--lawms-muted); padding: 32px; }
