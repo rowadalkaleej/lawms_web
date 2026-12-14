@@ -124,12 +124,12 @@ test('saving my account keeps my phone number', async ({ page }) => {
   await page.goto('/profile');
   const phone = page.locator('input[formcontrolname="phoneNumber"]');
   await expect(phone).toHaveValue(USERS.viewer.phone);
-  await page.locator('input[formcontrolname="firstNameEn"]').fill('Omar2');
+  await page.locator('input[formcontrolname="firstNameEn"]').fill('Viewer2');
   await page.locator('button[type="submit"]').first().click();
   await expect(page.locator('mat-snack-bar-container')).toBeVisible();
   await page.reload();
   await expect(phone).toHaveValue(USERS.viewer.phone);
-  await expect(page.locator('input[formcontrolname="firstNameEn"]')).toHaveValue('Omar2');
+  await expect(page.locator('input[formcontrolname="firstNameEn"]')).toHaveValue('Viewer2');
 });
 
 test.describe('administration', () => {
@@ -146,9 +146,9 @@ test.describe('administration', () => {
     await admin.getByTestId('new-user').click();
     const dialog = admin.locator('mat-dialog-container');
     await dialog.locator('input[formcontrolname="email"]').fill('created@e2e.test');
-    await dialog.locator('input[data-field="firstNameAr"]').fill('نور');
-    await dialog.locator('input[data-field="lastNameAr"]').fill('الجديد');
-    await dialog.locator('input[data-field="firstNameEn"]').fill('Noor');
+    await dialog.locator('input[data-field="firstNameAr"]').fill('اختبار');
+    await dialog.locator('input[data-field="lastNameAr"]').fill('المنشأ');
+    await dialog.locator('input[data-field="firstNameEn"]').fill('Test');
     await dialog.locator('input[data-field="lastNameEn"]').fill('Created');
     await dialog.locator('mat-select[formcontrolname="roleIds"]').click();
     await admin.locator('mat-option').filter({ hasText: 'مطلع الاختبار' }).click();

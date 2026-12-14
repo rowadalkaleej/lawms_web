@@ -9,11 +9,11 @@ import { ALL_PERMISSIONS } from '../src/app/core/auth/permissions';
 
 export const PASSWORD = 'Rowad#Legal2026';
 export const USERS = {
-  admin: { email: 'admin@e2e.test', en: ['Huda', 'Admin'], ar: ['هدى', 'المشرفة'] },
+  admin: { email: 'admin@e2e.test', en: ['Test', 'Admin'], ar: ['اختبار', 'المشرف'] },
   /** Second administrator: the API allows 5 sign-ins per account per minute, so admin-heavy tests share the load. */
-  manager: { email: 'manager@e2e.test', en: ['Mahmoud', 'Manager'], ar: ['محمود', 'المدير'] },
-  viewer: { email: 'viewer@e2e.test', en: ['Omar', 'Viewer'], ar: ['عمر', 'المطلع'], phone: '+966500000001' },
-  fresh: { email: 'fresh@e2e.test', en: ['Lina', 'New'], ar: ['لينا', 'الجديدة'] },
+  manager: { email: 'manager@e2e.test', en: ['Test', 'Manager'], ar: ['اختبار', 'المدير'] },
+  viewer: { email: 'viewer@e2e.test', en: ['Test', 'Viewer'], ar: ['اختبار', 'المطلع'], phone: '+966500000001' },
+  fresh: { email: 'fresh@e2e.test', en: ['Test', 'Fresh'], ar: ['اختبار', 'الجديد'] },
 } as const;
 
 /** ASP.NET Core Identity v3 hash: PBKDF2-HMAC-SHA512, 100,000 iterations, 16-byte salt, 32-byte subkey. */
