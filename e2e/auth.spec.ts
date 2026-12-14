@@ -164,6 +164,7 @@ test.describe('administration', () => {
     await dialog.locator('input[data-field="lastNameAr"]').fill('المنشأ');
     await dialog.locator('input[data-field="firstNameEn"]').fill('Test');
     await dialog.locator('input[data-field="lastNameEn"]').fill('Created');
+    await dialog.getByTestId('gender-female').click();
     await dialog.locator('mat-select[formcontrolname="roleIds"]').click();
     await admin.locator('mat-option').filter({ hasText: 'مطلع الاختبار' }).click();
     await admin.keyboard.press('Escape');

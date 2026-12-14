@@ -28,6 +28,15 @@
       <mat-form-field appearance="outline"><mat-label>{{ 'users.form.language' | t }}</mat-label>
         <mat-select formControlName="preferredLanguage"><mat-option value="ar">{{ 'common.arabic' | t }}</mat-option><mat-option value="en">{{ 'common.english' | t }}</mat-option></mat-select>
       </mat-form-field>
+      <div class="gender full" data-testid="gender-field">
+        <span id="gender-label">{{ 'users.form.gender' | t }}</span>
+        <mat-button-toggle-group formControlName="gender" aria-labelledby="gender-label">
+          <mat-button-toggle value="male" data-testid="gender-male">{{ 'users.gender.male' | t }}</mat-button-toggle>
+          <mat-button-toggle value="female" data-testid="gender-female">{{ 'users.gender.female' | t }}</mat-button-toggle>
+        </mat-button-toggle-group>
+        @if (errors()['gender']) { <small class="bad">{{ errors()['gender'] }}</small> }
+        @else if (form.controls.gender.touched && form.controls.gender.hasError('required')) { <small class="bad" role="alert">{{ 'users.form.genderRequired' | t }}</small> }
+      </div>
       @if (!editing) {
         @if (data.canAssignRoles) {
           <mat-form-field appearance="outline" class="full"><mat-label>{{ 'users.form.roles' | t }}</mat-label>

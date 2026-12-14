@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
+import { MatButtonToggleModule } from '@angular/material/button-toggle';
 import { MatCheckboxModule } from '@angular/material/checkbox';
 import { MAT_DIALOG_DATA, MatDialogModule, MatDialogRef } from '@angular/material/dialog';
 import { MatFormFieldModule } from '@angular/material/form-field';
@@ -19,12 +20,14 @@ export type UserFormResult = { created: CreateUserResponse; name: string } | { u
 @Component({
   selector: 'lawms-user-form-dialog',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [ReactiveFormsModule, MatDialogModule, MatButtonModule, MatFormFieldModule, MatInputModule, MatSelectModule, MatCheckboxModule, TranslatePipe],
+  imports: [ReactiveFormsModule, MatDialogModule, MatButtonModule, MatButtonToggleModule, MatFormFieldModule, MatInputModule, MatSelectModule, MatCheckboxModule, TranslatePipe],
   templateUrl: './user-form-dialog.component.html',
   styles: `
     .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 12px; padding-top: 8px; }
     .full { grid-column: 1 / -1; }
     .bad { color: var(--lawms-red-text); }
+    .gender { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin: 0 0 18px; font-size: 14px; font-weight: 500; }
+    .gender small { display: block; width: 100%; font-weight: 400; }
     @media (max-width: 560px) { .grid { grid-template-columns: 1fr; } }
   `,
 })
@@ -45,6 +48,7 @@ export class UserFormDialogComponent {
     jobTitleEn: new FormControl('', { nonNullable: true, validators: [Validators.maxLength(150)] }),
     phoneNumber: new FormControl('', { nonNullable: true, validators: [Validators.maxLength(30)] }),
     preferredLanguage: new FormControl('ar', { nonNullable: true }),
+    gender: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
     roleIds: new FormControl<string[]>([], { nonNullable: true }),
     password: new FormControl('', { nonNullable: true }),
     sendWelcomeEmail: new FormControl(false, { nonNullable: true }),
@@ -59,6 +63,7 @@ export class UserFormDialogComponent {
       this.form.patchValue({
         email: u.email, firstNameAr: u.firstNameAr, lastNameAr: u.lastNameAr, firstNameEn: u.firstNameEn, lastNameEn: u.lastNameEn,
         jobTitleAr: u.jobTitleAr ?? '', jobTitleEn: u.jobTitleEn ?? '', phoneNumber: u.phoneNumber ?? '', preferredLanguage: u.preferredLanguage,
+        gender: u.gender ?? '',
       });
       this.form.controls.email.disable();
     }
@@ -77,7 +82,7 @@ export class UserFormDialogComponent {
     const fields = {
       firstNameEn: v.firstNameEn.trim(), lastNameEn: v.lastNameEn.trim(), firstNameAr: v.firstNameAr.trim(), lastNameAr: v.lastNameAr.trim(),
       jobTitleEn: v.jobTitleEn.trim() || null, jobTitleAr: v.jobTitleAr.trim() || null, phoneNumber: v.phoneNumber.trim() || null,
-      preferredLanguage: v.preferredLanguage,
+      preferredLanguage: v.preferredLanguage, gender: v.gender,
     };
     try {
       if (this.data.user) {

@@ -9,11 +9,14 @@ import { ALL_PERMISSIONS } from '../src/app/core/auth/permissions';
 
 export const PASSWORD = 'Rowad#Legal2026';
 export const USERS = {
-  admin: { email: 'admin@e2e.test', en: ['Test', 'Admin'], ar: ['اختبار', 'المشرف'] },
+  admin: { email: 'admin@e2e.test', en: ['Test', 'Admin'], ar: ['اختبار', 'المشرف'], gender: 1 },
   /** Second administrator: the API allows 5 sign-ins per account per minute, so admin-heavy tests share the load. */
   manager: { email: 'manager@e2e.test', en: ['Test', 'Manager'], ar: ['اختبار', 'المدير'] },
-  viewer: { email: 'viewer@e2e.test', en: ['Test', 'Viewer'], ar: ['اختبار', 'المطلع'], phone: '+966500000001' },
+  viewer: { email: 'viewer@e2e.test', en: ['Test', 'Viewer'], ar: ['اختبار', 'المطلع'], phone: '+966500000001', gender: 2 },
   fresh: { email: 'fresh@e2e.test', en: ['Test', 'Fresh'], ar: ['اختبار', 'الجديد'] },
+  /** Own accounts for the picture tests, so the per-account sign-in limit of the other tests does not apply. */
+  photoF: { email: 'photo.f@e2e.test', en: ['Test', 'Photo'], ar: ['اختبار', 'الصورة'], gender: 2 },
+  photoM: { email: 'photo.m@e2e.test', en: ['Test', 'Photo'], ar: ['اختبار', 'الصورة'], gender: 1 },
 } as const;
 
 /** ASP.NET Core Identity v3 hash: PBKDF2-HMAC-SHA512, 100,000 iterations, 16-byte salt, 32-byte subkey. */
@@ -43,9 +46,10 @@ function role(name: string, en: string, ar: string, permissions: readonly string
 function user(u: (typeof USERS)[keyof typeof USERS], roleIds: string[], mustChange: boolean): string {
   const id = randomUUID();
   const phone = 'phone' in u ? u.phone : null;
+  const gender = 'gender' in u ? String(u.gender) : 'NULL';
   let sql = `INSERT INTO lawms.users (id, first_name_en, last_name_en, first_name_ar, last_name_ar, preferred_language, must_change_password, is_active,
-    created_at_utc, phone_number, user_name, normalized_user_name, email, normalized_email, email_confirmed, password_hash, security_stamp, concurrency_stamp, lockout_enabled)
-    VALUES ('${id}', ${q(u.en[0])}, ${q(u.en[1])}, ${q(u.ar[0])}, ${q(u.ar[1])}, 'ar', ${mustChange}, true, now(), ${q(phone)}, ${q(u.email)}, ${q(u.email.toUpperCase())},
+    created_at_utc, phone_number, gender, user_name, normalized_user_name, email, normalized_email, email_confirmed, password_hash, security_stamp, concurrency_stamp, lockout_enabled)
+    VALUES ('${id}', ${q(u.en[0])}, ${q(u.en[1])}, ${q(u.ar[0])}, ${q(u.ar[1])}, 'ar', ${mustChange}, true, now(), ${q(phone)}, ${gender}, ${q(u.email)}, ${q(u.email.toUpperCase())},
     ${q(u.email)}, ${q(u.email.toUpperCase())}, true, ${q(identityHash(PASSWORD))}, '${randomBytes(16).toString('hex').toUpperCase()}', '${randomUUID()}', true);\n`;
   for (const r of roleIds) sql += `INSERT INTO lawms.user_roles (user_id, role_id) VALUES ('${id}', '${r}');\n`;
   return sql;
@@ -65,6 +69,8 @@ export function seed(): void {
     user(USERS.manager, [admin.id], false),
     user(USERS.viewer, [viewer.id], false),
     user(USERS.fresh, [viewer.id], true),
+    user(USERS.photoF, [viewer.id], false),
+    user(USERS.photoM, [viewer.id], false),
     'COMMIT;',
   ].join('\n');
   execFileSync('psql', [db, '-v', 'ON_ERROR_STOP=1', '-q'], { input: sql, stdio: ['pipe', 'inherit', 'inherit'] });

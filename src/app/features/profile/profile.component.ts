@@ -4,10 +4,16 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatButtonToggleModule } from '@angular/material/button-toggle';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
+import { MatDialog } from '@angular/material/dialog';
+import { MatMenuModule } from '@angular/material/menu';
+import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { RouterLink } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
 import { AuthApi } from '../../core/auth/auth.api';
+import { UserPhotoService } from '../../core/avatar/user-photo.service';
+import { AvatarComponent } from '../../shared/avatar/avatar.component';
+import { ConfirmData, ConfirmDialogComponent } from '../admin/shared/confirm-dialog.component';
 import { SessionItem } from '../../core/auth/auth.models';
 import { AuthSession } from '../../core/auth/auth.session';
 import { AuthStore } from '../../core/auth/auth.store';
@@ -21,7 +27,7 @@ import { describeUserAgent } from '../../core/util/user-agent';
 @Component({
   selector: 'lawms-profile',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [ReactiveFormsModule, RouterLink, MatFormFieldModule, MatInputModule, MatButtonModule, MatButtonToggleModule, TranslatePipe, IconComponent],
+  imports: [ReactiveFormsModule, RouterLink, MatFormFieldModule, MatInputModule, MatButtonModule, MatButtonToggleModule, MatMenuModule, MatProgressSpinnerModule, TranslatePipe, IconComponent, AvatarComponent],
   templateUrl: './profile.component.html',
   styleUrl: './profile.component.scss',
 })
@@ -30,6 +36,8 @@ export class ProfileComponent {
   private readonly store = inject(AuthStore);
   private readonly session = inject(AuthSession);
   private readonly snack = inject(MatSnackBar);
+  private readonly dialog = inject(MatDialog);
+  private readonly photos = inject(UserPhotoService);
   protected readonly language = inject(LanguageService);
 
   protected readonly user = this.store.user;
@@ -51,6 +59,8 @@ export class ProfileComponent {
   protected readonly saving = signal(false);
   protected readonly serverErrors = signal<Record<string, string>>({});
   protected readonly formError = signal('');
+
+  protected readonly uploading = signal(false);
 
   protected readonly sessions = signal<SessionItem[] | null>(null);
   protected readonly sessionsError = signal('');
@@ -87,6 +97,53 @@ export class ProfileComponent {
     }
   }
 
+  /** Quick checks before upload (06-frontend §3); the API checks again and decides (P2, P3). */
+  protected async onFile(event: Event): Promise<void> {
+    const input = event.target as HTMLInputElement;
+    const file = input.files?.[0];
+    input.value = '';
+    if (!file) return;
+    const problem = photoProblem(file);
+    if (problem) { this.snack.open(this.language.t(problem), undefined, { duration: 5000 }); return; }
+
+    this.uploading.set(true);
+    try {
+      const { photoVersion } = await firstValueFrom(this.api.uploadPhoto(file, file.name));
+      this.forgetOwnPhotos();
+      this.store.patchUser({ photoVersion });
+      this.snack.open(this.language.t('profile.photo.updated'), undefined, { duration: 3000 });
+    } catch (e) {
+      this.snack.open(errorMessage(this.language, e), undefined, { duration: 5000 });
+    } finally {
+      this.uploading.set(false);
+    }
+  }
+
+  protected async removePhoto(): Promise<void> {
+    const data: ConfirmData = {
+      title: this.language.t('profile.photo.removeTitle'), body: this.language.t('profile.photo.removeBody'),
+      confirm: this.language.t('profile.photo.remove'), danger: true,
+    };
+    const ok = await firstValueFrom(this.dialog.open(ConfirmDialogComponent, { data, width: '420px' }).afterClosed());
+    if (!ok) return;
+    this.uploading.set(true);
+    try {
+      await firstValueFrom(this.api.removePhoto());
+      this.forgetOwnPhotos();
+      this.store.patchUser({ photoVersion: null });
+      this.snack.open(this.language.t('profile.photo.removed'), undefined, { duration: 3000 });
+    } catch (e) {
+      this.snack.open(errorMessage(this.language, e), undefined, { duration: 5000 });
+    } finally {
+      this.uploading.set(false);
+    }
+  }
+
+  private forgetOwnPhotos(): void {
+    const id = this.user()?.id;
+    if (id) this.photos.forget(id);
+  }
+
   protected device(s: SessionItem) {
     return describeUserAgent(s.userAgent);
   }
@@ -119,4 +176,15 @@ export class ProfileComponent {
       this.sessionsError.set(errorMessage(this.language, e));
     }
   }
+}
+
+export const PHOTO_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
+export const PHOTO_MAX_BYTES = 2 * 1024 * 1024;
+
+/** The i18n key of what is wrong with a picked file, or null when it may be uploaded. */
+export function photoProblem(file: { type: string; size: number }): string | null {
+  if (!PHOTO_TYPES.includes(file.type)) return 'errors.Photo.UnsupportedType';
+  if (file.size === 0) return 'errors.Photo.Empty';
+  if (file.size > PHOTO_MAX_BYTES) return 'errors.Photo.TooLarge';
+  return null;
 }

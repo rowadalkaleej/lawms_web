@@ -19,6 +19,10 @@ export interface Me {
   roles: RoleSummary[];
   permissions: string[];
   mustChangePassword: boolean;
+  /** 'male' | 'female', set by an administrator; null for older accounts (feature 02). */
+  gender?: string | null;
+  /** Changes on every upload; null when the user has no picture. */
+  photoVersion?: string | null;
 }
 
 export interface AuthResponse {

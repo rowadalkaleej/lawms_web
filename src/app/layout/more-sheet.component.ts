@@ -1,3 +1,4 @@
+import { AvatarComponent } from '../shared/avatar/avatar.component';
 import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
 import { MatBottomSheetRef } from '@angular/material/bottom-sheet';
 import { RouterLink, RouterLinkActive } from '@angular/router';
@@ -15,11 +16,11 @@ import { visibleNav } from './nav';
 @Component({
   selector: 'lawms-more-sheet',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RouterLink, RouterLinkActive, TranslatePipe, IconComponent],
+  imports: [RouterLink, RouterLinkActive, TranslatePipe, IconComponent, AvatarComponent],
   template: `
     <div class="grab" aria-hidden="true"><span></span></div>
     <div class="who">
-      <span class="avatar">{{ initial() }}</span>
+      <lawms-avatar [userId]="me()?.id" [name]="displayName()" [gender]="me()?.gender" [photoVersion]="me()?.photoVersion" [size]="44" [decorative]="true" />
       <span class="txt"><strong>{{ displayName() }}</strong><span>{{ jobTitle() }}</span></span>
       <button type="button" class="round" (click)="ref.dismiss()" [attr.aria-label]="'common.close' | t"><lawms-icon name="x" [size]="18" /></button>
     </div>
@@ -70,6 +71,7 @@ export class MoreSheetComponent {
 
   protected readonly nav = computed(() => visibleNav((p) => this.store.has(p)));
   protected readonly initial = this.store.initial;
+  protected readonly me = this.store.user;
   protected readonly displayName = computed(() => {
     const u = this.store.user();
     return u ? this.language.pick(`${u.firstNameAr} ${u.lastNameAr}`, `${u.firstNameEn} ${u.lastNameEn}`) : '';
