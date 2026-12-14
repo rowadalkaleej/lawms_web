@@ -1,0 +1,94 @@
+@use '@angular/material' as mat;
+
+@font-face { font-family: 'DIN Next LT Arabic'; src: url('/fonts/din-regular.ttf') format('truetype'); font-weight: 400; font-display: swap; }
+@font-face { font-family: 'DIN Next LT Arabic'; src: url('/fonts/din-medium.ttf') format('truetype'); font-weight: 500; font-display: swap; }
+@font-face { font-family: 'DIN Next LT Arabic'; src: url('/fonts/din-bold.ttf') format('truetype'); font-weight: 700; font-display: swap; }
+
+/* Rowad Alkhaleej Schools brand (RAIS brand book 2026) */
+:root {
+  --lawms-navy: #264089;
+  --lawms-navy-dark: #1a2d63;
+  --lawms-orange: #f68c1f;
+  --lawms-sky: #4da7ec;
+  --lawms-green: #1aa152;
+  --lawms-slate: #845bf7;
+  --lawms-rose: #ed51bf;
+  --lawms-red: #ec2025;
+  --lawms-ink: #1b2540;
+  --lawms-muted: #5a6478;
+  --lawms-line: #e3e9f3;
+  --lawms-bg: #eef4fc;
+  --lawms-tint: #e6eefa;
+  /* text-safe darker shades (4.5:1 on white) */
+  --lawms-green-text: #11693a;
+  --lawms-orange-text: #8a4300;
+  --lawms-red-text: #b5161b;
+  --lawms-shadow: 0 1px 2px rgba(38, 64, 137, 0.06), 0 8px 24px rgba(38, 64, 137, 0.06);
+  --lawms-font: 'DIN Next LT Arabic', 'Segoe UI', Tahoma, sans-serif;
+}
+
+html {
+  color-scheme: light;
+  @include mat.theme((
+    color: (primary: mat.$blue-palette, tertiary: mat.$orange-palette, theme-type: light),
+    typography: (plain-family: var(--lawms-font), brand-family: var(--lawms-font), bold-weight: 700, medium-weight: 500, regular-weight: 400),
+    density: 0,
+  ));
+  @include mat.theme-overrides((
+    primary: #264089,
+    on-primary: #ffffff,
+    primary-container: #e6eefa,
+    on-primary-container: #1a2d63,
+    secondary-container: #e6eefa,
+    on-secondary-container: #264089,
+    tertiary: #8a4300,
+    surface: #ffffff,
+    on-surface: #1b2540,
+    on-surface-variant: #5a6478,
+    outline: #b8c4dd,
+    outline-variant: #e3e9f3,
+    error: #b5161b,
+    corner-small: 10px,
+    corner-medium: 14px,
+    corner-large: 20px,
+  ));
+  @include mat.form-field-overrides((outlined-container-shape: 14px));
+  @include mat.button-overrides((filled-container-shape: 12px, outlined-container-shape: 12px, text-container-shape: 12px, tonal-container-shape: 12px));
+  @include mat.dialog-overrides((container-shape: 24px));
+  @include mat.snack-bar-overrides((container-color: #1b2540));
+}
+
+* { box-sizing: border-box; }
+html, body { height: 100%; }
+body {
+  margin: 0;
+  font-family: var(--lawms-font);
+  background: var(--lawms-bg);
+  color: var(--lawms-ink);
+  -webkit-font-smoothing: antialiased;
+}
+a { color: var(--lawms-navy); }
+a:hover { color: var(--lawms-navy-dark); }
+:focus-visible { outline: 3px solid var(--lawms-sky); outline-offset: 2px; }
+.visually-hidden { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.ltr { direction: ltr; unicode-bidi: isolate; }
+
+/* shared building blocks used by the F+ design */
+.lawms-card { background: #fff; border-radius: 20px; box-shadow: var(--lawms-shadow); }
+.lawms-page-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 12px; }
+.lawms-page-head h1 { margin: 0; font-size: 30px; font-weight: 700; color: var(--lawms-navy); }
+.lawms-page-head p { margin: 4px 0 0; font-size: 15px; color: var(--lawms-muted); }
+.lawms-cta.mat-mdc-unelevated-button { box-shadow: inset 0 -3px 0 var(--lawms-orange); }
+.lawms-badge { display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border-radius: 999px; font-size: 13px; white-space: nowrap; }
+.lawms-badge .dot { width: 7px; height: 7px; border-radius: 50%; }
+.lawms-badge.active { background: #e3f5ea; color: var(--lawms-green-text); } .lawms-badge.active .dot { background: var(--lawms-green); }
+.lawms-badge.inactive { background: #eef0f3; color: #4a4f5a; } .lawms-badge.inactive .dot { background: #8a909c; }
+.lawms-badge.locked { background: #feebdb; color: var(--lawms-orange-text); } .lawms-badge.locked .dot { background: var(--lawms-orange); }
+.lawms-chip { display: inline-block; background: var(--lawms-tint); color: var(--lawms-navy); border-radius: 8px; padding: 3px 10px; font-size: 13px; }
+.lawms-alert { display: flex; gap: 12px; align-items: flex-start; border-radius: 14px; padding: 12px 14px; font-size: 14px; line-height: 1.6; }
+.lawms-alert.error { background: #fdecec; border: 1px solid #f1c4c6; color: var(--lawms-red-text); }
+.lawms-alert.warn { background: #fff3e8; border: 1px solid #f8cfa6; color: var(--lawms-orange-text); }
+.lawms-alert.info { background: #fff; border: 1px solid #bfd9f6; color: var(--lawms-ink); }
+.lawms-alert.success { background: #e3f5ea; border: 1px solid #b8e3c8; color: var(--lawms-green-text); }
+.mat-mdc-form-field { width: 100%; }
+.mat-mdc-snack-bar-container .mat-mdc-snackbar-surface { border-radius: 14px; }
