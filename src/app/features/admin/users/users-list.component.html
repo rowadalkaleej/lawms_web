@@ -47,15 +47,15 @@
       </tr></thead>
       <tbody>
         @for (u of result()?.items ?? []; track u.id) {
-          <tr data-testid="user-row">
-            <td><a class="who" [routerLink]="['/admin/users', u.id]">
+          <tr data-testid="user-row" [class.selected]="panel.isOpen('id', u.id)">
+            <td><a class="who" [href]="'/admin/users/' + u.id" (click)="openFromLink($event, u.id)">
               <span class="avatar" [style.background]="avatar(u).bg" [style.color]="avatar(u).fg">{{ initial(u) }}</span>
               <span><span class="nm">{{ name(u) }}</span><span class="em ltr">{{ u.email }}</span></span></a></td>
             <td class="muted">{{ title(u) }}</td>
             <td><span class="chips">@for (r of u.roles; track r.id) { <span class="lawms-chip">{{ roleName(r) }}</span> }</span></td>
             <td><span class="lawms-badge" [class]="statusKey(u)"><span class="dot"></span>{{ 'users.status.' + statusKey(u) | t }}</span></td>
             <td class="muted small">{{ last(u) }}</td>
-            <td class="end"><a mat-icon-button [routerLink]="['/admin/users', u.id]" [attr.aria-label]="('users.open' | t) + ' ' + name(u)"><lawms-icon name="edit" [size]="18" /></a></td>
+            <td class="end"><a mat-icon-button [href]="'/admin/users/' + u.id" (click)="openFromLink($event, u.id)" [attr.aria-label]="('users.open' | t) + ' ' + name(u)"><lawms-icon name="edit" [size]="18" /></a></td>
           </tr>
         } @empty {
           @if (!loading()) { <tr><td colspan="6" class="empty">{{ 'users.empty' | t }}</td></tr> }

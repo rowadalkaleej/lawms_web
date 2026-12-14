@@ -13,8 +13,6 @@ export interface NavItem {
 
 export interface NavGroup {
   label: string;
-  /** Workspace items show as pills in the top bar; other groups open as a menu. */
-  inline: boolean;
   icon: IconName;
   items: NavItem[];
 }
@@ -23,7 +21,6 @@ export interface NavGroup {
 export const NAV: NavGroup[] = [
   {
     label: 'nav.workspace',
-    inline: true,
     icon: 'home',
     items: [
       { route: '/overview', icon: 'home', label: 'nav.overview' },
@@ -39,7 +36,6 @@ export const NAV: NavGroup[] = [
   },
   {
     label: 'nav.management',
-    inline: false,
     icon: 'chart',
     items: [
       { route: '/dashboard', icon: 'grid', label: 'nav.dashboard', permission: P.dashboard.view },
@@ -49,7 +45,6 @@ export const NAV: NavGroup[] = [
   },
   {
     label: 'nav.administration',
-    inline: false,
     icon: 'settings',
     items: [
       { route: '/admin/users', icon: 'users', label: 'nav.users', permission: P.users.read },

@@ -1,0 +1,26 @@
+@if (panel.current(); as req) {
+  @if (dragging() && nearFull()) {
+    <div class="snap" aria-live="polite"><span class="snap-label"><lawms-icon name="maximize" [size]="16" />{{ 'panel.release' | t }}</span></div>
+  }
+  <div class="frame" [style.width.px]="width()">
+    <aside class="card" [attr.aria-label]="req.title | t" data-testid="side-panel">
+      <div class="handle" role="separator" aria-orientation="vertical" tabindex="0" [attr.aria-label]="'panel.resize' | t"
+           [attr.aria-valuenow]="width()" data-testid="side-panel-handle"
+           (pointerdown)="startDrag($event)" (pointermove)="drag($event)" (pointerup)="endDrag()" (pointercancel)="cancelDrag()" (lostpointercapture)="endDrag()" (keydown)="key($event)">
+        <lawms-icon name="resize" [size]="18" />
+      </div>
+      <header class="head">
+        <h2>{{ req.title | t }}</h2>
+        <button type="button" class="tool" (click)="panel.openFullPage()" [attr.aria-label]="'panel.fullPage' | t" [matTooltip]="'panel.fullPage' | t" data-testid="side-panel-full">
+          <lawms-icon name="maximize" [size]="18" />
+        </button>
+        <button type="button" class="tool" (click)="panel.close()" [attr.aria-label]="'panel.close' | t" [matTooltip]="'panel.close' | t" data-testid="side-panel-close">
+          <lawms-icon name="x" [size]="18" />
+        </button>
+      </header>
+      <div class="body">
+        <ng-container *ngComponentOutlet="req.component; inputs: req.inputs ?? {}" />
+      </div>
+    </aside>
+  </div>
+}

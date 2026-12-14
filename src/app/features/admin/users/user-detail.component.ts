@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, inject, input, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, effect, inject, input, signal } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatCheckboxModule } from '@angular/material/checkbox';
 import { MatDialog } from '@angular/material/dialog';
@@ -16,6 +16,7 @@ import { TranslatePipe } from '../../../core/i18n/translate.pipe';
 import { BrandPatternComponent } from '../../../core/ui/brand-pattern.component';
 import { IconComponent } from '../../../core/ui/icon.component';
 import { formatDate, formatDateTime } from '../../../core/util/format';
+import { PageCrumb } from '../../../layout/page-crumb';
 import { AdminApi } from '../admin.api';
 import { EffectivePermissions, PermissionGroup, PermissionOverride, RoleListItem, UserDetail } from '../admin.models';
 import { ConfirmData, ConfirmDialogComponent } from '../shared/confirm-dialog.component';
@@ -28,6 +29,7 @@ interface PermissionRow { key: string; label: string; effective: boolean; roles:
 
 @Component({
   selector: 'lawms-user-detail',
+  host: { '[class.in-panel]': 'inPanel()' },
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [RouterLink, MatButtonModule, MatCheckboxModule, MatTabsModule, MatTooltipModule, TranslatePipe, IconComponent, BrandPatternComponent, HasPermissionDirective],
   templateUrl: './user-detail.component.html',
@@ -36,6 +38,8 @@ interface PermissionRow { key: string; label: string; effective: boolean; roles:
 export class UserDetailComponent {
   /** Route param, bound by withComponentInputBinding. */
   readonly id = input.required<string>();
+  /** True when shown in the side panel: no back link, no breadcrumb, a tighter layout. */
+  readonly inPanel = input(false);
 
   private readonly api = inject(AdminApi);
   private readonly dialog = inject(MatDialog);
@@ -89,6 +93,11 @@ export class UserDetailComponent {
 
   constructor() {
     queueMicrotask(() => void this.loadAll());
+    // As a full page, the breadcrumb ends with the user's name.
+    const crumb = inject(PageCrumb);
+    effect(() => {
+      if (!this.inPanel()) crumb.extra.set(this.name());
+    });
   }
 
   protected name(): string {
