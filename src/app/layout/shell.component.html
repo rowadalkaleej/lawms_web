@@ -1,0 +1,68 @@
+<a class="skip" href="#main">{{ 'common.skipToContent' | t }}</a>
+<header class="band">
+  <div class="top">
+    <a class="brand" routerLink="/overview">
+      <lawms-logo [size]="48" [label]="'app.name' | t" />
+      <span class="names"><strong>{{ 'app.name' | t }}</strong><span>{{ 'app.department' | t }}</span></span>
+    </a>
+    <div class="spacer"></div>
+    <div class="letterhead">
+      <span class="slash" aria-hidden="true"></span>
+      <div class="block">
+        <button mat-button class="on-navy" type="button" (click)="language.toggle()" [attr.aria-label]="'app.switchLang' | t">
+          <lawms-icon name="globe" [size]="18" /> {{ 'app.switchLangShort' | t }}
+        </button>
+        <button mat-button class="on-navy user" type="button" [matMenuTriggerFor]="userMenu" data-testid="user-menu" [attr.aria-label]="'userMenu.open' | t">
+          <span class="avatar">{{ initial() }}</span>
+          <span class="who"><span class="name">{{ displayName() }}</span><span class="title">{{ jobTitle() }}</span></span>
+          <lawms-icon name="down" [size]="16" />
+        </button>
+        <img class="school" src="/brand/rais-logo-white.png" [alt]="'app.school' | t" width="46" height="46" />
+      </div>
+    </div>
+  </div>
+  <div class="rule" aria-hidden="true"><span></span><span></span></div>
+  <div class="bar">
+    <nav class="pills" [attr.aria-label]="'nav.mainMenu' | t">
+      @for (group of inline(); track group.label) {
+        @for (item of group.items; track item.route) {
+          <a class="pill" [routerLink]="item.route" routerLinkActive="on" [routerLinkActiveOptions]="{ exact: false }" ariaCurrentWhenActive="page" data-testid="nav-link" [attr.data-route]="item.route">
+            <lawms-icon [name]="item.icon" [size]="18" />{{ item.label | t }}
+          </a>
+        }
+      }
+      @for (group of menus(); track group.label) {
+        <button type="button" class="pill" [class.on]="isGroupActive(routesOf(group.items))" [matMenuTriggerFor]="groupMenu" [matMenuTriggerData]="{ items: group.items }" data-testid="nav-menu">
+          <lawms-icon [name]="group.icon" [size]="18" />{{ group.label | t }}<lawms-icon name="down" [size]="14" />
+        </button>
+      }
+    </nav>
+    @if (crumb()) {
+      <nav class="crumbs" [attr.aria-label]="'nav.breadcrumb' | t">
+        @if (section()) {
+          <span>{{ section() | t }}</span>
+          <lawms-icon name="chev" [size]="14" class="chev" />
+        }
+        <span class="here">{{ crumb() | t }}</span>
+      </nav>
+    }
+  </div>
+</header>
+
+<mat-menu #groupMenu="matMenu">
+  <ng-template matMenuContent let-items="items">
+    @for (item of items; track item.route) {
+      <a mat-menu-item [routerLink]="item.route" data-testid="nav-link" [attr.data-route]="item.route"><lawms-icon [name]="item.icon" [size]="18" class="menu-icon" />{{ item.label | t }}</a>
+    }
+  </ng-template>
+</mat-menu>
+
+<mat-menu #userMenu="matMenu">
+  <a mat-menu-item routerLink="/profile"><lawms-icon name="user" [size]="18" class="menu-icon" />{{ 'userMenu.account' | t }}</a>
+  <button mat-menu-item type="button" (click)="logout()" data-testid="logout"><lawms-icon name="logout" [size]="18" class="menu-icon" />{{ 'userMenu.logout' | t }}</button>
+  <button mat-menu-item type="button" (click)="logoutEverywhere()"><lawms-icon name="logout" [size]="18" class="menu-icon" />{{ 'userMenu.logoutEverywhere' | t }}</button>
+</mat-menu>
+
+<main id="main" tabindex="-1">
+  <router-outlet />
+</main>
