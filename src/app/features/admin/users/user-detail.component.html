@@ -1,4 +1,6 @@
-<a class="back" routerLink="/admin/users"><lawms-icon name="arrow" [size]="16" class="flip" />{{ 'users.backToList' | t }}</a>
+@if (!inPanel()) {
+  <a class="back" routerLink="/admin/users"><lawms-icon name="arrow" [size]="16" class="flip" />{{ 'users.backToList' | t }}</a>
+}
 
 @if (error() && !user()) {
   <div class="lawms-alert error" role="alert"><span>{{ error() }}</span></div>

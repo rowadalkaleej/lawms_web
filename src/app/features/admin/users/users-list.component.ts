@@ -7,7 +7,6 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatPaginatorModule, PageEvent } from '@angular/material/paginator';
 import { MatSelectModule } from '@angular/material/select';
 import { MatSnackBar } from '@angular/material/snack-bar';
-import { Router, RouterLink } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
 import { HasPermissionDirective } from '../../../core/auth/has-permission.directive';
 import { AuthStore } from '../../../core/auth/auth.store';
@@ -17,10 +16,12 @@ import { LanguageService } from '../../../core/i18n/language.service';
 import { TranslatePipe } from '../../../core/i18n/translate.pipe';
 import { IconComponent } from '../../../core/ui/icon.component';
 import { formatDateTime } from '../../../core/util/format';
+import { SidePanel } from '../../../layout/side-panel/side-panel.service';
 import { AdminApi } from '../admin.api';
 import { PagedResult, RoleListItem, UserListItem } from '../admin.models';
 import { swatch } from '../shared/role-colors';
 import { TempPasswordDialogComponent } from '../shared/temp-password-dialog.component';
+import { UserDetailComponent } from './user-detail.component';
 import { UserFormDialogComponent, UserFormData, UserFormResult } from './user-form-dialog.component';
 
 type StatusFilter = 'all' | 'active' | 'inactive';
@@ -28,7 +29,7 @@ type StatusFilter = 'all' | 'active' | 'inactive';
 @Component({
   selector: 'lawms-users-list',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [FormsModule, RouterLink, MatButtonModule, MatButtonToggleModule, MatFormFieldModule, MatSelectModule, MatPaginatorModule, TranslatePipe, IconComponent, HasPermissionDirective],
+  imports: [FormsModule, MatButtonModule, MatButtonToggleModule, MatFormFieldModule, MatSelectModule, MatPaginatorModule, TranslatePipe, IconComponent, HasPermissionDirective],
   templateUrl: './users-list.component.html',
   styleUrl: './users-list.component.scss',
 })
@@ -36,8 +37,8 @@ export class UsersListComponent {
   private readonly api = inject(AdminApi);
   private readonly dialog = inject(MatDialog);
   private readonly snack = inject(MatSnackBar);
-  private readonly router = inject(Router);
   private readonly store = inject(AuthStore);
+  protected readonly panel = inject(SidePanel);
   protected readonly language = inject(LanguageService);
   protected readonly P = P;
 
@@ -104,9 +105,29 @@ export class UsersListComponent {
       await firstValueFrom(this.dialog.open(TempPasswordDialogComponent, { data: { password: result.created.temporaryPassword }, width: '520px' }).afterClosed());
     }
     const snack = this.snack.open(this.language.t('users.created', { name: result.name }), this.language.t('users.open'), { duration: 6000 });
-    snack.onAction().subscribe(() => void this.router.navigate(['/admin/users', result.created.id]));
+    snack.onAction().subscribe(() => this.open(result.created.id));
     void this.load();
     void this.loadCounts();
+  }
+
+  /**
+   * A plain click opens the user in the side panel; ctrl/cmd/shift/middle click keep the link's normal behaviour
+   * (a plain href, not routerLink, which would navigate on every click).
+   */
+  protected openFromLink(e: MouseEvent, id: string): void {
+    if (e.button !== 0 || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+    e.preventDefault();
+    this.open(id);
+  }
+
+  protected open(id: string): void {
+    this.panel.open({
+      component: UserDetailComponent,
+      inputs: { id, inPanel: true },
+      title: 'users.detail.panelTitle',
+      fullPageUrl: ['/admin/users', id],
+      onClose: () => { void this.load(); void this.loadCounts(); },
+    });
   }
 
   private async load(): Promise<void> {

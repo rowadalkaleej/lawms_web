@@ -62,6 +62,20 @@ test.describe('identity & access', () => {
     expect(snap).not.toMatch(/eyJ|token|lawms_rt/i);
   });
 
+  test('a user opens in the side panel, and the square button turns it into the full page', async ({ page }) => {
+    await signIn(page, USERS.admin.email);
+    await expect(page).toHaveURL(/\/overview/);
+    await page.goto('/admin/users');
+    await page.getByTestId('user-row').first().locator('a.who').click();
+    await expect(page.getByTestId('side-panel')).toBeVisible();
+    await expect(page).toHaveURL(/\/admin\/users$/);
+    await page.getByTestId('side-panel-full').click();
+    await expect(page).toHaveURL(/\/admin\/users\/[0-9a-f-]+$/);
+    await expect(page.getByTestId('side-panel')).toHaveCount(0);
+    await page.reload();
+    await expect(page).toHaveURL(/\/admin\/users\/[0-9a-f-]+$/);
+  });
+
   test('a reload restores the session from the refresh cookie', async ({ page }) => {
     await signIn(page, USERS.admin.email);
     await expect(page).toHaveURL(/\/overview/);

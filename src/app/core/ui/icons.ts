@@ -48,6 +48,8 @@ export const ICONS = {
   "mail-open": '<path d="M3 10l9-6 9 6v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z"/><path d="M3 10l9 6 9-6"/>',
   unlock: '<rect x="5" y="10.5" width="14" height="10" rx="2"/><path d="M8 10.5V7.5a4 4 0 0 1 7.5-2"/>',
   arrow: '<path d="M19 12H5M11 6l-6 6 6 6"/>',
+  maximize: '<rect x="5" y="5" width="14" height="14" rx="2"/>',
+  resize: '<path d="M8 7l-5 5 5 5M16 7l5 5-5 5M3 12h18"/>',
 } as const;
 
 export type IconName = keyof typeof ICONS;

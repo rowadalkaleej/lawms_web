@@ -240,7 +240,8 @@
       "by": "By {name}",
       "noPermissions": "No permissions.",
       "nameAr": "Name (Arabic)",
-      "nameEn": "Name (English)"
+      "nameEn": "Name (English)",
+      "panelTitle": "User details"
     },
     "override": {
       "grantTitle": "Grant a permission to this user",
@@ -352,5 +353,12 @@
     "first": "First page",
     "last": "Last page",
     "none": "No results"
+  },
+  "panel": {
+    "title": "Side panel",
+    "close": "Close panel",
+    "fullPage": "Open as full page",
+    "resize": "Resize panel",
+    "release": "Release to open as a full page"
   }
 }
