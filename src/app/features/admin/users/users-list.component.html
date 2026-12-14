@@ -49,7 +49,7 @@
         @for (u of result()?.items ?? []; track u.id) {
           <tr data-testid="user-row" [class.selected]="panel.isOpen('id', u.id)">
             <td><a class="who" [href]="'/admin/users/' + u.id" (click)="openFromLink($event, u.id)">
-              <span class="avatar" [style.background]="avatar(u).bg" [style.color]="avatar(u).fg">{{ initial(u) }}</span>
+              <lawms-avatar [userId]="u.id" [name]="name(u)" [gender]="u.gender" [photoVersion]="u.photoVersion" [size]="42" radius="14px" [bg]="avatar(u).bg" [fg]="avatar(u).fg" [decorative]="true" />
               <span><span class="nm">{{ name(u) }}</span><span class="em ltr">{{ u.email }}</span></span></a></td>
             <td class="muted">{{ title(u) }}</td>
             <td><span class="chips">@for (r of u.roles; track r.id) { <span class="lawms-chip">{{ roleName(r) }}</span> }</span></td>

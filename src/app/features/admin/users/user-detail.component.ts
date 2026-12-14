@@ -1,3 +1,4 @@
+import { AvatarComponent } from '../../../shared/avatar/avatar.component';
 import { ChangeDetectionStrategy, Component, computed, effect, inject, input, signal } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatCheckboxModule } from '@angular/material/checkbox';
@@ -31,7 +32,7 @@ interface PermissionRow { key: string; label: string; effective: boolean; roles:
   selector: 'lawms-user-detail',
   host: { '[class.in-panel]': 'inPanel()' },
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RouterLink, MatButtonModule, MatCheckboxModule, MatTabsModule, MatTooltipModule, TranslatePipe, IconComponent, BrandPatternComponent, HasPermissionDirective],
+  imports: [AvatarComponent, RouterLink, MatButtonModule, MatCheckboxModule, MatTabsModule, MatTooltipModule, TranslatePipe, IconComponent, BrandPatternComponent, HasPermissionDirective],
   templateUrl: './user-detail.component.html',
   styleUrl: './user-detail.component.scss',
 })

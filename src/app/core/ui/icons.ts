@@ -51,6 +51,8 @@ export const ICONS = {
   arrow: '<path d="M19 12H5M11 6l-6 6 6 6"/>',
   maximize: '<rect x="5" y="5" width="14" height="14" rx="2"/>',
   resize: '<path d="M8 7l-5 5 5 5M16 7l5 5-5 5M3 12h18"/>',
+  camera: '<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>',
+  upload: '<path d="M12 16V4M7 9l5-5 5 5M5 20h14"/>',
 } as const;
 
 export type IconName = keyof typeof ICONS;

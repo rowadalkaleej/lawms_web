@@ -5,6 +5,7 @@ export interface PagedResult<T> { items: T[]; page: number; pageSize: number; to
 export interface UserListItem {
   id: string; email: string; fullNameEn: string; fullNameAr: string; jobTitleEn: string | null; jobTitleAr: string | null;
   roles: RoleSummary[]; isActive: boolean; isLockedOut: boolean; lastLoginAt: string | null;
+  gender?: string | null; photoVersion?: string | null;
 }
 
 export interface UserDetail extends UserListItem {
@@ -17,6 +18,7 @@ export interface UserListQuery { page: number; pageSize: number; search?: string
 export interface UserFields {
   firstNameEn: string; lastNameEn: string; firstNameAr: string; lastNameAr: string;
   jobTitleEn: string | null; jobTitleAr: string | null; phoneNumber: string | null; preferredLanguage: string;
+  gender: string;
 }
 
 export interface CreateUserRequest extends UserFields { email: string; roleIds: string[]; password: string | null; sendWelcomeEmail: boolean; }

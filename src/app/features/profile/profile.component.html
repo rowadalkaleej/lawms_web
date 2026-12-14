@@ -6,8 +6,21 @@
   <div class="col">
     <section class="lawms-card pad">
       <div class="who">
-        <span class="avatar">{{ initial() }}</span>
-        <div><strong>{{ name() }}</strong><span class="ltr email">{{ user()?.email }}</span><span>{{ roles() }}</span></div>
+        <div class="photo" [attr.aria-busy]="uploading()">
+          <lawms-avatar [userId]="user()?.id" [name]="name()" [gender]="user()?.gender" [photoVersion]="user()?.photoVersion" [size]="96" [decorative]="true" data-testid="profile-avatar" />
+          @if (uploading()) { <span class="busy"><mat-spinner [diameter]="30" /></span> }
+          <button type="button" class="cam" [matMenuTriggerFor]="photoMenu" [disabled]="uploading()" [attr.aria-label]="'profile.photo.change' | t" data-testid="photo-button">
+            <lawms-icon name="camera" [size]="20" />
+          </button>
+          <mat-menu #photoMenu="matMenu" xPosition="before">
+            <button mat-menu-item type="button" (click)="fileInput.click()" data-testid="photo-upload"><lawms-icon name="upload" [size]="18" class="gap" />{{ 'profile.photo.upload' | t }}</button>
+            @if (user()?.photoVersion) {
+              <button mat-menu-item type="button" class="menu-danger" (click)="removePhoto()" data-testid="photo-remove"><lawms-icon name="trash" [size]="18" class="gap" />{{ 'profile.photo.remove' | t }}</button>
+            }
+          </mat-menu>
+          <input #fileInput type="file" class="visually-hidden" tabindex="-1" aria-hidden="true" accept="image/jpeg,image/png,image/webp" (change)="onFile($event)" data-testid="photo-input" />
+        </div>
+        <div><strong>{{ name() }}</strong><span class="ltr email">{{ user()?.email }}</span><span>{{ roles() }}</span><span class="hint">{{ 'profile.photo.hint' | t }}</span></div>
       </div>
       <form [formGroup]="form" (ngSubmit)="save()" novalidate class="form">
         @if (formError()) { <div class="lawms-alert error" role="alert"><lawms-icon name="alert" [size]="20" /><span>{{ formError() }}</span></div> }

@@ -13,7 +13,7 @@
       <span class="slash"></span>
     </div>
     <div class="hero-body">
-      <span class="avatar" [style.background]="avatar().bg" [style.color]="avatar().fg">{{ name().charAt(0) }}</span>
+      <lawms-avatar class="avatar" [userId]="u.id" [name]="name()" [gender]="u.gender" [photoVersion]="u.photoVersion" [size]="84" radius="24px" [bg]="avatar().bg" [fg]="avatar().fg" [decorative]="true" />
       <div class="who">
         <h1>{{ name() }}</h1>
         <div class="meta">

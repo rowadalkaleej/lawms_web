@@ -1,3 +1,4 @@
+import { AvatarComponent } from '../shared/avatar/avatar.component';
 import { ChangeDetectionStrategy, Component, ElementRef, computed, inject, viewChild } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { MatBottomSheet } from '@angular/material/bottom-sheet';
@@ -21,7 +22,7 @@ import { Viewport } from './viewport';
 @Component({
   selector: 'lawms-shell',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RouterOutlet, RouterLink, RouterLinkActive, MatMenuModule, MatButtonModule, TranslatePipe, IconComponent, LogoComponent, SidePanelComponent],
+  imports: [RouterOutlet, RouterLink, RouterLinkActive, MatMenuModule, MatButtonModule, TranslatePipe, IconComponent, LogoComponent, SidePanelComponent, AvatarComponent],
   templateUrl: './shell.component.html',
   styleUrl: './shell.component.scss',
 })
@@ -36,6 +37,7 @@ export class ShellComponent {
 
   protected readonly user = this.store.user;
   protected readonly initial = this.store.initial;
+  protected readonly me = this.store.user;
   protected readonly nav = computed(() => visibleNav((p) => this.store.has(p)));
   protected readonly crumbExtra = inject(PageCrumb).extra;
   private readonly url = toSignal(

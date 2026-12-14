@@ -67,6 +67,17 @@ export class AuthApi {
     return this.http.put<void>(`${this.base}/me`, request);
   }
 
+  /** Upload or replace your picture (feature 02, 05-api). */
+  uploadPhoto(file: Blob, fileName = 'photo'): Observable<{ photoVersion: string }> {
+    const body = new FormData();
+    body.append('file', file, fileName);
+    return this.http.put<{ photoVersion: string }>(`${this.base}/me/photo`, body);
+  }
+
+  removePhoto(): Observable<void> {
+    return this.http.delete<void>(`${this.base}/me/photo`);
+  }
+
   sessions(): Observable<SessionItem[]> {
     return this.http.get<SessionItem[]>(`${this.base}/sessions`);
   }

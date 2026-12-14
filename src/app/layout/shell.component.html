@@ -17,7 +17,7 @@
         }
       </nav>
       <button type="button" class="rail-me" [matMenuTriggerFor]="userMenu" data-testid="user-menu" [attr.aria-label]="'userMenu.open' | t">
-        <span class="avatar">{{ initial() }}</span>
+        <lawms-avatar [userId]="me()?.id" [name]="displayName()" [gender]="me()?.gender" [photoVersion]="me()?.photoVersion" [size]="38" [decorative]="true" />
       </button>
     </aside>
   } @else if (!viewport.phone()) {
@@ -40,7 +40,7 @@
         }
       </nav>
       <button type="button" class="me" [matMenuTriggerFor]="userMenu" data-testid="user-menu" [attr.aria-label]="'userMenu.open' | t">
-        <span class="avatar">{{ initial() }}</span>
+        <lawms-avatar [userId]="me()?.id" [name]="displayName()" [gender]="me()?.gender" [photoVersion]="me()?.photoVersion" [size]="38" [decorative]="true" />
         <span class="who"><span class="name">{{ displayName() }}</span><span class="title">{{ jobTitle() }}</span></span>
         <lawms-icon name="down" [size]="16" />
       </button>
@@ -55,7 +55,7 @@
           <span class="ptitle">{{ crumbExtra() || ('app.name' | t) }}</span>
           <button type="button" class="round" (click)="language.toggle()" [attr.aria-label]="'app.switchLang' | t">{{ 'app.switchLangShort' | t }}</button>
           <button type="button" class="round me-round" [matMenuTriggerFor]="userMenu" data-testid="user-menu" [attr.aria-label]="'userMenu.open' | t">
-            <span class="avatar">{{ initial() }}</span>
+            <lawms-avatar [userId]="me()?.id" [name]="displayName()" [gender]="me()?.gender" [photoVersion]="me()?.photoVersion" [size]="40" [decorative]="true" />
           </button>
         </header>
       } @else {

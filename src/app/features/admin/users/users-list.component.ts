@@ -1,3 +1,4 @@
+import { AvatarComponent } from '../../../shared/avatar/avatar.component';
 import { ChangeDetectionStrategy, Component, DestroyRef, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
@@ -29,7 +30,7 @@ type StatusFilter = 'all' | 'active' | 'inactive';
 @Component({
   selector: 'lawms-users-list',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [FormsModule, MatButtonModule, MatButtonToggleModule, MatFormFieldModule, MatSelectModule, MatPaginatorModule, TranslatePipe, IconComponent, HasPermissionDirective],
+  imports: [AvatarComponent, FormsModule, MatButtonModule, MatButtonToggleModule, MatFormFieldModule, MatSelectModule, MatPaginatorModule, TranslatePipe, IconComponent, HasPermissionDirective],
   templateUrl: './users-list.component.html',
   styleUrl: './users-list.component.scss',
 })
