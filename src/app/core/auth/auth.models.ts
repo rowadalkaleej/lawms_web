@@ -15,8 +15,7 @@ export interface Me {
   jobTitleEn: string | null;
   jobTitleAr: string | null;
   preferredLanguage: string;
-  /** Not returned by GET /api/auth/me yet (see PR notes); optional until the API adds it. */
-  phoneNumber?: string | null;
+  phoneNumber: string | null;
   roles: RoleSummary[];
   permissions: string[];
   mustChangePassword: boolean;

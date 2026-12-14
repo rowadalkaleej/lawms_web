@@ -118,6 +118,20 @@ test.describe('identity & access', () => {
   });
 });
 
+test('saving my account keeps my phone number', async ({ page }) => {
+  await signIn(page, USERS.viewer.email);
+  await expect(page).toHaveURL(/\/overview/);
+  await page.goto('/profile');
+  const phone = page.locator('input[formcontrolname="phoneNumber"]');
+  await expect(phone).toHaveValue(USERS.viewer.phone);
+  await page.locator('input[formcontrolname="firstNameEn"]').fill('Omar2');
+  await page.locator('button[type="submit"]').first().click();
+  await expect(page.locator('mat-snack-bar-container')).toBeVisible();
+  await page.reload();
+  await expect(phone).toHaveValue(USERS.viewer.phone);
+  await expect(page.locator('input[formcontrolname="firstNameEn"]')).toHaveValue('Omar2');
+});
+
 test.describe('administration', () => {
   async function newAdminPage(browser: Browser): Promise<Page> {
     const page = await (await browser.newContext()).newPage();

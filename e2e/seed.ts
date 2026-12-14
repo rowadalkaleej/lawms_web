@@ -12,7 +12,7 @@ export const USERS = {
   admin: { email: 'admin@e2e.test', en: ['Huda', 'Admin'], ar: ['هدى', 'المشرفة'] },
   /** Second administrator: the API allows 5 sign-ins per account per minute, so admin-heavy tests share the load. */
   manager: { email: 'manager@e2e.test', en: ['Mahmoud', 'Manager'], ar: ['محمود', 'المدير'] },
-  viewer: { email: 'viewer@e2e.test', en: ['Omar', 'Viewer'], ar: ['عمر', 'المطلع'] },
+  viewer: { email: 'viewer@e2e.test', en: ['Omar', 'Viewer'], ar: ['عمر', 'المطلع'], phone: '+966500000001' },
   fresh: { email: 'fresh@e2e.test', en: ['Lina', 'New'], ar: ['لينا', 'الجديدة'] },
 } as const;
 
@@ -42,9 +42,10 @@ function role(name: string, en: string, ar: string, permissions: readonly string
 
 function user(u: (typeof USERS)[keyof typeof USERS], roleIds: string[], mustChange: boolean): string {
   const id = randomUUID();
+  const phone = 'phone' in u ? u.phone : null;
   let sql = `INSERT INTO lawms.users (id, first_name_en, last_name_en, first_name_ar, last_name_ar, preferred_language, must_change_password, is_active,
-    created_at_utc, user_name, normalized_user_name, email, normalized_email, email_confirmed, password_hash, security_stamp, concurrency_stamp, lockout_enabled)
-    VALUES ('${id}', ${q(u.en[0])}, ${q(u.en[1])}, ${q(u.ar[0])}, ${q(u.ar[1])}, 'ar', ${mustChange}, true, now(), ${q(u.email)}, ${q(u.email.toUpperCase())},
+    created_at_utc, phone_number, user_name, normalized_user_name, email, normalized_email, email_confirmed, password_hash, security_stamp, concurrency_stamp, lockout_enabled)
+    VALUES ('${id}', ${q(u.en[0])}, ${q(u.en[1])}, ${q(u.ar[0])}, ${q(u.ar[1])}, 'ar', ${mustChange}, true, now(), ${q(phone)}, ${q(u.email)}, ${q(u.email.toUpperCase())},
     ${q(u.email)}, ${q(u.email.toUpperCase())}, true, ${q(identityHash(PASSWORD))}, '${randomBytes(16).toString('hex').toUpperCase()}', '${randomUUID()}', true);\n`;
   for (const r of roleIds) sql += `INSERT INTO lawms.user_roles (user_id, role_id) VALUES ('${id}', '${r}');\n`;
   return sql;
