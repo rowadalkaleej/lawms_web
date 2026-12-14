@@ -1,0 +1,92 @@
+<div class="lawms-page-head">
+  <div><h1>{{ 'roles.title' | t }}</h1><p>{{ 'roles.subtitle' | t }}</p></div>
+  <button *lawmsHasPermission="P.roles.create" mat-flat-button class="lawms-cta" type="button" (click)="create()" data-testid="new-role">
+    <lawms-icon name="plus" [size]="18" class="gap" />{{ 'roles.new' | t }}
+  </button>
+</div>
+
+@if (error()) { <div class="lawms-alert error" role="alert"><span>{{ error() }}</span></div> }
+
+<mat-tab-group mat-stretch-tabs="false" animationDuration="0ms" [selectedIndex]="canSeeMatrix() ? 1 : 0">
+  <mat-tab [label]="'roles.tabRoles' | t">
+    <div class="cards">
+      @for (r of roles(); track r.id; let i = $index) {
+        <article class="lawms-card role" data-testid="role-card">
+          <span class="bar" [style.background]="color(i).bg"></span>
+          <div class="rh">
+            <span class="badge" [style.background]="color(i).bg" [style.color]="color(i).fg"><lawms-icon name="shield" [size]="20" /></span>
+            <div class="rt">
+              <h2>{{ name(r) }}</h2>
+              <span class="key ltr">{{ r.name }}</span>
+            </div>
+            @if (!r.isActive) { <span class="lawms-badge inactive"><span class="dot"></span>{{ 'roles.inactive' | t }}</span> }
+          </div>
+          @if (description(r)) { <p class="desc">{{ description(r) }}</p> }
+          <div class="facts">
+            <span><lawms-icon name="users" [size]="16" />{{ 'roles.members' | t: { n: r.memberCount } }}</span>
+            <span><lawms-icon name="key" [size]="16" />{{ 'roles.permissions' | t: { n: r.permissionCount } }}</span>
+            <span class="lawms-chip">{{ (r.isSystem ? 'roles.system' : 'roles.custom') | t }}</span>
+          </div>
+          <div class="ra">
+            <button *lawmsHasPermission="P.roles.update" mat-button type="button" (click)="edit(r)">{{ 'common.edit' | t }}</button>
+            @if (!r.isSystem) {
+              <button *lawmsHasPermission="P.roles.delete" mat-button class="danger" type="button" (click)="remove(r)" [disabled]="r.memberCount > 0"
+                [matTooltip]="r.memberCount > 0 ? ('errors.Role.HasMembers' | t) : ''">{{ 'common.delete' | t }}</button>
+            }
+          </div>
+        </article>
+      }
+    </div>
+  </mat-tab>
+
+  @if (canSeeMatrix()) {
+    <mat-tab [label]="'roles.tabMatrix' | t">
+      <section class="lawms-card matrix-card">
+        <div class="toolbar">
+          <label class="search">
+            <lawms-icon name="search" [size]="18" />
+            <span class="visually-hidden">{{ 'common.search' | t }}</span>
+            <input type="search" [placeholder]="'roles.matrix.searchPlaceholder' | t" [ngModel]="query()" (ngModelChange)="query.set($event)" data-testid="matrix-search" />
+          </label>
+          @if (readOnly()) { <span class="lawms-chip"><lawms-icon name="lock" [size]="14" />{{ 'roles.matrix.readOnly' | t }}</span> }
+        </div>
+        <div class="scroll">
+          <table class="matrix">
+            <thead>
+              <tr>
+                <th scope="col" class="pcol">{{ 'roles.matrix.permission' | t }}</th>
+                @for (c of columns(); track c.id) {
+                  <th scope="col" class="rcol">
+                    <span class="rpill" [style.background]="c.color.bg" [style.color]="c.color.fg">{{ name(c) }}</span>
+                    <span class="rc">{{ 'roles.matrix.count' | t: { n: count(c.id) } }}</span>
+                  </th>
+                }
+              </tr>
+            </thead>
+            @for (g of groups(); track g.group) {
+              <tbody>
+                <tr class="grp"><th scope="rowgroup" [attr.colspan]="columns().length + 1">{{ g.label }}</th></tr>
+                @for (row of g.rows; track row.key) {
+                  <tr>
+                    <th scope="row" class="pcol"><span class="pl">{{ row.label }}</span><span class="pk ltr">{{ row.key }}</span></th>
+                    @for (c of columns(); track c.id) {
+                      <td class="cell">
+                        <button type="button" class="tick" [class.on]="granted(c.id, row.key)" [class.busy]="busyCell(c.id, row.key)"
+                          [style.--role-color]="c.color.bg" [style.--role-fg]="c.color.fg"
+                          [disabled]="cellDisabled(c.id, row.key)" [attr.aria-pressed]="granted(c.id, row.key)"
+                          [attr.aria-label]="(granted(c.id, row.key) ? 'roles.matrix.toggleRemove' : 'roles.matrix.toggleGrant') | t: { permission: row.label, role: name(c) }"
+                          (click)="toggle(c, row.key, row.label)" data-testid="matrix-cell" [attr.data-role]="c.name" [attr.data-permission]="row.key">
+                          @if (granted(c.id, row.key)) { <lawms-icon name="check" [size]="16" [stroke]="2.6" /> }
+                        </button>
+                      </td>
+                    }
+                  </tr>
+                }
+              </tbody>
+            }
+          </table>
+        </div>
+      </section>
+    </mat-tab>
+  }
+</mat-tab-group>

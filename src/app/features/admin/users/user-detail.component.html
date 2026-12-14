@@ -1,0 +1,162 @@
+<a class="back" routerLink="/admin/users"><lawms-icon name="arrow" [size]="16" class="flip" />{{ 'users.backToList' | t }}</a>
+
+@if (error() && !user()) {
+  <div class="lawms-alert error" role="alert"><span>{{ error() }}</span></div>
+}
+
+@if (user(); as u) {
+  <section class="lawms-card hero">
+    <div class="strip" aria-hidden="true">
+      <lawms-brand-pattern [cols]="44" [rows]="2" [cell]="22" [seed]="7" />
+      <span class="slash"></span>
+    </div>
+    <div class="hero-body">
+      <span class="avatar" [style.background]="avatar().bg" [style.color]="avatar().fg">{{ name().charAt(0) }}</span>
+      <div class="who">
+        <h1>{{ name() }}</h1>
+        <div class="meta">
+          <span class="lawms-badge" [class]="statusKey()"><span class="dot"></span>{{ 'users.status.' + statusKey() | t }}</span>
+          @if (title()) { <span>{{ title() }}</span> }
+          <span class="ltr">{{ u.email }}</span>
+        </div>
+      </div>
+      @if (!isSelf()) {
+        <div class="actions">
+          <button *lawmsHasPermission="P.users.update" mat-stroked-button type="button" (click)="edit()" [disabled]="busy()">
+            <lawms-icon name="edit" [size]="16" class="gap" />{{ 'common.edit' | t }}
+          </button>
+          <button *lawmsHasPermission="P.users.resetPassword" mat-stroked-button type="button" (click)="resetPassword()" [disabled]="busy()">
+            <lawms-icon name="key" [size]="16" class="gap" />{{ 'users.detail.resetPassword' | t }}
+          </button>
+          @if (u.isLockedOut) {
+            <button *lawmsHasPermission="P.users.unlock" mat-stroked-button type="button" (click)="unlock()" [disabled]="busy()">
+              <lawms-icon name="unlock" [size]="16" class="gap" />{{ 'users.detail.unlock' | t }}
+            </button>
+          }
+          <ng-container *lawmsHasPermission="P.users.setActive">
+            @if (u.isActive) {
+              <button mat-stroked-button class="danger" type="button" (click)="setActive(false)" [disabled]="busy()">
+                <lawms-icon name="ban" [size]="16" class="gap" />{{ 'users.detail.deactivate' | t }}
+              </button>
+            } @else {
+              <button mat-flat-button class="lawms-cta" type="button" (click)="setActive(true)" [disabled]="busy()">
+                <lawms-icon name="check" [size]="16" class="gap" />{{ 'users.detail.activate' | t }}
+              </button>
+            }
+          </ng-container>
+        </div>
+      }
+    </div>
+  </section>
+
+  <mat-tab-group class="tabs" mat-stretch-tabs="false" animationDuration="0ms">
+    <mat-tab [label]="'users.detail.tabProfile' | t">
+      <section class="lawms-card panel">
+        <dl class="facts">
+          <div><dt>{{ 'users.detail.nameAr' | t }}</dt><dd>{{ u.firstNameAr }} {{ u.lastNameAr }}</dd></div>
+          <div><dt>{{ 'users.detail.nameEn' | t }}</dt><dd class="ltr">{{ u.firstNameEn }} {{ u.lastNameEn }}</dd></div>
+          <div><dt>{{ 'users.form.jobTitleAr' | t }}</dt><dd>{{ u.jobTitleAr || '–' }}</dd></div>
+          <div><dt>{{ 'users.form.jobTitleEn' | t }}</dt><dd class="ltr">{{ u.jobTitleEn || '–' }}</dd></div>
+          <div><dt>{{ 'users.form.email' | t }}</dt><dd class="ltr">{{ u.email }}</dd></div>
+          <div><dt>{{ 'users.form.phone' | t }}</dt><dd class="ltr">{{ u.phoneNumber || '–' }}</dd></div>
+          <div><dt>{{ 'users.form.language' | t }}</dt><dd>{{ (u.preferredLanguage === 'en' ? 'common.english' : 'common.arabic') | t }}</dd></div>
+          <div><dt>{{ 'users.colLastLogin' | t }}</dt><dd>{{ u.lastLoginAt ? dateTime(u.lastLoginAt) : ('common.never' | t) }}</dd></div>
+        </dl>
+        <div class="notes">
+          <span class="muted">{{ 'users.detail.created' | t: { date: date(u.createdAt) } }}</span>
+          @if (u.mustChangePassword) { <span class="lawms-chip warn">{{ 'users.detail.mustChange' | t }}</span> }
+          @if (u.isLockedOut && u.lockoutEnd) { <span class="lawms-chip warn">{{ 'users.detail.lockedUntil' | t: { time: dateTime(u.lockoutEnd) } }}</span> }
+        </div>
+      </section>
+    </mat-tab>
+
+    <mat-tab [label]="'users.detail.tabAccess' | t">
+      <div class="access">
+        <section class="lawms-card panel roles">
+          <header class="ph">
+            <h2>{{ 'users.detail.rolesTitle' | t }}</h2>
+            @if (roles().length) { <span class="muted small">{{ 'users.detail.rolesCount' | t: { n: selectedRoles().size, total: roles().length } }}</span> }
+          </header>
+          @if (roles().length) {
+            <ul class="role-list">
+              @for (r of roles(); track r.id) {
+                <li>
+                  <mat-checkbox [checked]="selectedRoles().has(r.id)" [disabled]="!canEditRoles() || savingRoles()" (change)="toggleRole(r.id, $event.checked)">
+                    <span class="rn">{{ roleName(r) }}</span>
+                  </mat-checkbox>
+                  <span class="muted small">{{ 'users.detail.permissionsCount' | t: { n: r.permissionCount } }} · {{ (r.isSystem ? 'users.detail.systemRole' : 'users.detail.customRole') | t }}</span>
+                </li>
+              }
+            </ul>
+            @if (canEditRoles()) {
+              <div class="row-end">
+                <button mat-flat-button class="lawms-cta" type="button" [disabled]="!rolesChanged() || savingRoles()" (click)="saveRoles()">{{ 'users.detail.saveRoles' | t }}</button>
+              </div>
+            }
+          } @else {
+            <span class="chips">@for (r of u.roles; track r.id) { <span class="lawms-chip">{{ roleName(r) }}</span> }</span>
+          }
+        </section>
+
+        @if (canSeePermissions()) {
+          <section class="lawms-card panel perms">
+            <header class="ph">
+              <div><h2>{{ 'users.detail.effectiveTitle' | t }}</h2><p class="muted small">{{ 'users.detail.effectiveHint' | t }}</p></div>
+              @if (!isSelf()) {
+                <button *lawmsHasPermission="P.permissions.grant" mat-stroked-button type="button" (click)="addOverride(true)">
+                  <lawms-icon name="plus" [size]="16" class="gap" />{{ 'users.detail.grant' | t }}
+                </button>
+              }
+            </header>
+            <div class="scroll">
+              <table>
+                <tbody>
+                  @for (row of rows(); track row.key) {
+                    <tr [class.off]="!row.effective">
+                      <td><span class="pl">{{ row.label }}</span><span class="pk ltr">{{ row.key }}</span></td>
+                      <td><span class="src">
+                        @for (role of row.roles; track role) { <span class="lawms-chip">{{ 'users.detail.viaRole' | t: { role } }}</span> }
+                        @if (row.grant) { <span class="lawms-chip ok">{{ 'users.detail.viaGrant' | t }}</span> }
+                        @if (row.deny) { <span class="lawms-chip bad">{{ 'users.detail.viaDeny' | t }}</span> }
+                      </span></td>
+                      <td class="end">
+                        @if (!isSelf()) {
+                          @if (overrideFor().get(row.key); as o) {
+                            <button *lawmsHasPermission="P.permissions.revoke" mat-button type="button" (click)="removeOverride(o)">{{ 'users.detail.removeOverride' | t }}</button>
+                          } @else if (row.effective) {
+                            <button *lawmsHasPermission="P.permissions.deny" mat-button class="danger" type="button" (click)="addOverride(false, row.key)">{{ 'users.detail.deny' | t }}</button>
+                          }
+                        }
+                      </td>
+                    </tr>
+                  } @empty {
+                    <tr><td class="empty">{{ 'users.detail.noPermissions' | t }}</td></tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+          </section>
+
+          <section class="lawms-card panel">
+            <header class="ph"><h2>{{ 'users.detail.overridesTitle' | t }}</h2></header>
+            @for (o of overrides(); track o.id) {
+              <div class="ovr">
+                <span class="lawms-chip" [class.ok]="o.isGranted" [class.bad]="!o.isGranted">{{ (o.isGranted ? 'users.detail.viaGrant' : 'users.detail.viaDeny') | t }}</span>
+                <div class="ovr-body">
+                  <strong>{{ labels().get(o.permission) ?? o.permission }}</strong>
+                  @if (o.reason) { <span>{{ o.reason }}</span> }
+                  <span class="muted small">
+                    {{ 'users.detail.by' | t: { name: grantedBy(o) } }} · {{ date(o.createdAt) }}
+                    @if (o.expiresAt) { · {{ 'users.detail.until' | t: { date: date(o.expiresAt) } }} }
+                  </span>
+                </div>
+              </div>
+            } @empty {
+              <p class="muted">{{ 'users.detail.noOverrides' | t }}</p>
+            }
+          </section>
+        }
+      </div>
+    </mat-tab>
+  </mat-tab-group>
+}

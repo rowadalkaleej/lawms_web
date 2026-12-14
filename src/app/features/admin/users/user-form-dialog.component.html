@@ -1,0 +1,52 @@
+<h2 mat-dialog-title>{{ (editing ? 'users.form.editTitle' : 'users.form.createTitle') | t }}</h2>
+<form [formGroup]="form" (ngSubmit)="save()" novalidate>
+  <mat-dialog-content>
+    @if (formError()) { <div class="lawms-alert error" role="alert"><span>{{ formError() }}</span></div> }
+    <div class="grid">
+      <mat-form-field appearance="outline" class="full"><mat-label>{{ 'users.form.email' | t }}</mat-label>
+        <input matInput type="email" dir="ltr" formControlName="email" autocomplete="off" />
+        @if (errors()['email']) { <mat-hint class="bad">{{ errors()['email'] }}</mat-hint> }
+        @else if (form.controls.email.hasError('email')) { <mat-error>{{ 'common.invalidEmail' | t }}</mat-error> }
+        @else if (form.controls.email.hasError('required')) { <mat-error>{{ 'common.required' | t }}</mat-error> }
+      </mat-form-field>
+      @for (f of ['firstNameAr', 'lastNameAr']; track f) {
+        <mat-form-field appearance="outline"><mat-label>{{ 'users.form.' + f | t }}</mat-label>
+          <input matInput dir="rtl" [formControlName]="f" [attr.data-field]="f" />
+          @if (errors()[f]) { <mat-hint class="bad">{{ errors()[f] }}</mat-hint> } @else { <mat-error>{{ 'common.required' | t }}</mat-error> }
+        </mat-form-field>
+      }
+      @for (f of ['firstNameEn', 'lastNameEn']; track f) {
+        <mat-form-field appearance="outline"><mat-label>{{ 'users.form.' + f | t }}</mat-label>
+          <input matInput dir="ltr" [formControlName]="f" [attr.data-field]="f" />
+          @if (errors()[f]) { <mat-hint class="bad">{{ errors()[f] }}</mat-hint> } @else { <mat-error>{{ 'common.required' | t }}</mat-error> }
+        </mat-form-field>
+      }
+      <mat-form-field appearance="outline"><mat-label>{{ 'users.form.jobTitleAr' | t }}</mat-label><input matInput dir="rtl" formControlName="jobTitleAr" /></mat-form-field>
+      <mat-form-field appearance="outline"><mat-label>{{ 'users.form.jobTitleEn' | t }}</mat-label><input matInput dir="ltr" formControlName="jobTitleEn" /></mat-form-field>
+      <mat-form-field appearance="outline"><mat-label>{{ 'users.form.phone' | t }}</mat-label><input matInput dir="ltr" inputmode="tel" formControlName="phoneNumber" />
+        @if (errors()['phoneNumber']) { <mat-hint class="bad">{{ errors()['phoneNumber'] }}</mat-hint> }</mat-form-field>
+      <mat-form-field appearance="outline"><mat-label>{{ 'users.form.language' | t }}</mat-label>
+        <mat-select formControlName="preferredLanguage"><mat-option value="ar">{{ 'common.arabic' | t }}</mat-option><mat-option value="en">{{ 'common.english' | t }}</mat-option></mat-select>
+      </mat-form-field>
+      @if (!editing) {
+        @if (data.canAssignRoles) {
+          <mat-form-field appearance="outline" class="full"><mat-label>{{ 'users.form.roles' | t }}</mat-label>
+            <mat-select formControlName="roleIds" multiple>
+              @for (r of data.roles; track r.id) { <mat-option [value]="r.id">{{ roleName(r) }}</mat-option> }
+            </mat-select>
+          </mat-form-field>
+        }
+        <mat-form-field appearance="outline" class="full"><mat-label>{{ 'users.form.password' | t }} ({{ 'common.optional' | t }})</mat-label>
+          <input matInput type="text" dir="ltr" formControlName="password" autocomplete="new-password" />
+          <mat-hint>{{ 'users.form.passwordHint' | t }}</mat-hint>
+          @if (errors()['password']) { <mat-hint class="bad" align="end">{{ errors()['password'] }}</mat-hint> }
+        </mat-form-field>
+        <mat-checkbox formControlName="sendWelcomeEmail" class="full">{{ 'users.form.welcome' | t }}</mat-checkbox>
+      }
+    </div>
+  </mat-dialog-content>
+  <mat-dialog-actions align="end">
+    <button mat-button type="button" mat-dialog-close>{{ 'common.cancel' | t }}</button>
+    <button mat-flat-button class="lawms-cta" type="submit" [disabled]="busy()">{{ (editing ? 'common.save' : 'common.create') | t }}</button>
+  </mat-dialog-actions>
+</form>

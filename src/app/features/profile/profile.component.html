@@ -1,0 +1,69 @@
+<div class="lawms-page-head">
+  <div><h1>{{ 'profile.title' | t }}</h1><p>{{ 'profile.subtitle' | t }}</p></div>
+</div>
+
+<div class="grid">
+  <div class="col">
+    <section class="lawms-card pad">
+      <div class="who">
+        <span class="avatar">{{ initial() }}</span>
+        <div><strong>{{ name() }}</strong><span class="ltr email">{{ user()?.email }}</span><span>{{ roles() }}</span></div>
+      </div>
+      <form [formGroup]="form" (ngSubmit)="save()" novalidate class="form">
+        @if (formError()) { <div class="lawms-alert error" role="alert"><lawms-icon name="alert" [size]="20" /><span>{{ formError() }}</span></div> }
+        <div class="two">
+          <mat-form-field appearance="outline"><mat-label>{{ 'profile.firstNameAr' | t }}</mat-label><input matInput formControlName="firstNameAr" dir="rtl" required />
+            @if (serverErrors()['firstNameAr']) { <mat-hint class="bad">{{ serverErrors()['firstNameAr'] }}</mat-hint> }</mat-form-field>
+          <mat-form-field appearance="outline"><mat-label>{{ 'profile.lastNameAr' | t }}</mat-label><input matInput formControlName="lastNameAr" dir="rtl" required />
+            @if (serverErrors()['lastNameAr']) { <mat-hint class="bad">{{ serverErrors()['lastNameAr'] }}</mat-hint> }</mat-form-field>
+          <mat-form-field appearance="outline"><mat-label>{{ 'profile.firstNameEn' | t }}</mat-label><input matInput formControlName="firstNameEn" dir="ltr" required />
+            @if (serverErrors()['firstNameEn']) { <mat-hint class="bad">{{ serverErrors()['firstNameEn'] }}</mat-hint> }</mat-form-field>
+          <mat-form-field appearance="outline"><mat-label>{{ 'profile.lastNameEn' | t }}</mat-label><input matInput formControlName="lastNameEn" dir="ltr" required />
+            @if (serverErrors()['lastNameEn']) { <mat-hint class="bad">{{ serverErrors()['lastNameEn'] }}</mat-hint> }</mat-form-field>
+        </div>
+        <mat-form-field appearance="outline"><mat-label>{{ 'profile.phone' | t }}</mat-label><input matInput formControlName="phoneNumber" dir="ltr" inputmode="tel" />
+          @if (serverErrors()['phoneNumber']) { <mat-hint class="bad">{{ serverErrors()['phoneNumber'] }}</mat-hint> }</mat-form-field>
+        <div class="lang">
+          <span id="lang-label">{{ 'profile.language' | t }}</span>
+          <mat-button-toggle-group formControlName="preferredLanguage" aria-labelledby="lang-label">
+            <mat-button-toggle value="ar">{{ 'common.arabic' | t }}</mat-button-toggle>
+            <mat-button-toggle value="en">{{ 'common.english' | t }}</mat-button-toggle>
+          </mat-button-toggle-group>
+        </div>
+        <button mat-flat-button class="lawms-cta" type="submit" [disabled]="saving()">{{ 'common.save' | t }}</button>
+      </form>
+    </section>
+
+    <section class="lawms-card pad pw">
+      <span class="pw-icon"><lawms-icon name="key" [size]="24" /></span>
+      <div class="grow"><strong>{{ 'profile.passwordTitle' | t }}</strong><span>{{ 'profile.passwordHint' | t }}</span></div>
+      <a mat-stroked-button routerLink="/auth/change-password"><lawms-icon name="refresh" [size]="18" class="gap" />{{ 'profile.changePassword' | t }}</a>
+    </section>
+  </div>
+
+  <section class="lawms-card pad sessions" aria-labelledby="sessions-title">
+    <div class="sess-head">
+      <div><h2 id="sessions-title">{{ 'profile.sessionsTitle' | t }}</h2><p>{{ 'profile.sessionsHint' | t }}</p></div>
+      <button mat-stroked-button class="danger" type="button" (click)="logoutEverywhere()"><lawms-icon name="logout" [size]="18" class="gap" />{{ 'userMenu.logoutEverywhere' | t }}</button>
+    </div>
+    @if (sessionsError()) { <div class="lawms-alert error" role="alert"><span>{{ sessionsError() }}</span></div> }
+    @if (sessions() === null && !sessionsError()) { <p class="muted">{{ 'common.loading' | t }}</p> }
+    <ul>
+      @for (s of sessions() ?? []; track s.familyId) {
+        <li data-testid="session-row">
+          <span class="dev"><lawms-icon [name]="device(s).mobile ? 'phone' : 'laptop'" [size]="22" /></span>
+          <span class="grow">
+            <span class="line1">{{ device(s).label || ('profile.unknownDevice' | t) }}
+              @if (s.isCurrent) { <span class="lawms-badge active">{{ 'profile.thisDevice' | t }}</span> }</span>
+            <span class="line2">@if (s.ip) { <span class="ltr">{{ s.ip }}</span> · } {{ 'profile.lastActive' | t: { date: when(s.lastUsedAt) } }}</span>
+          </span>
+          @if (!s.isCurrent) {
+            <button mat-stroked-button class="danger" type="button" (click)="end(s)" [disabled]="ending() === s.familyId">
+              <lawms-icon name="logout" [size]="18" class="gap" />{{ 'profile.end' | t }}</button>
+          }
+        </li>
+      }
+    </ul>
+    <div class="tip"><lawms-icon name="shield" [size]="20" /><span>{{ 'profile.securityTip' | t }}</span></div>
+  </section>
+</div>

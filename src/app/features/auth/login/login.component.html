@@ -1,0 +1,68 @@
+<lawms-auth-frame>
+  <div class="card">
+    <aside class="hero">
+      <div class="hero-body">
+        <lawms-logo [size]="92" color="#FFFFFF" [label]="'app.name' | t" />
+        <div>
+          <div class="name">{{ 'app.name' | t }}</div>
+          <div class="name-en ltr">ROWAD LEGAL</div>
+        </div>
+        <p class="tagline">{{ 'auth.login.tagline' | t }}</p>
+        <ul class="features">
+          @for (f of features; track f.title) {
+            <li><span class="fi"><lawms-icon [name]="f.icon" [size]="18" /></span><span><strong>{{ f.title | t }}</strong><span>{{ f.body | t }}</span></span></li>
+          }
+        </ul>
+      </div>
+      <lawms-brand-pattern [cols]="10" [rows]="2" [seed]="21" />
+    </aside>
+
+    <form class="form" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+      <div>
+        <h1>{{ 'auth.login.title' | t }}</h1>
+        <p class="sub">{{ 'auth.login.subtitle' | t }}</p>
+      </div>
+
+      @if (notice && !error()) {
+        <div class="lawms-alert" [class.info]="notice.kind === 'info'" [class.warn]="notice.kind === 'warn'" role="status">
+          <lawms-icon name="info" [size]="20" /><span>{{ notice.key | t }}</span>
+        </div>
+      }
+      @if (error(); as e) {
+        <div class="lawms-alert" [class.warn]="lockedUntil()" [class.error]="!lockedUntil()" role="alert" data-testid="login-error">
+          <lawms-icon [name]="lockedUntil() ? 'lock' : 'alert'" [size]="20" />
+          <span>
+            @if (lockedUntil()) { <strong class="block">{{ 'auth.login.lockedTitle' | t }}</strong> }
+            {{ message() }}
+          </span>
+        </div>
+      }
+
+      <mat-form-field appearance="outline">
+        <mat-label>{{ 'auth.login.email' | t }}</mat-label>
+        <lawms-icon matPrefix name="mail" [size]="18" class="pre" />
+        <input matInput type="email" dir="ltr" formControlName="email" autocomplete="username" required />
+        @if (form.controls.email.hasError('required')) { <mat-error>{{ 'common.required' | t }}</mat-error> }
+        @else if (form.controls.email.hasError('email')) { <mat-error>{{ 'common.invalidEmail' | t }}</mat-error> }
+      </mat-form-field>
+
+      <div class="pw-head"><a routerLink="/auth/forgot-password">{{ 'auth.login.forgot' | t }}</a></div>
+      <mat-form-field appearance="outline">
+        <mat-label>{{ 'auth.login.password' | t }}</mat-label>
+        <lawms-icon matPrefix name="key" [size]="18" class="pre" />
+        <input matInput [type]="showPassword() ? 'text' : 'password'" formControlName="password" autocomplete="current-password" required />
+        <button matSuffix mat-icon-button type="button" (click)="showPassword.set(!showPassword())"
+          [attr.aria-label]="(showPassword() ? 'common.hidePassword' : 'common.showPassword') | t" [attr.aria-pressed]="showPassword()">
+          <lawms-icon name="eye" [size]="20" />
+        </button>
+        @if (form.controls.password.hasError('required')) { <mat-error>{{ 'common.required' | t }}</mat-error> }
+      </mat-form-field>
+
+      <button mat-flat-button class="lawms-cta submit" type="submit" [disabled]="busy()">
+        @if (busy()) { <mat-spinner diameter="20" /> } @else { {{ 'auth.login.submit' | t }} }
+      </button>
+
+      <div class="hint"><lawms-icon name="info" [size]="18" />{{ 'auth.login.hint' | t }}</div>
+    </form>
+  </div>
+</lawms-auth-frame>

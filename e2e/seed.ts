@@ -1,0 +1,71 @@
+/**
+ * E2E-only test data. Inserts its own roles and users straight into a throwaway test database
+ * (the app itself never seeds data). Needs `psql` and LAWMS_E2E_DB, e.g.
+ * postgresql://lawms:secret@localhost:5432/lawms_e2e
+ */
+import { execFileSync } from 'node:child_process';
+import { pbkdf2Sync, randomBytes, randomUUID } from 'node:crypto';
+import { ALL_PERMISSIONS } from '../src/app/core/auth/permissions';
+
+export const PASSWORD = 'Rowad#Legal2026';
+export const USERS = {
+  admin: { email: 'admin@e2e.test', en: ['Huda', 'Admin'], ar: ['هدى', 'المشرفة'] },
+  /** Second administrator: the API allows 5 sign-ins per account per minute, so admin-heavy tests share the load. */
+  manager: { email: 'manager@e2e.test', en: ['Mahmoud', 'Manager'], ar: ['محمود', 'المدير'] },
+  viewer: { email: 'viewer@e2e.test', en: ['Omar', 'Viewer'], ar: ['عمر', 'المطلع'], phone: '+966500000001' },
+  fresh: { email: 'fresh@e2e.test', en: ['Lina', 'New'], ar: ['لينا', 'الجديدة'] },
+} as const;
+
+/** ASP.NET Core Identity v3 hash: PBKDF2-HMAC-SHA512, 100,000 iterations, 16-byte salt, 32-byte subkey. */
+function identityHash(password: string): string {
+  const salt = randomBytes(16);
+  const subkey = pbkdf2Sync(password, salt, 100_000, 32, 'sha512');
+  const header = Buffer.alloc(13);
+  header.writeUInt8(0x01, 0);
+  header.writeUInt32BE(2, 1);
+  header.writeUInt32BE(100_000, 5);
+  header.writeUInt32BE(16, 9);
+  return Buffer.concat([header, salt, subkey]).toString('base64');
+}
+
+const q = (v: string | null) => (v === null ? 'NULL' : `'${v.replace(/'/g, "''")}'`);
+
+function role(name: string, en: string, ar: string, permissions: readonly string[]): { id: string; sql: string } {
+  const id = randomUUID();
+  let sql = `INSERT INTO lawms.roles (id, name, normalized_name, name_en, name_ar, is_system, sort_order, is_active, created_at_utc, concurrency_stamp)
+    VALUES ('${id}', ${q(name)}, ${q(name.toUpperCase())}, ${q(en)}, ${q(ar)}, false, 0, true, now(), '${randomUUID()}');\n`;
+  for (const p of permissions) {
+    sql += `INSERT INTO lawms.role_claims (role_id, claim_type, claim_value, "group", display_name) VALUES ('${id}', 'permissions', ${q(p)}, ${q(p.split('.')[0])}, ${q(p)});\n`;
+  }
+  return { id, sql };
+}
+
+function user(u: (typeof USERS)[keyof typeof USERS], roleIds: string[], mustChange: boolean): string {
+  const id = randomUUID();
+  const phone = 'phone' in u ? u.phone : null;
+  let sql = `INSERT INTO lawms.users (id, first_name_en, last_name_en, first_name_ar, last_name_ar, preferred_language, must_change_password, is_active,
+    created_at_utc, phone_number, user_name, normalized_user_name, email, normalized_email, email_confirmed, password_hash, security_stamp, concurrency_stamp, lockout_enabled)
+    VALUES ('${id}', ${q(u.en[0])}, ${q(u.en[1])}, ${q(u.ar[0])}, ${q(u.ar[1])}, 'ar', ${mustChange}, true, now(), ${q(phone)}, ${q(u.email)}, ${q(u.email.toUpperCase())},
+    ${q(u.email)}, ${q(u.email.toUpperCase())}, true, ${q(identityHash(PASSWORD))}, '${randomBytes(16).toString('hex').toUpperCase()}', '${randomUUID()}', true);\n`;
+  for (const r of roleIds) sql += `INSERT INTO lawms.user_roles (user_id, role_id) VALUES ('${id}', '${r}');\n`;
+  return sql;
+}
+
+export function seed(): void {
+  const db = process.env['LAWMS_E2E_DB'];
+  if (!db) throw new Error('Set LAWMS_E2E_DB to a throwaway PostgreSQL database that the API under test uses.');
+  const admin = role('e2e_admin', 'E2E administrator', 'مدير الاختبار', ALL_PERMISSIONS);
+  const viewer = role('e2e_viewer', 'E2E viewer', 'مطلع الاختبار', ['work_items.read', 'tasks.read']);
+  const sql = [
+    'BEGIN;',
+    'TRUNCATE lawms.user_permission_overrides, lawms.user_sessions, lawms.refresh_tokens, lawms.user_roles, lawms.role_claims, lawms.user_claims, lawms.user_tokens, lawms.user_logins, lawms.audit_logs, lawms.users, lawms.roles CASCADE;',
+    admin.sql,
+    viewer.sql,
+    user(USERS.admin, [admin.id], false),
+    user(USERS.manager, [admin.id], false),
+    user(USERS.viewer, [viewer.id], false),
+    user(USERS.fresh, [viewer.id], true),
+    'COMMIT;',
+  ].join('\n');
+  execFileSync('psql', [db, '-v', 'ON_ERROR_STOP=1', '-q'], { input: sql, stdio: ['pipe', 'inherit', 'inherit'] });
+}
