@@ -19,7 +19,8 @@ import { IconComponent } from '../../../core/ui/icon.component';
 import { formatDateTime } from '../../../core/util/format';
 import { SidePanel } from '../../../layout/side-panel/side-panel.service';
 import { AdminApi } from '../admin.api';
-import { PagedResult, RoleListItem, UserListItem } from '../admin.models';
+import { JobTitleListItem, PagedResult, RoleListItem, UserListItem } from '../admin.models';
+import { AvailabilityChipComponent } from '../../../core/availability/availability-chip.component';
 import { swatch } from '../shared/role-colors';
 import { TempPasswordDialogComponent } from '../shared/temp-password-dialog.component';
 import { UserDetailComponent } from './user-detail.component';
@@ -30,7 +31,7 @@ type StatusFilter = 'all' | 'active' | 'inactive';
 @Component({
   selector: 'lawms-users-list',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [AvatarComponent, FormsModule, MatButtonModule, MatButtonToggleModule, MatFormFieldModule, MatSelectModule, MatPaginatorModule, TranslatePipe, IconComponent, HasPermissionDirective],
+  imports: [AvatarComponent, FormsModule, MatButtonModule, MatButtonToggleModule, MatFormFieldModule, MatSelectModule, MatPaginatorModule, TranslatePipe, IconComponent, HasPermissionDirective, AvailabilityChipComponent],
   templateUrl: './users-list.component.html',
   styleUrl: './users-list.component.scss',
 })
@@ -46,6 +47,9 @@ export class UsersListComponent {
   protected readonly search = signal('');
   protected readonly status = signal<StatusFilter>('all');
   protected readonly roleId = signal<string>('');
+  protected readonly jobTitleId = signal<string>('');
+  protected readonly availability = signal<'' | 'available' | 'away'>('');
+  protected readonly titles = signal<JobTitleListItem[]>([]);
   protected readonly page = signal(1);
   protected readonly pageSize = signal(20);
   protected readonly result = signal<PagedResult<UserListItem> | null>(null);
@@ -63,6 +67,7 @@ export class UsersListComponent {
     if (this.store.has(P.roles.read)) {
       firstValueFrom(this.api.roles()).then((r) => this.roles.set(r)).catch(() => undefined);
     }
+    firstValueFrom(this.api.jobTitles(this.store.has(P.jobTitles.read))).then((t) => this.titles.set(t)).catch(() => undefined);
   }
 
   protected onSearch(value: string): void {
@@ -83,6 +88,18 @@ export class UsersListComponent {
     void this.load();
   }
 
+  protected setJobTitle(value: string): void {
+    this.jobTitleId.set(value);
+    this.page.set(1);
+    void this.load();
+  }
+
+  protected setAvailability(value: '' | 'available' | 'away'): void {
+    this.availability.set(value);
+    this.page.set(1);
+    void this.load();
+  }
+
   protected onPage(e: PageEvent): void {
     this.page.set(e.pageIndex + 1);
     this.pageSize.set(e.pageSize);
@@ -98,7 +115,10 @@ export class UsersListComponent {
   protected statusKey(u: UserListItem): 'active' | 'inactive' | 'locked' { return !u.isActive ? 'inactive' : u.isLockedOut ? 'locked' : 'active'; }
 
   protected async create(): Promise<void> {
-    const data: UserFormData = { roles: this.roles(), canAssignRoles: this.store.has(P.roles.assignToUser) };
+    const data: UserFormData = {
+      roles: this.roles(), canAssignRoles: this.store.has(P.roles.assignToUser),
+      canChangeTitle: this.store.hasAll([P.roles.assignToUser, P.roles.removeFromUser]),
+    };
     const ref = this.dialog.open<UserFormDialogComponent, UserFormData, UserFormResult>(UserFormDialogComponent, { data, width: '680px', maxWidth: '96vw' });
     const result = await firstValueFrom(ref.afterClosed());
     if (!result || !('created' in result)) return;
@@ -140,6 +160,8 @@ export class UsersListComponent {
       const r = await firstValueFrom(this.api.users({
         page: this.page(), pageSize: this.pageSize(), search: this.search().trim() || undefined,
         roleId: this.roleId() || undefined, isActive: status === 'all' ? undefined : status === 'active',
+        jobTitleId: this.jobTitleId() || undefined,
+        isAvailable: this.availability() === '' ? undefined : this.availability() === 'available',
       }));
       if (id === this.requestId) this.result.set(r);
     } catch (e) {

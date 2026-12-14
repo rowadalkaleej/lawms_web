@@ -47,3 +47,4 @@ tr.off td:first-child { text-decoration: line-through; color: var(--lawms-muted)
 .ovr { display: flex; gap: 12px; align-items: flex-start; padding: 12px 0; border-top: 1px solid var(--lawms-line); }
 .ovr:first-of-type { border-top: 0; }
 .ovr-body { display: flex; flex-direction: column; gap: 2px; }
+.title-badge { align-self: flex-start; margin-inline-start: 40px; margin-block: 2px; font-size: 12px; display: inline-flex; align-items: center; background: #fff3e8; color: var(--lawms-orange-text); }

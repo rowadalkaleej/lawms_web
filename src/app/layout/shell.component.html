@@ -17,7 +17,7 @@
         }
       </nav>
       <button type="button" class="rail-me" [matMenuTriggerFor]="userMenu" data-testid="user-menu" [attr.aria-label]="'userMenu.open' | t">
-        <lawms-avatar [userId]="me()?.id" [name]="displayName()" [gender]="me()?.gender" [photoVersion]="me()?.photoVersion" [size]="38" [decorative]="true" />
+        <lawms-avatar [userId]="me()?.id" [name]="displayName()" [gender]="me()?.gender" [photoVersion]="me()?.photoVersion" [size]="38" [decorative]="true" />@if (me()?.isAvailable === false) { <span class="away-dot" data-testid="away-dot" [attr.title]="'availability.away' | t"></span> }
       </button>
     </aside>
   } @else if (!viewport.phone()) {
@@ -40,7 +40,7 @@
         }
       </nav>
       <button type="button" class="me" [matMenuTriggerFor]="userMenu" data-testid="user-menu" [attr.aria-label]="'userMenu.open' | t">
-        <lawms-avatar [userId]="me()?.id" [name]="displayName()" [gender]="me()?.gender" [photoVersion]="me()?.photoVersion" [size]="38" [decorative]="true" />
+        <lawms-avatar [userId]="me()?.id" [name]="displayName()" [gender]="me()?.gender" [photoVersion]="me()?.photoVersion" [size]="38" [decorative]="true" />@if (me()?.isAvailable === false) { <span class="away-dot" data-testid="away-dot" [attr.title]="'availability.away' | t"></span> }
         <span class="who"><span class="name">{{ displayName() }}</span><span class="title">{{ jobTitle() }}</span></span>
         <lawms-icon name="down" [size]="16" />
       </button>
@@ -55,7 +55,7 @@
           <span class="ptitle">{{ crumbExtra() || ('app.name' | t) }}</span>
           <button type="button" class="round" (click)="language.toggle()" [attr.aria-label]="'app.switchLang' | t">{{ 'app.switchLangShort' | t }}</button>
           <button type="button" class="round me-round" [matMenuTriggerFor]="userMenu" data-testid="user-menu" [attr.aria-label]="'userMenu.open' | t">
-            <lawms-avatar [userId]="me()?.id" [name]="displayName()" [gender]="me()?.gender" [photoVersion]="me()?.photoVersion" [size]="40" [decorative]="true" />
+            <lawms-avatar [userId]="me()?.id" [name]="displayName()" [gender]="me()?.gender" [photoVersion]="me()?.photoVersion" [size]="40" [decorative]="true" />@if (me()?.isAvailable === false) { <span class="away-dot" data-testid="away-dot" [attr.title]="'availability.away' | t"></span> }
           </button>
         </header>
       } @else {
@@ -103,6 +103,9 @@
 
 <mat-menu #userMenu="matMenu" [yPosition]="viewport.phone() ? 'below' : 'above'">
   <a mat-menu-item routerLink="/profile"><lawms-icon name="user" [size]="18" class="menu-icon" />{{ 'userMenu.account' | t }}</a>
+  <button mat-menu-item type="button" (click)="setAvailability()" data-testid="menu-availability">
+    <lawms-icon name="clock" [size]="18" class="menu-icon" />{{ ((me()?.isAvailable ?? true) ? 'availability.menuAway' : 'availability.menuBack') | t }}
+  </button>
   <button mat-menu-item type="button" (click)="logout()" data-testid="logout"><lawms-icon name="logout" [size]="18" class="menu-icon" />{{ 'userMenu.logout' | t }}</button>
   <button mat-menu-item type="button" (click)="logoutEverywhere()"><lawms-icon name="logout" [size]="18" class="menu-icon" />{{ 'userMenu.logoutEverywhere' | t }}</button>
 </mat-menu>

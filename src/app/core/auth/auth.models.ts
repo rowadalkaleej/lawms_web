@@ -23,6 +23,11 @@ export interface Me {
   gender?: string | null;
   /** Changes on every upload; null when the user has no picture. */
   photoVersion?: string | null;
+  /** Feature 03: the job title, today's availability and how many people this user audits as a supervisor. */
+  jobTitleId?: string | null;
+  isAvailable?: boolean;
+  availableFrom?: string | null;
+  supervisesCount?: number;
 }
 
 export interface AuthResponse {

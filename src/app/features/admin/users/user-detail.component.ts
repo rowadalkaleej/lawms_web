@@ -19,7 +19,9 @@ import { IconComponent } from '../../../core/ui/icon.component';
 import { formatDate, formatDateTime } from '../../../core/util/format';
 import { PageCrumb } from '../../../layout/page-crumb';
 import { AdminApi } from '../admin.api';
-import { EffectivePermissions, PermissionGroup, PermissionOverride, RoleListItem, UserDetail } from '../admin.models';
+import { EffectivePermissions, PermissionGroup, PermissionOverride, RoleListItem, UserDetail, UserRoleItem } from '../admin.models';
+import { AvailabilityChipComponent } from '../../../core/availability/availability-chip.component';
+import { AvailabilityDialogComponent, AvailabilityDialogData } from '../../../core/availability/availability-dialog.component';
 import { ConfirmData, ConfirmDialogComponent } from '../shared/confirm-dialog.component';
 import { swatch } from '../shared/role-colors';
 import { TempPasswordDialogComponent } from '../shared/temp-password-dialog.component';
@@ -32,7 +34,7 @@ interface PermissionRow { key: string; label: string; effective: boolean; roles:
   selector: 'lawms-user-detail',
   host: { '[class.in-panel]': 'inPanel()' },
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [AvatarComponent, RouterLink, MatButtonModule, MatCheckboxModule, MatTabsModule, MatTooltipModule, TranslatePipe, IconComponent, BrandPatternComponent, HasPermissionDirective],
+  imports: [AvatarComponent, RouterLink, MatButtonModule, MatCheckboxModule, MatTabsModule, MatTooltipModule, TranslatePipe, IconComponent, BrandPatternComponent, HasPermissionDirective, AvailabilityChipComponent],
   templateUrl: './user-detail.component.html',
   styleUrl: './user-detail.component.scss',
 })
@@ -52,7 +54,11 @@ export class UserDetailComponent {
   protected readonly user = signal<UserDetail | null>(null);
   protected readonly error = signal('');
   protected readonly roles = signal<RoleListItem[]>([]);
+  /** Direct roles (editable); the job title's roles are shown locked (06-frontend §3.1). */
   protected readonly selectedRoles = signal<Set<string>>(new Set());
+  protected readonly userRoles = signal<UserRoleItem[]>([]);
+  protected readonly titleRoles = computed(() => new Set(this.userRoles().filter((r) => r.source === 'job_title').map((r) => r.id)));
+  protected readonly directRoles = computed(() => new Set(this.userRoles().filter((r) => r.source === 'direct').map((r) => r.id)));
   protected readonly savingRoles = signal(false);
   protected readonly catalog = signal<PermissionGroup[]>([]);
   protected readonly effective = signal<EffectivePermissions | null>(null);
@@ -62,9 +68,12 @@ export class UserDetailComponent {
   protected readonly isSelf = computed(() => this.store.user()?.id === this.id());
   protected readonly canEditRoles = computed(() => this.store.hasAll([P.roles.assignToUser, P.roles.removeFromUser]) && !this.isSelf());
   protected readonly canSeePermissions = computed(() => this.store.has(P.permissions.read));
+  protected readonly canSetAvailability = computed(() => this.store.has(P.availability.manage) && !this.isSelf() && !!this.user()?.isActive);
+  /** Roles shown in the editor: all active roles, plus any role the person holds that is not in that list. */
+  protected readonly assigned = computed(() => new Set(this.userRoles().map((r) => r.id)));
   protected readonly rolesChanged = computed(() => {
     const now = this.selectedRoles();
-    const was = new Set((this.user()?.roles ?? []).map((r) => r.id));
+    const was = this.directRoles();
     return now.size !== was.size || [...now].some((id) => !was.has(id));
   });
   protected readonly labels = computed(() => {
@@ -118,6 +127,20 @@ export class UserDetailComponent {
   protected dateTime(v: string | null): string { return formatDateTime(v, this.language.lang()); }
   protected roleName(r: { nameAr: string; nameEn: string }): string { return this.language.pick(r.nameAr, r.nameEn); }
 
+  protected fromTitle(id: string): boolean { return this.titleRoles().has(id) && !this.selectedRoles().has(id); }
+
+  protected async setAvailability(): Promise<void> {
+    const u = this.user();
+    if (!u) return;
+    const ref = this.dialog.open<AvailabilityDialogComponent, AvailabilityDialogData>(AvailabilityDialogComponent, {
+      data: { userId: u.id, name: this.name(), isAvailable: u.isAvailable ?? true, availableFrom: u.availableFrom ?? null }, width: '460px', maxWidth: '96vw',
+    });
+    if (await firstValueFrom(ref.afterClosed())) {
+      this.snack.open(this.language.t('common.saved'), undefined, { duration: 3000 });
+      await this.loadUser();
+    }
+  }
+
   protected toggleRole(id: string, on: boolean): void {
     const next = new Set(this.selectedRoles());
     if (on) next.add(id); else next.delete(id);
@@ -141,11 +164,11 @@ export class UserDetailComponent {
     const u = this.user();
     if (!u) return;
     const ref = this.dialog.open<UserFormDialogComponent, UserFormData, UserFormResult>(UserFormDialogComponent, {
-      data: { user: u, roles: [], canAssignRoles: false }, width: '680px', maxWidth: '96vw',
+      data: { user: u, roles: [], canAssignRoles: false, canChangeTitle: this.store.hasAll([P.roles.assignToUser, P.roles.removeFromUser]), isSelf: this.isSelf() }, width: '680px', maxWidth: '96vw',
     });
     if (await firstValueFrom(ref.afterClosed())) {
       this.snack.open(this.language.t('common.saved'), undefined, { duration: 3000 });
-      await this.loadUser();
+      await Promise.all([this.loadUser(), this.loadPermissions()]);
     }
   }
 
@@ -221,9 +244,14 @@ export class UserDetailComponent {
 
   private async loadUser(): Promise<void> {
     try {
-      const u = await firstValueFrom(this.api.user(this.id()));
+      const [u, roles] = await Promise.all([
+        firstValueFrom(this.api.user(this.id())),
+        firstValueFrom(this.api.userRoles(this.id())).catch(() => null),
+      ]);
       this.user.set(u);
-      this.selectedRoles.set(new Set(u.roles.map((r) => r.id)));
+      // Without the sources (older API), treat every role as direct.
+      this.userRoles.set(roles ?? u.roles.map((r) => ({ ...r, source: 'direct' as const })));
+      this.selectedRoles.set(new Set(this.directRoles()));
     } catch (e) {
       this.error.set(errorMessage(this.language, e));
     }

@@ -84,6 +84,9 @@ a:hover { color: var(--lawms-navy-dark); }
 .lawms-badge.active { background: #e3f5ea; color: var(--lawms-green-text); } .lawms-badge.active .dot { background: var(--lawms-green); }
 .lawms-badge.inactive { background: #eef0f3; color: #4a4f5a; } .lawms-badge.inactive .dot { background: #8a909c; }
 .lawms-badge.locked { background: #feebdb; color: var(--lawms-orange-text); } .lawms-badge.locked .dot { background: var(--lawms-orange); }
+.lawms-badge.away { background: #feebdb; color: var(--lawms-orange-text); } .lawms-badge.away .dot { background: var(--lawms-orange); }
+.lawms-badge.info { background: var(--lawms-tint); color: var(--lawms-navy); } .lawms-badge.info .dot { background: var(--lawms-sky); }
+.lawms-badge.danger { background: #fdecec; color: var(--lawms-red-text); } .lawms-badge.danger .dot { background: var(--lawms-red); }
 .lawms-chip { display: inline-block; background: var(--lawms-tint); color: var(--lawms-navy); border-radius: 8px; padding: 3px 10px; font-size: 13px; }
 .lawms-alert { display: flex; gap: 12px; align-items: flex-start; border-radius: 14px; padding: 12px 14px; font-size: 14px; line-height: 1.6; }
 .lawms-alert.error { background: #fdecec; border: 1px solid #f1c4c6; color: var(--lawms-red-text); }

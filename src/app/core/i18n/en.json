@@ -66,7 +66,9 @@
     "mainMenu": "Main menu",
     "breadcrumb": "Breadcrumb",
     "more": "More",
-    "allSections": "All sections"
+    "allSections": "All sections",
+    "jobTitles": "Job titles",
+    "supervised": "Supervised activity"
   },
   "userMenu": {
     "account": "My account & security",
@@ -207,8 +209,6 @@
       "lastNameAr": "Last name (Arabic)",
       "firstNameEn": "First name (English)",
       "lastNameEn": "Last name (English)",
-      "jobTitleAr": "Job title (Arabic)",
-      "jobTitleEn": "Job title (English)",
       "phone": "Mobile number",
       "language": "Preferred language",
       "roles": "Roles",
@@ -216,7 +216,13 @@
       "passwordHint": "Leave empty to let the system generate one.",
       "welcome": "Send a welcome email with a link to choose a password",
       "gender": "Gender",
-      "genderRequired": "Choose a gender."
+      "genderRequired": "Choose a gender.",
+      "extraRoles": "Extra roles (besides the job title)",
+      "jobTitle": "Job title",
+      "titleGives": "This title gives:",
+      "titleGivesNone": "no roles",
+      "titleNoPermission": "Changing the job title needs the permissions to add and remove roles.",
+      "titleSelf": "You cannot change your own job title."
     },
     "temp": {
       "title": "Temporary password",
@@ -255,7 +261,9 @@
       "noPermissions": "No permissions.",
       "nameAr": "Name (Arabic)",
       "nameEn": "Name (English)",
-      "panelTitle": "User details"
+      "panelTitle": "User details",
+      "fromTitle": "From job title",
+      "fromTitleHint": "Comes from the job title. Change the job title to remove it."
     },
     "override": {
       "grantTitle": "Grant a permission to this user",
@@ -268,7 +276,8 @@
     "gender": {
       "male": "Male",
       "female": "Female"
-    }
+    },
+    "allTitles": "All job titles"
   },
   "roles": {
     "title": "Roles & permissions",
@@ -353,13 +362,16 @@
       "EmailTaken": "This email is already used by another account.",
       "LastAdministrator": "Not allowed: the system would be left without anyone who can manage permissions.",
       "CannotModifySelf": "You cannot do this to your own account.",
-      "GenderRequired": "Gender is required."
+      "GenderRequired": "Gender is required.",
+      "JobTitleRequired": "Job title is required.",
+      "RoleFromJobTitle": "This role comes from the job title. Change the job title instead."
     },
     "Role": {
       "NotFound": "Role not found.",
       "NameTaken": "A role with this key already exists.",
       "HasMembers": "A role with members cannot be deleted. Move them first.",
-      "SystemRoleProtected": "System roles are protected from this change."
+      "SystemRoleProtected": "System roles are protected from this change.",
+      "UsedByJobTitle": "A job title gives this role. Remove it from the job titles first."
     },
     "Validation": {
       "General": "Check the highlighted fields."
@@ -371,6 +383,41 @@
       "DimensionsOutOfRange": "The picture must be between 128 and 6000 pixels wide and high.",
       "Corrupt": "The picture could not be read.",
       "NotFound": "No picture."
+    },
+    "JobTitle": {
+      "NotFound": "The job title was not found.",
+      "CodeTaken": "Another job title already uses this code.",
+      "NameTaken": "Another job title already uses this name.",
+      "Inactive": "This job title is inactive and cannot be given to anyone.",
+      "HasHolders": "Move its employees to another title first.",
+      "RoleInvalid": "One or more roles do not exist or are inactive.",
+      "OrderMismatch": "The list changed meanwhile. Reload and try again."
+    },
+    "Availability": {
+      "UserNotFound": "The user was not found.",
+      "UserInactive": "The user is deactivated.",
+      "DateInvalid": "The return date must be after today and at most one year ahead."
+    },
+    "Lookup": {
+      "NotFound": "The value was not found.",
+      "UnknownList": "There is no such list.",
+      "CodeTaken": "Another value in this list already uses this code.",
+      "NameTaken": "Another value in this list already uses this name.",
+      "OrderMismatch": "The list changed meanwhile. Reload and try again."
+    },
+    "Audit": {
+      "NotFound": "The audit entry was not found.",
+      "RangeRequired": "Choose a date range.",
+      "RangeTooLarge": "The date range can be at most 92 days.",
+      "ExportTooLarge": "The export is limited to 50,000 rows; narrow the filter.",
+      "OutcomeInvalid": "Unknown result filter.",
+      "UnknownEvent": "There is no such audit event.",
+      "UnknownModule": "There is no such module.",
+      "EventLocked": "Security events are always recorded.",
+      "RecipientInvalid": "Recipients must be existing roles and active users.",
+      "TooManyRecipients": "An event can have at most 20 recipients.",
+      "RetentionTooShort": "The retention is below the minimum for this module.",
+      "SupervisionInvalid": "Pick active employees other than the supervisor."
     }
   },
   "paginator": {
@@ -389,5 +436,202 @@
     "release": "Release to open as a full page",
     "resizeSheet": "Resize panel",
     "dragUp": "Drag up for the full page"
+  },
+  "jobTitles": {
+    "title": "Job titles",
+    "subtitle": "Each job title gives its roles to everyone who holds it.",
+    "new": "New job title",
+    "searchPlaceholder": "Search by name or code",
+    "showInactive": "Show inactive",
+    "reorderHint": "Drag the handle to change the order shown in pickers.",
+    "order": "Order",
+    "dragHandle": "Move {name}",
+    "colName": "Job title",
+    "colRoles": "Roles it gives",
+    "colHolders": "Employees",
+    "empty": "No job titles.",
+    "created": "Job title created.",
+    "backToList": "Back to job titles",
+    "holdersCount": "{n} employees",
+    "form": {
+      "createTitle": "New job title",
+      "editTitle": "Edit job title",
+      "nameAr": "Name (Arabic)",
+      "nameEn": "Name (English)",
+      "nameRule": "2 to 150 characters.",
+      "code": "Code",
+      "codeHint": "Lower-case letters, digits or _, starting with a letter. Made from the name when empty.",
+      "descriptionAr": "Description (Arabic)",
+      "descriptionEn": "Description (English)",
+      "roles": "Roles it gives",
+      "rolesHint": "Everyone given this title gets these roles."
+    },
+    "detail": {
+      "panelTitle": "Job title",
+      "rolesTitle": "Roles it gives",
+      "rolesHint": "Changing them updates every holder; you see who changes before saving.",
+      "editRoles": "Edit roles",
+      "noRoles": "This title gives no roles.",
+      "preview": "Preview changes",
+      "confirmRoles": "Save and update holders",
+      "rolesSaved": "Roles saved. {n} employees updated.",
+      "holdersTitle": "Employees with this title",
+      "noHolders": "Nobody holds this title.",
+      "deactivate": "Deactivate",
+      "activate": "Activate",
+      "deactivateConfirm": "The title can no longer be given to anyone. People records keep it.",
+      "hasHolders": "Move the {n} employees to another title first; a title in use cannot be deactivated.",
+      "seeHolders": "See them"
+    },
+    "preview": {
+      "count": "{n} employees would change:",
+      "none": "Nobody’s roles change.",
+      "noneSingle": "This change does not change their roles.",
+      "single": "Roles change:"
+    }
+  },
+  "availability": {
+    "available": "Available",
+    "away": "Not available",
+    "awayUntil": "Not available until {date}",
+    "status": "Availability",
+    "titleMine": "My availability",
+    "titleFor": "Availability of {name}",
+    "returnDate": "Available again on",
+    "returnHint": "Leave empty until you switch it back.",
+    "date_past": "The date must be after today.",
+    "date_tooFar": "The date can be at most one year ahead.",
+    "note": "Only marks you available or not for assignments; leave records stay in the company HR system.",
+    "markAway": "Mark not available",
+    "markAvailable": "Mark available",
+    "menuAway": "I’m not available",
+    "menuBack": "I’m available again",
+    "cardTitle": "Availability",
+    "cardHint": "Colleagues see this when assigning work.",
+    "change": "Change"
+  },
+  "configuration": {
+    "title": "Configuration lists",
+    "subtitle": "Values people pick from in forms: categories, types and requesting departments.",
+    "tabLists": "Lists",
+    "tabSystem": "System values",
+    "listsHint": "Deactivated values stay on old records but are no longer offered. Drag to reorder.",
+    "systemHint": "These values are built into the system and cannot be changed.",
+    "counts": "{active} active of {total}",
+    "add": "Add",
+    "addValue": "Add value",
+    "editValue": "Edit value",
+    "nameAr": "Name (Arabic)",
+    "nameEn": "Name (English)",
+    "color": "Colour",
+    "noColor": "No colour",
+    "colorRule": "Use the form #1A2B3C.",
+    "activate": "Activate",
+    "deactivate": "Deactivate",
+    "emptyList": "No values yet.",
+    "system": {
+      "priorities": "Priorities",
+      "complexity": "Complexity",
+      "confidentiality": "Confidentiality",
+      "routingPurposes": "Routing purposes",
+      "correspondenceTypes": "Correspondence types"
+    }
+  },
+  "audit": {
+    "title": "Audit log",
+    "subtitle": "Who did what and when. Filter by date (up to 92 days), person, module or action.",
+    "supervisedTitle": "Supervised activity",
+    "supervisedSubtitle": "Activity of the employees you audit as a supervisor. Some sensitive details are hidden.",
+    "ownTitle": "My activity",
+    "ownSubtitle": "What you did in the system.",
+    "filters": "Filters",
+    "from": "From",
+    "to": "To",
+    "person": "Person",
+    "employee": "Employee",
+    "module": "Module",
+    "action": "Action",
+    "result": "Result",
+    "record": "Record",
+    "search": "Text",
+    "apply": "Apply",
+    "reset": "Reset",
+    "colTime": "Time",
+    "empty": "No entries for this filter.",
+    "system": "System",
+    "export": "Export CSV",
+    "exportTooLarge": "The export is limited to {max} rows. Narrow the filter.",
+    "range_missing": "Choose both dates.",
+    "range_order": "The end date must be on or after the start date.",
+    "range_tooLong": "The range can be at most 92 days.",
+    "outcome": {
+      "Success": "Success",
+      "Failure": "Failed"
+    },
+    "modules": {
+      "Identity": "Users & access",
+      "JobTitles": "Job titles",
+      "Availability": "Availability",
+      "Configuration": "Configuration lists",
+      "Audit": "Audit"
+    },
+    "detail": {
+      "panelTitle": "Audit entry",
+      "changes": "Changes",
+      "field": "Field",
+      "old": "Before",
+      "new": "After",
+      "noChanges": "No field changes recorded.",
+      "ip": "IP address",
+      "device": "Device",
+      "request": "Request",
+      "failure": "Failure reason"
+    },
+    "settings": {
+      "title": "Audit settings",
+      "subtitle": "What is recorded, who is alerted, how long it is kept and who supervises whom.",
+      "tabEvents": "Events",
+      "tabAlerts": "Alerts",
+      "tabRetention": "Retention",
+      "tabSupervisors": "Supervisors",
+      "eventsHint": "Turn off events you do not need to record. Security events are always recorded.",
+      "security": "Security",
+      "securityHint": "Always recorded; cannot be turned off.",
+      "critical": "Critical",
+      "alertsHint": "Who gets an email when the event happens (at most 20 recipients per event).",
+      "test": "Send test email to me",
+      "testSent": "Test email sent to your address.",
+      "recipients": "Recipients",
+      "noAlert": "No alert",
+      "default": "Default recipients",
+      "recipientsTitle": "Alert recipients: {event}",
+      "criticalDefault": "Critical events alert the System Administrators role unless you choose other recipients.",
+      "roles": "Roles",
+      "people": "Add a person",
+      "addPerson": "Add a person",
+      "actorSupervisors": "The supervisors of the person who did it",
+      "actorSupervisorsShort": "Actor’s supervisors",
+      "recipientsMax": "At most 20 roles and people together.",
+      "searchHint": "Type at least 2 letters of a name or email.",
+      "retentionHint": "How long entries are kept per module. Older entries are deleted in the nightly run.",
+      "forever": "Keep forever",
+      "days": "Days",
+      "minimum": "Minimum {n} days",
+      "daysRule": "Enter a whole number of days, at least {n}.",
+      "shortenTitle": "Shorten retention?",
+      "shortenBody": "Entries of {module} older than {days} days will be deleted tonight. This cannot be undone.",
+      "supervisorsHint": "A supervisor sees the activity of the employees assigned to them, under Supervised activity.",
+      "addSupervisor": "Add supervisor",
+      "editSupervisor": "Edit supervisor",
+      "supervisor": "Supervisor",
+      "employees": "Employees they audit",
+      "addEmployee": "Add an employee",
+      "supervisionHint": "Remove everyone to end the assignment.",
+      "supervisesN": "Supervises {n} employees",
+      "removeSupervisor": "Remove supervisor",
+      "removeSupervisorBody": "{name} will no longer see anyone’s activity.",
+      "noSupervisors": "No supervisors yet.",
+      "alwaysOn": "Always on"
+    }
   }
 }

@@ -68,14 +68,19 @@ LAWMS_E2E_DB=postgresql://user:pass@localhost:5432/lawms_e2e npm run e2e
 ```
 
 `psql` must be on the PATH. Set `E2E_CHROMIUM` to use a Chromium binary other than Playwright's own.
+The API allows 5 sign-ins per account per minute, so wait a minute between two full runs.
+Screenshots of the feature 03 screens (Arabic + English, desktop + phone):
+`E2E_SCREENS=/tmp/screens LAWMS_E2E_DB=... npx playwright test e2e/screens.spec.ts`.
 
 ## Project layout
 
 ```
 src/app/
-  core/       auth (session, store, interceptor, guards, directives), http, i18n, ui (icons, logo, pattern)
+  core/       auth (session, store, interceptor, guards, directives), http, i18n, ui (icons, logo, pattern),
+              availability (dialog, chip), lookups (configuration lists store + label pipe)
   layout/     shell: floating sidebar (desktop), navy rail (tablets/foldables), bottom tab bar + "more" sheet (phones); resizable side panel, a bottom sheet on phones (opens a record's full-page route)
-  features/   auth (login, forgot, reset, change password), profile, admin (users, roles & matrix)
+  features/   auth (login, forgot, reset, change password), profile (+ availability, my activity),
+              admin (users, roles & matrix, job titles), configuration (lists), audit (log, detail, settings, supervised activity)
   shared/     status pages (403, 404, coming soon)
 e2e/          Playwright tests and their test-data setup
 tools/        gen-permissions.mjs

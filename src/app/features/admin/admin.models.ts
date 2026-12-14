@@ -6,6 +6,8 @@ export interface UserListItem {
   id: string; email: string; fullNameEn: string; fullNameAr: string; jobTitleEn: string | null; jobTitleAr: string | null;
   roles: RoleSummary[]; isActive: boolean; isLockedOut: boolean; lastLoginAt: string | null;
   gender?: string | null; photoVersion?: string | null;
+  /** Feature 03. */
+  jobTitleId?: string | null; isAvailable?: boolean; availableFrom?: string | null;
 }
 
 export interface UserDetail extends UserListItem {
@@ -13,11 +15,13 @@ export interface UserDetail extends UserListItem {
   preferredLanguage: string; mustChangePassword: boolean; createdAt: string; lockoutEnd: string | null;
 }
 
-export interface UserListQuery { page: number; pageSize: number; search?: string; roleId?: string; isActive?: boolean; sort?: string; }
+export interface UserListQuery {
+  page: number; pageSize: number; search?: string; roleId?: string; isActive?: boolean; sort?: string; jobTitleId?: string; isAvailable?: boolean;
+}
 
 export interface UserFields {
   firstNameEn: string; lastNameEn: string; firstNameAr: string; lastNameAr: string;
-  jobTitleEn: string | null; jobTitleAr: string | null; phoneNumber: string | null; preferredLanguage: string;
+  jobTitleId: string | null; phoneNumber: string | null; preferredLanguage: string;
   gender: string;
 }
 
@@ -43,3 +47,18 @@ export interface PermissionOverride {
   id: string; permission: string; isGranted: boolean; reason: string | null; grantedBy: UserReference; expiresAt: string | null; createdAt: string;
 }
 export interface OverrideRequest { permission: string; isGranted: boolean; reason: string; expiresAt: string | null; }
+
+/** A role of a user and where it comes from (feature 03). */
+export type RoleSource = 'direct' | 'job_title';
+export interface UserRoleItem extends RoleSummary { source: RoleSource; }
+
+// Job titles (feature 03, 05-api §1)
+export interface JobTitleListItem {
+  id: string; code: string; nameEn: string; nameAr: string; isActive: boolean; isSystem: boolean; sortOrder: number;
+  roles: RoleSummary[]; holderCount: number;
+}
+export interface JobTitleDetail extends JobTitleListItem { descriptionEn: string | null; descriptionAr: string | null; }
+export interface JobTitleFields { nameEn: string; nameAr: string; descriptionEn: string | null; descriptionAr: string | null; }
+export interface CreateJobTitleRequest extends JobTitleFields { code: string | null; roleIds: string[]; }
+export interface UserRoleChange { user: UserReference; added: RoleSummary[]; removed: RoleSummary[]; }
+export interface JobTitleSyncResult { affected: UserRoleChange[]; wouldRemoveLastAdmin: boolean; }

@@ -52,6 +52,14 @@
       <div class="grow"><strong>{{ 'profile.passwordTitle' | t }}</strong><span>{{ 'profile.passwordHint' | t }}</span></div>
       <a mat-stroked-button routerLink="/auth/change-password"><lawms-icon name="refresh" [size]="18" class="gap" />{{ 'profile.changePassword' | t }}</a>
     </section>
+
+    <section class="lawms-card pad pw" data-testid="availability-card">
+      <span class="pw-icon"><lawms-icon name="clock" [size]="24" /></span>
+      <div class="grow"><strong>{{ 'availability.cardTitle' | t }}</strong>
+        <span><lawms-availability-chip [available]="user()?.isAvailable ?? true" [availableFrom]="user()?.availableFrom" /></span>
+        <span>{{ 'availability.cardHint' | t }}</span></div>
+      <button mat-stroked-button type="button" (click)="setAvailability()" data-testid="profile-availability"><lawms-icon name="edit" [size]="18" class="gap" />{{ 'availability.change' | t }}</button>
+    </section>
   </div>
 
   <section class="lawms-card pad sessions" aria-labelledby="sessions-title">
@@ -80,3 +88,11 @@
     <div class="tip"><lawms-icon name="shield" [size]="20" /><span>{{ 'profile.securityTip' | t }}</span></div>
   </section>
 </div>
+
+@if (canSeeOwnActivity()) {
+  <section class="activity" aria-labelledby="activity-title">
+    <h2 id="activity-title">{{ 'audit.ownTitle' | t }}</h2>
+    <p class="muted">{{ 'audit.ownSubtitle' | t }}</p>
+    <lawms-audit-log scope="own" [embedded]="true" />
+  </section>
+}

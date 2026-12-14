@@ -9,6 +9,8 @@ export interface NavItem {
   permission?: Permission;
   /** At least one of these is required. */
   anyPermission?: readonly Permission[];
+  /** Shown only to audit supervisors (me.supervisesCount > 0, feature 03 Q13). */
+  supervisorOnly?: boolean;
 }
 
 export interface NavGroup {
@@ -41,6 +43,7 @@ export const NAV: NavGroup[] = [
       { route: '/dashboard', icon: 'grid', label: 'nav.dashboard', permission: P.dashboard.view },
       { route: '/workload', icon: 'chart', label: 'nav.workload', permission: P.workload.view },
       { route: '/management-reports', icon: 'report', label: 'nav.managementReports', permission: P.managementReports.view },
+      { route: '/audit/supervised', icon: 'history', label: 'nav.supervised', supervisorOnly: true },
     ],
   },
   {
@@ -49,6 +52,7 @@ export const NAV: NavGroup[] = [
     items: [
       { route: '/admin/users', icon: 'users', label: 'nav.users', permission: P.users.read },
       { route: '/admin/roles', icon: 'shield', label: 'nav.roles', permission: P.roles.read },
+      { route: '/admin/job-titles', icon: 'badge', label: 'nav.jobTitles', permission: P.jobTitles.read },
       { route: '/admin/configuration', icon: 'sliders', label: 'nav.configuration', permission: P.configuration.manage },
       { route: '/admin/templates', icon: 'template', label: 'nav.templates', permission: P.reportTemplates.manage },
       { route: '/admin/audit', icon: 'history', label: 'nav.audit', permission: P.audit.read },
@@ -57,10 +61,10 @@ export const NAV: NavGroup[] = [
 ];
 
 /** Groups with no visible item are hidden, like the prototype. */
-export function visibleNav(has: (p: string) => boolean): NavGroup[] {
+export function visibleNav(has: (p: string) => boolean, supervises = false): NavGroup[] {
   return NAV.map((g) => ({
     ...g,
-    items: g.items.filter((i) => (!i.permission || has(i.permission)) && (!i.anyPermission || i.anyPermission.some(has))),
+    items: g.items.filter((i) => (!i.permission || has(i.permission)) && (!i.anyPermission || i.anyPermission.some(has)) && (!i.supervisorOnly || supervises)),
   })).filter((g) => g.items.length > 0);
 }
 

@@ -23,11 +23,16 @@ import { TranslatePipe } from '../../core/i18n/translate.pipe';
 import { IconComponent } from '../../core/ui/icon.component';
 import { formatDateTime } from '../../core/util/format';
 import { describeUserAgent } from '../../core/util/user-agent';
+import { P } from '../../core/auth/permissions';
+import { AvailabilityChipComponent } from '../../core/availability/availability-chip.component';
+import { AvailabilityDialogComponent, AvailabilityDialogData } from '../../core/availability/availability-dialog.component';
+import { SetAvailabilityRequest } from '../../core/availability/availability.api';
+import { AuditLogComponent } from '../audit/audit-log.component';
 
 @Component({
   selector: 'lawms-profile',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [ReactiveFormsModule, RouterLink, MatFormFieldModule, MatInputModule, MatButtonModule, MatButtonToggleModule, MatMenuModule, MatProgressSpinnerModule, TranslatePipe, IconComponent, AvatarComponent],
+  imports: [ReactiveFormsModule, RouterLink, MatFormFieldModule, MatInputModule, MatButtonModule, MatButtonToggleModule, MatMenuModule, MatProgressSpinnerModule, TranslatePipe, IconComponent, AvatarComponent, AvailabilityChipComponent, AuditLogComponent],
   templateUrl: './profile.component.html',
   styleUrl: './profile.component.scss',
 })
@@ -46,6 +51,7 @@ export class ProfileComponent {
     const u = this.user();
     return u ? this.language.pick(`${u.firstNameAr} ${u.lastNameAr}`, `${u.firstNameEn} ${u.lastNameEn}`) : '';
   });
+  protected readonly canSeeOwnActivity = computed(() => this.store.has(P.audit.viewOwn));
   protected readonly roles = computed(() => (this.user()?.roles ?? []).map((r) => this.language.pick(r.nameAr, r.nameEn)).join(' · '));
 
   protected readonly form = new FormGroup({
@@ -176,7 +182,16 @@ export class ProfileComponent {
       this.sessionsError.set(errorMessage(this.language, e));
     }
   }
-}
+
+  protected setAvailability(): void {
+    const u = this.user();
+    const ref = this.dialog.open<AvailabilityDialogComponent, AvailabilityDialogData, SetAvailabilityRequest>(AvailabilityDialogComponent, {
+      data: { isAvailable: u?.isAvailable ?? true, availableFrom: u?.availableFrom ?? null }, width: '460px', maxWidth: '96vw',
+    });
+    ref.afterClosed().subscribe((r) => {
+      if (r) this.store.patchUser({ isAvailable: r.isAvailable, availableFrom: r.availableFrom });
+    });
+  }}
 
 export const PHOTO_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
 export const PHOTO_MAX_BYTES = 2 * 1024 * 1024;
@@ -188,3 +203,4 @@ export function photoProblem(file: { type: string; size: number }): string | nul
   if (file.size > PHOTO_MAX_BYTES) return 'errors.Photo.TooLarge';
   return null;
 }
+

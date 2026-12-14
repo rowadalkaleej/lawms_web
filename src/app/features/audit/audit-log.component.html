@@ -1,0 +1,105 @@
+@if (!embedded()) {
+  <div class="lawms-page-head">
+    <div><h1>{{ heading() | t }}</h1><p>{{ subheading() | t }}</p></div>
+    <div class="head-actions">
+      @if (canConfigure()) {
+        <a mat-stroked-button routerLink="/admin/audit/settings" data-testid="audit-settings-link"><lawms-icon name="settings" [size]="16" class="gap" />{{ 'audit.settings.title' | t }}</a>
+      }
+      @if (canExport()) {
+        <button mat-flat-button class="lawms-cta" type="button" (click)="exportCsv()" [disabled]="exporting() || tooManyToExport() || !result()?.totalCount" data-testid="audit-export">
+          <lawms-icon name="download" [size]="16" class="gap" />{{ 'audit.export' | t }}
+        </button>
+      }
+    </div>
+  </div>
+  @if (canExport() && tooManyToExport()) { <div class="lawms-alert warn"><span>{{ 'audit.exportTooLarge' | t: { max: maxExport.toLocaleString() } }}</span></div> }
+}
+
+<section class="lawms-card filters" [attr.aria-label]="'audit.filters' | t">
+  <form class="row" (ngSubmit)="apply()">
+    <mat-form-field appearance="outline" subscriptSizing="dynamic"><mat-label>{{ 'audit.from' | t }}</mat-label>
+      <input matInput type="date" name="from" [ngModel]="draft().from" (ngModelChange)="set('from', $event)" data-testid="audit-from" />
+    </mat-form-field>
+    <mat-form-field appearance="outline" subscriptSizing="dynamic"><mat-label>{{ 'audit.to' | t }}</mat-label>
+      <input matInput type="date" name="to" [ngModel]="draft().to" (ngModelChange)="set('to', $event)" data-testid="audit-to" />
+    </mat-form-field>
+    @if (canPickPerson()) {
+      <mat-form-field appearance="outline" subscriptSizing="dynamic" class="wide"><mat-label>{{ 'audit.person' | t }}</mat-label>
+        <input matInput name="person" [ngModel]="personQuery() || personName()" (ngModelChange)="onPersonInput($event)" [matAutocomplete]="people" autocomplete="off" />
+        <mat-autocomplete #people="matAutocomplete" (optionSelected)="pickPerson($event.option.value)">
+          @for (u of personOptions(); track u.id) { <mat-option [value]="u">{{ name(u) }}</mat-option> }
+        </mat-autocomplete>
+      </mat-form-field>
+    }
+    @if (scope() === 'supervised') {
+      <mat-form-field appearance="outline" subscriptSizing="dynamic" class="wide"><mat-label>{{ 'audit.employee' | t }}</mat-label>
+        <mat-select [value]="draft().employeeId ?? ''" (selectionChange)="set('employeeId', $event.value || undefined)" data-testid="audit-employee">
+          <mat-option value="">{{ 'common.all' | t }}</mat-option>
+          @for (e of employees(); track e.id) { <mat-option [value]="e.id">{{ name(e) }}</mat-option> }
+        </mat-select>
+      </mat-form-field>
+    }
+    <mat-form-field appearance="outline" subscriptSizing="dynamic"><mat-label>{{ 'audit.module' | t }}</mat-label>
+      <mat-select [value]="draft().module ?? ''" (selectionChange)="set('module', $event.value || undefined)">
+        <mat-option value="">{{ 'common.all' | t }}</mat-option>
+        @for (m of modules; track m) { <mat-option [value]="m">{{ moduleLabel(m) }}</mat-option> }
+      </mat-select>
+    </mat-form-field>
+    <mat-form-field appearance="outline" subscriptSizing="dynamic" class="wide"><mat-label>{{ 'audit.action' | t }}</mat-label>
+      <mat-select [value]="draft().action ?? ''" (selectionChange)="set('action', $event.value || undefined)" data-testid="audit-action">
+        <mat-option value="">{{ 'common.all' | t }}</mat-option>
+        @for (a of actions(); track a.action) { <mat-option [value]="a.action">{{ a.label }}</mat-option> }
+      </mat-select>
+    </mat-form-field>
+    <mat-form-field appearance="outline" subscriptSizing="dynamic"><mat-label>{{ 'audit.result' | t }}</mat-label>
+      <mat-select [value]="draft().outcome ?? ''" (selectionChange)="set('outcome', $event.value || undefined)">
+        <mat-option value="">{{ 'common.all' | t }}</mat-option>
+        <mat-option value="Success">{{ 'audit.outcome.Success' | t }}</mat-option>
+        <mat-option value="Failure">{{ 'audit.outcome.Failure' | t }}</mat-option>
+      </mat-select>
+    </mat-form-field>
+    <mat-form-field appearance="outline" subscriptSizing="dynamic" class="wide"><mat-label>{{ 'audit.record' | t }}</mat-label>
+      <input matInput name="entityId" dir="ltr" [ngModel]="draft().entityId ?? ''" (ngModelChange)="set('entityId', $event || undefined)" />
+    </mat-form-field>
+    <mat-form-field appearance="outline" subscriptSizing="dynamic" class="wide"><mat-label>{{ 'audit.search' | t }}</mat-label>
+      <input matInput name="search" [ngModel]="draft().search ?? ''" (ngModelChange)="set('search', $event || undefined)" data-testid="audit-search" />
+    </mat-form-field>
+    <div class="btns">
+      <button mat-button type="button" (click)="reset()">{{ 'audit.reset' | t }}</button>
+      <button mat-flat-button class="lawms-cta" type="submit" [disabled]="!!draftRangeError()" data-testid="audit-apply">{{ 'audit.apply' | t }}</button>
+    </div>
+  </form>
+  @if (draftRangeError(); as re) { <p class="bad" role="alert" data-testid="audit-range-error">{{ 'audit.range_' + re | t }}</p> }
+</section>
+
+@if (error()) { <div class="lawms-alert error" role="alert"><span>{{ error() }}</span></div> }
+
+<section class="lawms-card table-card">
+  <div class="scroll">
+    <table [attr.aria-busy]="loading()">
+      <thead><tr>
+        <th scope="col">{{ 'audit.colTime' | t }}</th>
+        @if (scope() !== 'own') { <th scope="col">{{ 'audit.person' | t }}</th> }
+        <th scope="col">{{ 'audit.module' | t }}</th>
+        <th scope="col">{{ 'audit.action' | t }}</th>
+        <th scope="col">{{ 'audit.record' | t }}</th>
+        <th scope="col">{{ 'audit.result' | t }}</th>
+      </tr></thead>
+      <tbody>
+        @for (i of result()?.items ?? []; track i.id) {
+          <tr data-testid="audit-row" [class.selected]="panel.isOpen('id', i.id)" (click)="open(i.id)">
+            <td class="nowrap small"><a [href]="'/audit/entries/' + i.id" (click)="$event.stopPropagation(); openFromLink($event, i.id)">{{ time(i.timestamp) }}</a></td>
+            @if (scope() !== 'own') { <td>{{ actor(i) }}</td> }
+            <td class="small">{{ moduleLabel(i.module) }}</td>
+            <td><span class="act">{{ actionLabel(i) }}</span>@if (i.description) { <span class="desc">{{ i.description }}</span> }</td>
+            <td class="small ltr rec">{{ i.entityName }}@if (i.entityId) { <span class="id">{{ i.entityId }}</span> }</td>
+            <td><span class="lawms-badge" [class]="i.outcome === 'Success' ? 'active' : 'danger'"><span class="dot"></span>{{ 'audit.outcome.' + i.outcome | t }}</span></td>
+          </tr>
+        } @empty {
+          @if (!loading()) { <tr><td colspan="6" class="empty">{{ 'audit.empty' | t }}</td></tr> }
+        }
+      </tbody>
+    </table>
+  </div>
+  <mat-paginator [length]="result()?.totalCount ?? 0" [pageIndex]="page() - 1" [pageSize]="pageSize()" [pageSizeOptions]="[25, 50, 100, 200]" (page)="onPage($event)" />
+</section>

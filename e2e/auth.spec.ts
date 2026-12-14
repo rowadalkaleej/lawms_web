@@ -165,6 +165,9 @@ test.describe('administration', () => {
     await dialog.locator('input[data-field="firstNameEn"]').fill('Test');
     await dialog.locator('input[data-field="lastNameEn"]').fill('Created');
     await dialog.getByTestId('gender-female').click();
+    // Feature 03: a job title is required. The default titles' roles are not in the e2e database, so it adds none.
+    await dialog.getByTestId('job-title-select').click();
+    await admin.locator('mat-option').first().click();
     await dialog.locator('mat-select[formcontrolname="roleIds"]').click();
     await admin.locator('mat-option').filter({ hasText: 'مطلع الاختبار' }).click();
     await admin.keyboard.press('Escape');

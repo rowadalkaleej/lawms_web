@@ -17,6 +17,14 @@ export const USERS = {
   /** Own accounts for the picture tests, so the per-account sign-in limit of the other tests does not apply. */
   photoF: { email: 'photo.f@e2e.test', en: ['Test', 'Photo'], ar: ['اختبار', 'الصورة'], gender: 2 },
   photoM: { email: 'photo.m@e2e.test', en: ['Test', 'Photo'], ar: ['اختبار', 'الصورة'], gender: 1 },
+  /** Feature 03: gets a job title in the tests; marks themself not available; audits the viewer as a supervisor; runs the admin side. */
+  titled: { email: 'titled@e2e.test', en: ['Test', 'Titled'], ar: ['اختبار', 'المسمى'], gender: 1 },
+  away: { email: 'away@e2e.test', en: ['Test', 'Away'], ar: ['اختبار', 'الغائب'], gender: 2 },
+  supervisor: { email: 'supervisor@e2e.test', en: ['Test', 'Supervisor'], ar: ['اختبار', 'المراقب'], gender: 1 },
+  configAdmin: { email: 'config@e2e.test', en: ['Test', 'Config'], ar: ['اختبار', 'الإعدادات'], gender: 2 },
+  titleAdmin: { email: 'titles@e2e.test', en: ['Test', 'Titles'], ar: ['اختبار', 'المسميات'], gender: 1 },
+  /** Audited by the supervisor (its own account: the viewer signs in often in the other tests). */
+  supervised: { email: 'supervised@e2e.test', en: ['Test', 'Supervised'], ar: ['اختبار', 'المتابَع'], gender: 2 },
 } as const;
 
 /** ASP.NET Core Identity v3 hash: PBKDF2-HMAC-SHA512, 100,000 iterations, 16-byte salt, 32-byte subkey. */
@@ -60,17 +68,29 @@ export function seed(): void {
   if (!db) throw new Error('Set LAWMS_E2E_DB to a throwaway PostgreSQL database that the API under test uses.');
   const admin = role('e2e_admin', 'E2E administrator', 'مدير الاختبار', ALL_PERMISSIONS);
   const viewer = role('e2e_viewer', 'E2E viewer', 'مطلع الاختبار', ['work_items.read', 'tasks.read']);
+  /** Given only through a job title in the feature 03 tests. */
+  const reports = role('e2e_reports', 'E2E reports', 'تقارير الاختبار', ['reports.read']);
   const sql = [
     'BEGIN;',
+    // Feature 03 tables that point at users / roles. Job titles and list values stay (tests use unique names).
+    'TRUNCATE lawms.user_availability, lawms.audit_supervisions, lawms.audit_event_recipients, lawms.audit_event_settings, lawms.audit_alerts, lawms.audit_retention;',
+    'UPDATE lawms.job_titles SET is_active = true;',
     'TRUNCATE lawms.user_permission_overrides, lawms.user_sessions, lawms.refresh_tokens, lawms.user_roles, lawms.role_claims, lawms.user_claims, lawms.user_tokens, lawms.user_logins, lawms.audit_logs, lawms.users, lawms.roles CASCADE;',
     admin.sql,
     viewer.sql,
+    reports.sql,
     user(USERS.admin, [admin.id], false),
     user(USERS.manager, [admin.id], false),
     user(USERS.viewer, [viewer.id], false),
     user(USERS.fresh, [viewer.id], true),
     user(USERS.photoF, [viewer.id], false),
     user(USERS.photoM, [viewer.id], false),
+    user(USERS.titled, [viewer.id], false),
+    user(USERS.away, [viewer.id], false),
+    user(USERS.supervisor, [viewer.id], false),
+    user(USERS.configAdmin, [admin.id], false),
+    user(USERS.titleAdmin, [admin.id], false),
+    user(USERS.supervised, [viewer.id], false),
     'COMMIT;',
   ].join('\n');
   execFileSync('psql', [db, '-v', 'ON_ERROR_STOP=1', '-q'], { input: sql, stdio: ['pipe', 'inherit', 'inherit'] });
