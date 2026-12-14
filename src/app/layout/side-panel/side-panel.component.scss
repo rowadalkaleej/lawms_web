@@ -2,7 +2,8 @@
 :host { position: absolute; inset: 0; pointer-events: none; z-index: 20; display: none; }
 :host(.open) { display: block; }
 :host(.dragging) { cursor: col-resize; user-select: none; }
-.frame { position: absolute; inset-block: 0; inset-inline-end: 0; max-width: 100%; padding: 14px; pointer-events: auto; }
+/* Opens at 560px, or 62% of a narrow area (tablets, foldables); dragging sets an exact width. */
+.frame { position: absolute; inset-block: 0; inset-inline-end: 0; width: min(560px, 62%); min-width: min(360px, 100%); max-width: 100%; padding: 14px; pointer-events: auto; }
 .card { position: relative; height: 100%; display: flex; flex-direction: column; background: #fff; border-radius: 24px; box-shadow: 0 24px 60px rgba(27, 37, 64, 0.28); }
 .handle {
   position: absolute; top: 50%; inset-inline-start: -18px; margin-top: -18px; width: 36px; height: 36px; border-radius: 50%;
@@ -10,7 +11,7 @@
   border: 2px solid var(--lawms-navy); box-shadow: 0 4px 12px rgba(38, 64, 137, 0.25); cursor: col-resize; touch-action: none; z-index: 1;
 }
 .handle:hover, :host(.dragging) .handle { background: var(--lawms-navy); color: #fff; }
-.handle:focus-visible, .tool:focus-visible { outline: 3px solid var(--lawms-orange); outline-offset: 2px; }
+.handle:focus-visible, .tool:focus-visible, .grabber:focus-visible { outline: 3px solid var(--lawms-orange); outline-offset: 2px; }
 .head { display: flex; align-items: center; gap: 6px; padding: 14px 18px 6px; }
 .head h2 { margin: 0; margin-inline-end: auto; font-size: 16px; color: var(--lawms-navy); }
 .tool { width: 38px; height: 38px; border: 0; border-radius: 50%; background: var(--lawms-bg); color: var(--lawms-navy); display: inline-flex; align-items: center; justify-content: center; cursor: pointer; }
@@ -21,10 +22,21 @@
   display: flex; justify-content: center; align-items: flex-start; padding-top: 22px;
 }
 .snap-label { display: inline-flex; gap: 8px; align-items: center; background: var(--lawms-ink); color: #fff; border-radius: 999px; padding: 8px 16px; font-size: 14px; }
-@media (max-width: 900px) {
-  :host { position: fixed; }
+
+/* Phone: full-screen layer above the tab bar, the panel as a bottom sheet. */
+:host(.phone) { position: fixed; z-index: 40; }
+:host(.phone.dragging) { cursor: row-resize; }
+.scrim { position: absolute; inset: 0; background: rgba(27, 37, 64, 0.45); pointer-events: auto; touch-action: none; }
+.sheet {
+  position: absolute; inset-inline: 0; bottom: 0; height: 86%; min-height: 120px; max-height: 100%; display: flex; flex-direction: column;
+  background: #fff; border-radius: 28px 28px 0 0; box-shadow: 0 -12px 40px rgba(27, 37, 64, 0.3); pointer-events: auto;
+  padding-bottom: env(safe-area-inset-bottom); animation: sheet-in 0.22s ease-out;
 }
-@media (max-width: 700px) {
-  .frame { width: 100% !important; padding: 8px; }
-  .handle { display: none; }
-}
+.sheet.closing { opacity: 0.6; }
+.sheet .body { border-radius: 0; }
+.grabber { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 10px 0 2px; cursor: row-resize; touch-action: none; border-radius: 28px 28px 0 0; }
+.bar { width: 44px; height: 5px; border-radius: 5px; background: #b8c4dd; }
+.hint { font-size: 11px; color: var(--lawms-muted); }
+.sheet-snap { inset: 8px 8px auto; height: 120px; z-index: 1; }
+@keyframes sheet-in { from { transform: translateY(40%); opacity: 0.4; } to { transform: none; opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .sheet { animation: none; } }

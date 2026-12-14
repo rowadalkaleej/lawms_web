@@ -64,7 +64,9 @@
     "templates": "Report templates",
     "audit": "Audit log",
     "mainMenu": "Main menu",
-    "breadcrumb": "Breadcrumb"
+    "breadcrumb": "Breadcrumb",
+    "more": "More",
+    "allSections": "All sections"
   },
   "userMenu": {
     "account": "My account & security",
@@ -359,6 +361,8 @@
     "close": "Close panel",
     "fullPage": "Open as full page",
     "resize": "Resize panel",
-    "release": "Release to open as a full page"
+    "release": "Release to open as a full page",
+    "resizeSheet": "Resize panel",
+    "dragUp": "Drag up for the full page"
   }
 }

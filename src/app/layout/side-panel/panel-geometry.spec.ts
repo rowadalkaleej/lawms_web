@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { PANEL_MIN_WIDTH, widthAfterKey, widthAt } from './panel-geometry';
+import { PANEL_MIN_WIDTH, SHEET_MIN_HEIGHT, sheetAfterKey, sheetAt, widthAfterKey, widthAt } from './panel-geometry';
 
 const area = { left: 300, right: 1300 }; // 1000px wide
 
@@ -41,5 +41,35 @@ describe('widthAfterKey', () => {
 
   it('ignores other keys', () => {
     expect(widthAfterKey('Enter', 560, 1000, true)).toBeNull();
+  });
+});
+
+describe('sheetAt (phone bottom sheet)', () => {
+  const screen = { top: 0, bottom: 800 };
+
+  it('follows the pointer from the bottom edge', () => {
+    expect(sheetAt(300, screen)).toEqual({ height: 500, full: false, close: false });
+  });
+
+  it('turns into the full page when dragged to the top', () => {
+    expect(sheetAt(40, screen).full).toBe(true);
+    expect(sheetAt(100, screen).full).toBe(false);
+  });
+
+  it('closes when dragged down low', () => {
+    expect(sheetAt(700, screen).close).toBe(true);
+    expect(sheetAt(700, screen).height).toBe(SHEET_MIN_HEIGHT);
+  });
+});
+
+describe('sheetAfterKey', () => {
+  it('grows with ArrowUp and shrinks with ArrowDown', () => {
+    expect(sheetAfterKey('ArrowUp', 500, 800)).toEqual({ height: 540, full: false });
+    expect(sheetAfterKey('ArrowDown', 500, 800)).toEqual({ height: 460, full: false });
+  });
+
+  it('opens the full page past the top and ignores other keys', () => {
+    expect(sheetAfterKey('ArrowUp', 760, 800)?.full).toBe(true);
+    expect(sheetAfterKey('ArrowLeft', 500, 800)).toBeNull();
   });
 });

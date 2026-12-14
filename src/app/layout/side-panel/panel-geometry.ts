@@ -31,3 +31,32 @@ export function widthAfterKey(key: string, width: number, total: number, rtl: bo
   const next = width + (key === grow ? PANEL_KEY_STEP : -PANEL_KEY_STEP);
   return { width: clampWidth(next, total), full: next >= total - PANEL_SNAP_DISTANCE };
 }
+
+/* ---- Phones: the panel is a bottom sheet. Drag its grabber up to the top for the full page, down to close. ---- */
+
+/** Share of the screen a sheet opens at. */
+export const SHEET_DEFAULT_SHARE = 0.86;
+/** Releasing the sheet lower than this closes it. */
+export const SHEET_CLOSE_HEIGHT = 180;
+/** Smallest height while dragging. */
+export const SHEET_MIN_HEIGHT = 120;
+
+export interface Span { top: number; bottom: number; }
+
+/** Height of the sheet when its top edge follows the pointer. */
+export function sheetAt(pointerY: number, area: Span): { height: number; full: boolean; close: boolean } {
+  const total = area.bottom - area.top;
+  const raw = area.bottom - pointerY;
+  return {
+    height: Math.round(Math.max(Math.min(SHEET_MIN_HEIGHT, total), Math.min(raw, total))),
+    full: raw >= total - PANEL_SNAP_DISTANCE,
+    close: raw < SHEET_CLOSE_HEIGHT,
+  };
+}
+
+/** Arrow keys on the grabber: up grows the sheet (to the full page past the top), down shrinks it. */
+export function sheetAfterKey(key: string, height: number, total: number): { height: number; full: boolean } | null {
+  if (key !== 'ArrowUp' && key !== 'ArrowDown') return null;
+  const next = height + (key === 'ArrowUp' ? PANEL_KEY_STEP : -PANEL_KEY_STEP);
+  return { height: Math.round(Math.max(Math.min(SHEET_CLOSE_HEIGHT, total), Math.min(next, total))), full: next >= total - PANEL_SNAP_DISTANCE };
+}

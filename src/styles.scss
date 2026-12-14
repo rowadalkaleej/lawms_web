@@ -92,3 +92,8 @@ a:hover { color: var(--lawms-navy-dark); }
 .lawms-alert.success { background: #e3f5ea; border: 1px solid #b8e3c8; color: var(--lawms-green-text); }
 .mat-mdc-form-field { width: 100%; }
 .mat-mdc-snack-bar-container .mat-mdc-snackbar-surface { border-radius: 14px; }
+
+/* "More" sheet on phones, tablets and foldables (design R1). */
+.lawms-more-sheet.mat-bottom-sheet-container, .lawms-more-sheet .mat-bottom-sheet-container {
+  border-radius: 28px 28px 0 0; max-height: 86dvh; padding: 10px 14px calc(14px + env(safe-area-inset-bottom)); min-width: min(100vw, 640px);
+}
