@@ -72,6 +72,8 @@ test.describe('employees, job titles, availability, configuration and audit', ()
     await expect(admin.getByText('1 employees updated')).toBeVisible();
 
     await titled.reload();
+    // Same URL before and after the reload: wait for the session restore, or the next navigation cancels a rotated refresh.
+    await expect(titled.getByTestId('user-menu')).toBeVisible();
     await titled.goto('/reports');
     await expect(titled).toHaveURL(/forbidden/);
   });
@@ -97,7 +99,10 @@ test.describe('employees, job titles, availability, configuration and audit', ()
     const page = await asUser(browser, USERS.configAdmin.email);
     await page.goto('/admin/audit/settings');
     const row = page.locator('li[data-event="LookupItemCreated"]');
+    // The switch flips at once (optimistic): wait for the save, or the next navigation cancels it.
+    const saved = page.waitForResponse((r) => r.url().includes('/api/audit/settings/events/LookupItemCreated') && r.request().method() === 'PUT');
     await row.getByRole('switch').click();
+    expect((await saved).ok()).toBe(true);
     await expect(row.getByRole('switch')).toHaveAttribute('aria-checked', 'false');
     // Security events are locked on.
     await expect(page.locator('li[data-event="LoginFailed"]').getByTestId('event-always-on')).toBeVisible();
@@ -107,7 +112,9 @@ test.describe('employees, job titles, availability, configuration and audit', ()
     await card.getByTestId('lv-add').click();
     await page.getByTestId('lv-name-ar').fill(`نوع ${Date.now()}`);
     await page.getByTestId('lv-name-en').fill(`E2E type ${Date.now()}`);
+    const created = page.waitForResponse((r) => r.url().includes('/api/lookups/task_types') && r.request().method() === 'POST');
     await page.getByTestId('lv-save').click();
+    expect((await created).ok()).toBe(true);
     await expect(card.getByTestId('lv-row').filter({ hasText: 'E2E type' }).first()).toBeVisible();
 
     await page.goto('/admin/audit?action=LookupItemCreated');
@@ -124,7 +131,9 @@ test.describe('employees, job titles, availability, configuration and audit', ()
     expect((await download).suggestedFilename()).toMatch(/^audit-.*\.csv$/);
 
     await page.goto('/admin/audit/settings');
+    const restored = page.waitForResponse((r) => r.url().includes('/api/audit/settings/events/LookupItemCreated') && r.request().method() === 'PUT');
     await page.locator('li[data-event="LookupItemCreated"]').getByRole('switch').click();
+    expect((await restored).ok()).toBe(true);
   });
 
   test('a supervisor sees only the activity of the employees they audit, without sensitive fields', async ({ browser }) => {

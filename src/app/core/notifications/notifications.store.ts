@@ -45,6 +45,8 @@ export class NotificationsStore {
   readonly preferencesChanged$ = this.realtime.preferences$;
 
   private started = false;
+  /** Bumped on sign-out, so an answer that was still on its way cannot bring the last user's items back. */
+  private generation = 0;
   private poll: ReturnType<typeof setInterval> | null = null;
 
   constructor() {
@@ -82,6 +84,7 @@ export class NotificationsStore {
   stop(): void {
     if (!this.started) return;
     this.started = false;
+    this.generation++;
     this.setPolling(false);
     void this.realtime.stop();
     this.unread.set(0);
@@ -96,7 +99,9 @@ export class NotificationsStore {
 
   async loadCount(): Promise<void> {
     try {
+      const gen = this.generation;
       const c = await firstValueFrom(this.api.unreadCount());
+      if (gen !== this.generation) return;
       this.unread.set(c.count);
       this.actionCount.set(c.actionCount);
     } catch { /* keep the last numbers */ }
@@ -104,13 +109,17 @@ export class NotificationsStore {
 
   async loadLatest(): Promise<void> {
     try {
-      this.latest.set((await firstValueFrom(this.api.list({ pageSize: LATEST_SIZE }))).items);
+      const gen = this.generation;
+      const page = await firstValueFrom(this.api.list({ pageSize: LATEST_SIZE }));
+      if (gen === this.generation) this.latest.set(page.items);
     } catch { /* keep */ }
   }
 
   async loadActions(): Promise<void> {
     try {
+      const gen = this.generation;
       const a = await firstValueFrom(this.api.actions());
+      if (gen !== this.generation) return;
       this.actions.set(a);
       this.actionCount.set(a.length);
     } catch { /* keep */ }

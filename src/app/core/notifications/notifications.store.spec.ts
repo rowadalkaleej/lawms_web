@@ -50,6 +50,22 @@ describe('NotificationsStore', () => {
     expect(store.latest()).toEqual([]);
   });
 
+  it('drops an answer that arrives after sign-out', async () => {
+    const store = setup();
+    await vi.waitFor(() => expect(store.latest().length).toBe(2));
+    let answer!: (v: unknown) => void;
+    api['list'].mockReturnValue({ subscribe: (o: { next: (v: unknown) => void; complete: () => void }) => {
+      answer = (v) => { o.next(v); o.complete(); };
+      return { unsubscribe: () => undefined };
+    } } as never);
+    const pending = store.loadLatest();
+    TestBed.inject(AuthStore).clear();
+    TestBed.tick();
+    answer({ items: [makeNotification({ id: 'old-user' })], page: 1, pageSize: 10, totalCount: 1 });
+    await pending;
+    expect(store.latest()).toEqual([]);
+  });
+
   it('adds a pushed notification at the top and takes the server count', async () => {
     const store = setup();
     await vi.waitFor(() => expect(store.latest().length).toBe(2));

@@ -94,6 +94,8 @@ test.describe('identity & access', () => {
     const b = await context.newPage();
     await b.goto('/admin/roles');
     await expect(b).toHaveURL(/\/admin\/roles/);
+    // The URL shows before the app finished restoring the session: wait for it, or the reload cancels that refresh.
+    await expect(b.getByTestId('user-menu')).toBeVisible();
     await Promise.all([a.reload(), b.reload()]);
     await expect(a).toHaveURL(/\/overview/);
     await expect(b).toHaveURL(/\/admin\/roles/);
