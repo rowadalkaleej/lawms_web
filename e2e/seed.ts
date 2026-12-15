@@ -31,6 +31,8 @@ export const USERS = {
   notified2: { email: 'notified2@e2e.test', en: ['Test', 'Receiver'], ar: ['اختبار', 'المستلم'], gender: 2 },
   /** Feature 04: changes the notification settings (defaults, locks, reminders, working time). */
   notifAdmin: { email: 'notif.admin@e2e.test', en: ['Test', 'Notify'], ar: ['اختبار', 'الإشعارات'], gender: 1 },
+  /** Feature 01 revision 09: reloads while a refresh answer is lost (grace window). */
+  reloader: { email: 'reloader@e2e.test', en: ['Test', 'Reloader'], ar: ['اختبار', 'المُحدِّث'], gender: 1 },
 } as const;
 
 /** Items waiting for the notified user's action (no module creates them yet, so the test data does). */
@@ -110,6 +112,7 @@ export function seed(): void {
     user(USERS.notified, [viewer.id], false),
     user(USERS.notified2, [viewer.id], false),
     user(USERS.notifAdmin, [admin.id], false),
+    user(USERS.reloader, [viewer.id], false),
     pendingAction(USERS.notified.email, 'TSK-118', 'Review the supply contract', 'مراجعة عقد التوريد', 'urgent', '/profile', 30, 1),
     pendingAction(USERS.notified.email, 'WI-2026-041', 'Reply to the ministry letter', 'الرد على مراسلة الوزارة', 'high', '/overview', 20, 0),
     'COMMIT;',

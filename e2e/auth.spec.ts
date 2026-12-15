@@ -108,6 +108,39 @@ test.describe('identity & access', () => {
     await context.close();
   });
 
+  test('a reload that loses the refresh answer keeps the session (grace window)', async ({ page }) => {
+    await signIn(page, USERS.reloader.email);
+    await expect(page).toHaveURL(/\/overview/);
+    await page.goto('/profile');
+    await expect(page.getByTestId('session-row').first()).toBeVisible();
+
+    // The API rotates the token, but the browser never gets the answer (as when the user reloads at that moment).
+    let lost = 0;
+    let dropped!: () => void;
+    const answerDropped = new Promise<void>((resolve) => (dropped = resolve));
+    const refreshCall = (url: URL) => url.pathname.endsWith('/api/auth/refresh-token');
+    await page.route(refreshCall, async (route) => {
+      if (lost++ === 0) {
+        // route.fetch shares the context's cookie jar: put the old cookie back, as if the answer never arrived.
+        const before = await page.context().cookies();
+        await route.fetch();
+        await page.context().addCookies(before);
+        await route.abort('connectionreset');
+        dropped();
+      } else {
+        await route.continue();
+      }
+    });
+    await page.reload();
+    await answerDropped;
+    await page.unroute(refreshCall);
+    // The browser still holds the old cookie: the next load presents it again within the grace window.
+    await page.reload();
+    await expect(page).toHaveURL(/\/profile/);
+    await expect(page.getByTestId('user-menu')).toBeVisible();
+    await expect(page.getByTestId('session-row').first()).toBeVisible();
+  });
+
   test('signing out in one tab signs out the other', async ({ browser }) => {
     const context = await browser.newContext();
     const a = await context.newPage();
