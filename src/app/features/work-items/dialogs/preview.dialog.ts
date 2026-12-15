@@ -13,7 +13,8 @@ import { AttachmentItem } from '../data/work-item.models';
 export interface PreviewData { itemId: string; file: AttachmentItem; download: () => void; }
 
 /**
- * File preview (09 §11): PDF in a sandboxed frame, images as an image, Markdown rendered without raw HTML and
+ * File preview (09 §11): PDF in a frame (blob forced to application/pdf, so only the PDF viewer can load; Chrome
+ * refuses its PDF viewer inside a sandboxed frame), images as an image, Markdown rendered without raw HTML and
  * sanitised with DOMPurify, text and CSV as plain text. The file comes as a blob (token in the header).
  */
 @Component({
@@ -31,7 +32,7 @@ export interface PreviewData { itemId: string; file: AttachmentItem; download: (
       @else if (loading()) { <p class="muted">{{ 'common.loading' | t }}</p> }
       @else {
         @switch (mode()) {
-          @case ('pdf') { <iframe [src]="url()" sandbox="allow-same-origin" title="{{ data.file.name }}" data-testid="preview-pdf"></iframe> }
+          @case ('pdf') { <iframe [src]="url()" title="{{ data.file.name }}" data-testid="preview-pdf"></iframe> }
           @case ('image') { <img [src]="url()" [alt]="data.file.name" /> }
           @case ('markdown') { <article class="md" [innerHTML]="html()" data-testid="preview-md"></article> }
           @default { <pre data-testid="preview-text">{{ text() }}</pre> }
@@ -78,7 +79,9 @@ export class PreviewDialogComponent {
       const blob = await firstValueFrom(this.api.content(this.data.itemId, this.data.file.id, kind === 'pdf' || kind === 'image'));
       if (kind === 'pdf' || kind === 'image') {
         this.mode.set(kind);
-        this.objectUrl = URL.createObjectURL(blob);
+        // Re-type the blob from the server-checked kind, never from the response, so the frame cannot render HTML.
+        const typed = new Blob([blob], { type: kind === 'pdf' ? 'application/pdf' : blob.type.startsWith('image/') ? blob.type : 'application/octet-stream' });
+        this.objectUrl = URL.createObjectURL(typed);
         this.url.set(this.sanitizer.bypassSecurityTrustResourceUrl(this.objectUrl));
       } else if (kind === 'markdown') {
         this.mode.set('markdown');

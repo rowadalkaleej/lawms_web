@@ -254,6 +254,8 @@ test.describe('work items', () => {
 
     await owner.getByTestId('file-row').filter({ hasText: 'scan.pdf' }).getByTestId('file-preview').click();
     await expect(owner.getByTestId('preview-pdf')).toBeVisible();
+    // Chrome refuses its PDF viewer inside a sandboxed frame (blank page), so the frame must not be sandboxed.
+    await expect(owner.getByTestId('preview-pdf')).not.toHaveAttribute('sandbox');
     await owner.keyboard.press('Escape');
 
     const download = owner.waitForEvent('download');

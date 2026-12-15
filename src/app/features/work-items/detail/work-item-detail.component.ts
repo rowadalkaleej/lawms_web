@@ -254,7 +254,11 @@ export class WorkItemDetailComponent {
 
   /** Confidentiality and people (row 6 B) in the side panel; back to the item afterwards. */
   private openAccess(item: WorkItemDetail): void {
+    // done() and the panel's onClose both land here; on the page, panel.close() fires onClose again. Run once.
+    let finished = false;
     const reopen = () => {
+      if (finished) return;
+      finished = true;
       if (this.inPanel()) {
         this.panel.open({ component: WorkItemDetailComponent, inputs: { reference: item.reference, inPanel: true }, title: 'workItems.detail.panelTitle', fullPageUrl: ['/work-items', item.reference] });
       } else {
