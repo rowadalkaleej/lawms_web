@@ -102,9 +102,21 @@ export class PreviewDialogComponent {
 export async function renderMarkdown(source: string): Promise<string> {
   const [{ Marked }, { default: DOMPurify }] = await Promise.all([import('marked'), import('dompurify')]);
   const marked = new Marked({ gfm: true, async: false });
-  marked.use({ renderer: { html: ({ text }) => escapeHtml(text) } });
+  marked.use({
+    renderer: {
+      html: ({ text }) => escapeHtml(text),
+      // Links leave the app in a new tab without access to it (no window.opener, no referrer). DOMPurify still checks the URL.
+      link(this: { parser: { parseInline(tokens: unknown[]): string } }, { href, title, tokens }) {
+        const label = this.parser.parseInline(tokens);
+        const t = title ? ` title="${escapeHtml(title)}"` : '';
+        return `<a href="${escapeHtml(href)}"${t} target="_blank" rel="noopener noreferrer nofollow">${label}</a>`;
+      },
+    },
+  });
   const raw = marked.parse(source) as string;
-  return DOMPurify.sanitize(raw, { USE_PROFILES: { html: true }, FORBID_TAGS: ['style', 'img', 'iframe', 'form', 'input'], FORBID_ATTR: ['style'] });
+  return DOMPurify.sanitize(raw, {
+    USE_PROFILES: { html: true }, ADD_ATTR: ['target'], FORBID_TAGS: ['style', 'img', 'iframe', 'form', 'input'], FORBID_ATTR: ['style'],
+  });
 }
 
 function escapeHtml(s: string): string {

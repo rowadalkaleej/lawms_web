@@ -28,3 +28,15 @@ describe('applyMarkdown', () => {
     expect(applyMarkdown('code', 'a\nb', 0, 3).text).toBe('```\na\nb\n```');
   });
 });
+
+describe('renderMarkdown (security review)', () => {
+  it('escapes raw HTML, drops script links and opens links in a new tab without opener', async () => {
+    const { renderMarkdown } = await import('../../work-items/dialogs/preview.dialog');
+    const html = await renderMarkdown('<img src=x onerror=alert(1)>\n\n[bad](javascript:alert(1)) [good](https://example.com "Site")');
+    expect(html).not.toContain('<img');
+    expect(html).not.toContain('javascript:');
+    expect(html).toContain('href="https://example.com"');
+    expect(html).toContain('target="_blank"');
+    expect(html).toContain('rel="noopener noreferrer nofollow"');
+  });
+});

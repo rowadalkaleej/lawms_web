@@ -92,7 +92,10 @@ export class TaskBoardComponent {
     });
     this.store.changed$.pipe(takeUntilDestroyed()).subscribe(() => void this.load(this.query()));
     fromEvent(window, 'focus').pipe(takeUntilDestroyed()).subscribe(() => void this.load(this.query(), true));
-    interval(60_000).pipe(takeUntilDestroyed()).subscribe(() => { if (!this.dragging() && !this.moving()) void this.load(this.query(), true); });
+    interval(60_000).pipe(takeUntilDestroyed()).subscribe(() => {
+      // Background tabs do not poll (server load with many open boards); the next tick after the tab is shown refreshes.
+      if (document.visibilityState === 'visible' && !this.dragging() && !this.moving()) void this.load(this.query(), true);
+    });
   }
 
   protected count(s: TaskScope): number | null { const c = this.counts(); const k = COUNT_KEY[s]; return c && k ? c[k] : null; }

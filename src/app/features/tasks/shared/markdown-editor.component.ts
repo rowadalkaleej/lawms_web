@@ -120,7 +120,8 @@ export class MarkdownViewComponent {
   constructor() {
     effect(() => {
       const s = this.text();
-      untracked(() => void renderMarkdown(s).then((h) => this.html.set(this.sanitizer.bypassSecurityTrustHtml(h))));
+      // Rendering is async: only the latest source may set the HTML.
+      untracked(() => void renderMarkdown(s).then((h) => { if (this.text() === s) this.html.set(this.sanitizer.bypassSecurityTrustHtml(h)); }));
     });
   }
 }
