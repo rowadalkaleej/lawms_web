@@ -34,3 +34,14 @@ export function formatDuration(minutes: number, lang: Lang): string {
   if (minutes < 1440) return unit(Math.floor(minutes / 60), 'hour');
   return unit(Math.floor(minutes / 1440), 'day');
 }
+
+/** "18 Dec" / "١٨ ديسمبر" (board cards, calendar headers); `opts` overrides the parts. */
+export function formatShortDate(value: string | Date | null | undefined, lang: Lang, opts: Intl.DateTimeFormatOptions = { day: 'numeric', month: 'short' }): string {
+  if (!value) return '';
+  return new Intl.DateTimeFormat(locale(lang), opts).format(typeof value === 'string' && value.length === 10 ? new Date(`${value}T00:00:00`) : new Date(value));
+}
+
+/** The Hijri (Umm al-Qura) date of a day, e.g. "24 جمادى الآخرة 1448" (calendar headers). */
+export function formatHijri(value: string, lang: Lang, opts: Intl.DateTimeFormatOptions = { day: 'numeric', month: 'long', year: 'numeric' }): string {
+  return new Intl.DateTimeFormat(lang === 'ar' ? 'ar-SA-u-nu-latn-ca-islamic-umalqura' : 'en-GB-u-ca-islamic-umalqura', opts).format(new Date(`${value}T00:00:00`));
+}

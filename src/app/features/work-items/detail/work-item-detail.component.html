@@ -115,6 +115,12 @@
           <p class="body-text">{{ u.body }}</p>
         } @else { <p class="muted">{{ 'workItems.updates.empty' | t }}</p> }
       </section>
+      @if (canReadTasks && taskItem(); as ti) {
+        <section class="box" data-testid="wi-tasks-section">
+          <div class="sh"><h4>{{ 'tasks.title' | t }} ({{ i.taskCounts?.open ?? 0 }})</h4><a [routerLink]="full()" [queryParams]="fullQuery('tasks')">{{ 'workItems.sections.showAll' | t }}</a></div>
+          <lawms-wi-tasks [item]="ti" [canAdd]="canAddTask()" [compact]="true" [inPanel]="true" />
+        </section>
+      }
       <section class="box">
         <div class="sh"><h4>{{ 'workItems.people.title' | t }} ({{ people().length }})</h4>
           @if (allowed().has('manage_people') || allowed().has('change_confidentiality')) { <button type="button" class="lnk" (click)="run('manage_people')" data-testid="manage-people">{{ 'workItems.people.manage' | t }}</button> }</div>
@@ -143,6 +149,7 @@
         @for (t of TABS; track t) {
           <button type="button" role="tab" class="tab" [class.on]="tab() === t" [attr.aria-selected]="tab() === t" (click)="setTab(t)" [attr.data-testid]="'detail-tab-' + t">
             {{ 'workItems.tabs2.' + t | t }}
+            @if (t === 'tasks' && i.taskCounts?.open) { <span class="n" data-testid="wi-tasks-count">{{ i.taskCounts?.open }}</span> }
             @if (t === 'updates' && counts().updates) { <span class="n">{{ counts().updates }}</span> }
             @if (t === 'comments' && counts().comments) { <span class="n">{{ counts().comments }}</span> }
             @if (t === 'files' && counts().files) { <span class="n">{{ counts().files }}</span> }
@@ -168,6 +175,7 @@
             <h3 class="sub">{{ 'workItems.fields.description' | t }}</h3>
             <p class="body-text">{{ i.description || ('workItems.noDescription' | t) }}</p>
           }
+          @case ('tasks') { @if (taskItem(); as ti) { <lawms-wi-tasks [item]="ti" [canAdd]="canAddTask()" /> } }
           @case ('updates') { <lawms-wi-updates [itemId]="i.id" [canPost]="allowed().has('post_update')" [reloadKey]="reloadKey()" (posted)="updatePosted()" /> }
           @case ('comments') { <lawms-wi-comments [itemId]="i.id" [canComment]="allowed().has('comment')" /> }
           @case ('files') { <lawms-wi-attachments [itemId]="i.id" (changed)="filesChanged($event)" /> }

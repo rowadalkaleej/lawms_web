@@ -1,0 +1,153 @@
+@if (!inPanel()) {
+  <a class="back" routerLink="/tasks"><lawms-icon name="arrow" [size]="15" class="flip" />{{ 'tasks.title' | t }}</a>
+  <h1>{{ (parent() ? 'tasks.create.subtaskTitle' : 'tasks.create.title') | t }}</h1>
+}
+<div class="body" [class.lawms-card]="!inPanel()">
+  @if (parent(); as p) {
+    <p class="parent" data-testid="create-parent"><lawms-icon name="tasks" [size]="15" />{{ 'tasks.create.subtaskOf' | t: { reference: p.reference, title: p.title } }}</p>
+  }
+  <mat-form-field appearance="outline">
+    <mat-label>{{ 'tasks.fields.title' | t }}</mat-label>
+    <input matInput required maxlength="300" [ngModel]="title()" (ngModelChange)="title.set($event)" data-testid="task-title" />
+    @if (errors()['title']) { <mat-error>{{ errors()['title'] }}</mat-error> }
+  </mat-form-field>
+
+  <lawms-md-editor [(value)]="description" data-testid="task-description" />
+
+  <div class="two">
+    <mat-form-field appearance="outline">
+      <mat-label>{{ 'tasks.fields.type' | t }}</mat-label>
+      <mat-select required [ngModel]="typeId()" (ngModelChange)="typeId.set($event)" data-testid="task-type">
+        @for (c of store.meta()?.types ?? []; track c.id) {
+          @if (c.isActive || c.id === typeId()) { <mat-option [value]="c.id">{{ language.pick(c.nameAr, c.nameEn) }}</mat-option> }
+        }
+      </mat-select>
+    </mat-form-field>
+    @if (item(); as w) {
+      <div class="picked-item" data-testid="task-item-picked">
+        <span class="lbl">{{ 'tasks.fields.workItem' | t }}</span>
+        <span class="lawms-chip"><lawms-icon name="folder" [size]="14" /><b>{{ w.reference }}</b> {{ w.title }}
+          @if (!parent() && !workItem()) { <button type="button" (click)="clearItem()" [attr.aria-label]="'common.delete' | t"><lawms-icon name="x" [size]="12" /></button> }
+        </span>
+      </div>
+    } @else {
+      <mat-form-field appearance="outline" subscriptSizing="dynamic">
+        <mat-label>{{ 'tasks.fields.workItem' | t }} ({{ 'common.optional' | t }})</mat-label>
+        <input matInput [ngModel]="itemQuery()" (ngModelChange)="onItemInput($event)" [matAutocomplete]="wiAc" autocomplete="off" data-testid="task-item" />
+        <mat-autocomplete #wiAc="matAutocomplete" (optionSelected)="pickItem($event.option.value)">
+          @for (i of itemOptions(); track i.id) {
+            <mat-option [value]="i" data-testid="task-item-option"><b>{{ i.reference }}</b> · {{ i.title }}</mat-option>
+          }
+        </mat-autocomplete>
+        <mat-hint>{{ 'tasks.create.itemHint' | t }}</mat-hint>
+      </mat-form-field>
+    }
+  </div>
+
+  @if (canAssign()) {
+    <lawms-wi-person-picker [max]="1" label="tasks.fields.assignee" permission="tasks.read" [(selected)]="assignee" testId="task-assignee" />
+    <p class="hint">{{ 'tasks.create.assigneeHint' | t }}</p>
+  }
+
+  <div class="two">
+    <mat-form-field appearance="outline">
+      <mat-label>{{ 'tasks.fields.priority' | t }}</mat-label>
+      <mat-select [ngModel]="priority()" (ngModelChange)="priority.set($event)" data-testid="task-priority">
+        @for (p of PRIORITIES; track p) { <mat-option [value]="p">{{ 'workItems.priority.' + p | t }}</mat-option> }
+      </mat-select>
+    </mat-form-field>
+    <mat-form-field appearance="outline">
+      <mat-label>{{ 'tasks.fields.complexity' | t }}</mat-label>
+      <mat-select [ngModel]="complexity()" (ngModelChange)="complexity.set($event)" data-testid="task-complexity">
+        @for (c of COMPLEXITIES; track c) { <mat-option [value]="c">{{ 'tasks.complexity.' + c | t }}</mat-option> }
+      </mat-select>
+    </mat-form-field>
+  </div>
+
+  <div class="three">
+    <label class="date"><span>{{ 'tasks.fields.startDate' | t }}</span>
+      <input type="date" [value]="startDate()" (change)="startDate.set($any($event.target).value)" data-testid="task-start" /></label>
+    <label class="date"><span>{{ 'tasks.fields.dueDate' | t }} ({{ 'common.optional' | t }})</span>
+      <input type="date" [value]="dueDate()" [min]="startDate()" (change)="setDue($any($event.target).value)" data-testid="task-due" />
+      @if (errors()['dueDate']) { <small class="err">{{ errors()['dueDate'] }}</small> }</label>
+    <mat-form-field appearance="outline" class="hours">
+      <mat-label>{{ 'tasks.fields.estimated' | t }}</mat-label>
+      <input matInput type="number" min="0" max="1000" step="0.5" [ngModel]="estimated()" (ngModelChange)="estimated.set($event === '' ? null : $event)" data-testid="task-estimate" />
+    </mat-form-field>
+  </div>
+
+  <section class="opt" data-testid="task-review-block">
+    <mat-slide-toggle [checked]="requiresReview()" (change)="requiresReview.set($event.checked)" data-testid="task-requires-review">{{ 'tasks.create.requiresReview' | t }}</mat-slide-toggle>
+    @if (requiresReview()) {
+      <p class="hint">{{ 'tasks.create.reviewHint' | t }}</p>
+      <lawms-wi-person-picker [max]="1" label="tasks.fields.reviewerOptional" permission="reviews.perform" [(selected)]="reviewer" testId="task-reviewer" />
+    }
+  </section>
+
+  <lawms-wi-person-picker label="tasks.fields.participants" permission="tasks.read" [(selected)]="participants" [max]="store.meta()?.maxParticipants ?? 20" testId="task-participants" />
+
+  <section class="opt">
+    <mat-slide-toggle [checked]="hidden() && canHide()" [disabled]="!canHide()" (change)="hidden.set($event.checked)" data-testid="task-hidden">{{ 'tasks.create.hidden' | t }}</mat-slide-toggle>
+    <p class="hint">{{ (canHide() ? 'tasks.create.hiddenHint' : 'tasks.create.hiddenNeedsStart') | t }}</p>
+  </section>
+
+  @if (!parent()) {
+    <section class="opt">
+      <mat-slide-toggle [checked]="repeat() && canRepeat()" [disabled]="!canRepeat()" (change)="repeat.set($event.checked)" data-testid="task-repeat">{{ 'tasks.create.repeat' | t }}</mat-slide-toggle>
+      @if (!canRepeat()) { <p class="hint">{{ (hidden() ? 'tasks.create.repeatNotHidden' : 'tasks.create.repeatNeedsDue') | t }}</p> }
+      @if (repeat() && canRepeat()) {
+        <div class="three">
+          <mat-form-field appearance="outline">
+            <mat-label>{{ 'tasks.fields.frequency' | t }}</mat-label>
+            <mat-select [ngModel]="frequency()" (ngModelChange)="frequency.set($event); setDue(dueDate())" data-testid="task-frequency">
+              <mat-option value="weekly">{{ 'tasks.recurrence.weekly' | t }}</mat-option>
+              <mat-option value="monthly">{{ 'tasks.recurrence.monthly' | t }}</mat-option>
+            </mat-select>
+          </mat-form-field>
+          <mat-form-field appearance="outline">
+            <mat-label>{{ (frequency() === 'weekly' ? 'tasks.fields.weekday' : 'tasks.fields.monthDay') | t }}</mat-label>
+            <mat-select [ngModel]="dayValue()" (ngModelChange)="dayValue.set($event)" data-testid="task-day">
+              @if (frequency() === 'weekly') {
+                @for (d of [0, 1, 2, 3, 4, 5, 6]; track d) { <mat-option [value]="d">{{ 'tasks.weekday.' + d | t }}</mat-option> }
+              } @else {
+                @for (d of monthDays; track d) { <mat-option [value]="d">{{ d }}</mat-option> }
+              }
+            </mat-select>
+          </mat-form-field>
+          <label class="date"><span>{{ 'tasks.fields.endsOn' | t }} ({{ 'common.optional' | t }})</span>
+            <input type="date" [value]="endsOn()" [min]="dueDate()" (change)="endsOn.set($any($event.target).value)" data-testid="task-ends" /></label>
+        </div>
+        <p class="hint">{{ 'tasks.create.repeatHint' | t }}</p>
+      }
+    </section>
+  }
+
+  <section class="block">
+    <span class="lbl">{{ 'tasks.fields.checklist' | t }} ({{ 'common.optional' | t }})</span>
+    @if (lines().length) {
+      <ol class="lines">
+        @for (l of lines(); track $index) {
+          <li><lawms-icon name="check" [size]="13" /><span class="grow">{{ l }}</span>
+            <button type="button" (click)="removeLine($index)" [attr.aria-label]="('common.delete' | t) + ' ' + l"><lawms-icon name="x" [size]="12" /></button></li>
+        }
+      </ol>
+    }
+    <div class="add-line">
+      <input type="text" maxlength="300" [ngModel]="newLine()" (ngModelChange)="newLine.set($event)" (keydown.enter)="$event.preventDefault(); addLine()" [placeholder]="'tasks.checklist.addPlaceholder' | t" data-testid="task-check-line" />
+      <button mat-stroked-button type="button" (click)="addLine()" [disabled]="!newLine().trim() || lines().length >= (store.meta()?.maxChecklist ?? 100)">{{ 'tasks.checklist.add' | t }}</button>
+    </div>
+  </section>
+
+  @if (confirmAdd()) {
+    <div class="lawms-alert warn" role="alert" data-testid="task-confirm-add">
+      <lawms-icon name="alert" [size]="16" /><span>{{ 'tasks.t4.confirm' | t }}</span>
+    </div>
+  }
+  @if (error()) { <div class="lawms-alert error" role="alert" data-testid="create-error">{{ error() }}</div> }
+</div>
+<div class="foot">
+  <button mat-button type="button" (click)="cancel()">{{ 'common.cancel' | t }}</button>
+  <button mat-flat-button class="lawms-cta" type="button" [disabled]="!valid() || busy()" (click)="save()" data-testid="task-create-save">
+    <lawms-icon name="check" [size]="16" class="gap" />{{ (confirmAdd() ? 'tasks.t4.addAndCreate' : 'tasks.create.save') | t }}
+  </button>
+</div>

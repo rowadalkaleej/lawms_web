@@ -3,7 +3,7 @@ import { authGuard, guestGuard, passwordChangeGuard, permissionGuard } from './c
 import { P } from './core/auth/permissions';
 import { NAV } from './layout/nav';
 
-const BUILT = new Set(['/work-items', '/admin/deleted-records', '/overview', '/admin/users', '/admin/roles', '/admin/job-titles', '/admin/configuration', '/admin/audit', '/audit/supervised', '/admin/notifications']);
+const BUILT = new Set(['/work-items', '/admin/deleted-records', '/overview', '/admin/users', '/admin/roles', '/admin/job-titles', '/admin/configuration', '/admin/audit', '/audit/supervised', '/admin/notifications', '/tasks']);
 
 /** Screens of later features: same route and permission as the menu, showing a "coming soon" page (06-frontend §5). */
 const placeholders: Route[] = NAV.flatMap((g) => g.items)
@@ -99,6 +99,34 @@ export const routes: Routes = [
       {
         path: 'work-items/:reference', canMatch: [permissionGuard], data: { title: 'nav.workItems', permissions: [P.workItems.read] },
         loadComponent: () => import('./features/work-items/detail/work-item-detail.component').then((m) => m.WorkItemDetailComponent),
+      },
+      {
+        path: 'tasks', canMatch: [permissionGuard], data: { title: 'nav.tasks', permissions: [P.tasks.read] },
+        loadComponent: () => import('./features/tasks/list/tasks-list.component').then((m) => m.TasksListComponent),
+      },
+      {
+        path: 'tasks/board', canMatch: [permissionGuard], data: { title: 'tasks.board.title', permissions: [P.tasks.read] },
+        loadComponent: () => import('./features/tasks/board/task-board.component').then((m) => m.TaskBoardComponent),
+      },
+      {
+        path: 'tasks/new', canMatch: [permissionGuard], data: { title: 'tasks.create.title', permissions: [P.tasks.read, P.tasks.create] },
+        loadComponent: () => import('./features/tasks/create/create-task.component').then((m) => m.CreateTaskComponent),
+      },
+      {
+        path: 'tasks/:reference', canMatch: [permissionGuard], data: { title: 'nav.tasks', permissions: [P.tasks.read] },
+        loadComponent: () => import('./features/tasks/detail/task-detail.component').then((m) => m.TaskDetailComponent),
+      },
+      {
+        path: 'calendar', canMatch: [permissionGuard], data: { title: 'calendar.title', permissions: [P.tasks.read] },
+        loadComponent: () => import('./features/tasks/calendar/calendar.component').then((m) => m.CalendarComponent),
+      },
+      {
+        path: 'calendar/new', canMatch: [permissionGuard], data: { title: 'calendar.event.new', permissions: [P.tasks.read, P.tasks.create] },
+        loadComponent: () => import('./features/tasks/calendar/event-form.component').then((m) => m.EventFormComponent),
+      },
+      {
+        path: 'calendar/events/:id', canMatch: [permissionGuard], data: { title: 'calendar.event.title', permissions: [P.tasks.read] },
+        loadComponent: () => import('./features/tasks/calendar/event-form.component').then((m) => m.EventFormComponent),
       },
       {
         path: 'admin/deleted-records', canMatch: [permissionGuard], data: { title: 'nav.deletedRecords', anyPermissions: [P.workItems.delete, P.audit.read] },

@@ -1,0 +1,68 @@
+<div class="lawms-page-head">
+  <div><h1>{{ 'tasks.title' | t }}</h1><p>{{ 'tasks.board.subtitle' | t }}</p></div>
+  @if (!viewport.phone()) {
+    <div class="head-actions">
+      <lawms-task-views active="board" />
+      @if (canCreate()) {
+        <button mat-flat-button class="lawms-cta" type="button" (click)="create()" data-testid="new-task"><lawms-icon name="plus" [size]="18" class="gap" />{{ 'tasks.new' | t }}</button>
+      }
+    </div>
+  }
+</div>
+@if (viewport.phone()) { <lawms-task-views active="board" [segmented]="true" /> }
+
+<div class="bar">
+  <nav class="pills" [attr.aria-label]="'tasks.title' | t">
+    @for (s of scopes(); track s) {
+      <button type="button" class="pill" [class.on]="query().scope === s" [attr.aria-pressed]="query().scope === s" (click)="setScope(s)" [attr.data-testid]="'scope-' + s">
+        {{ 'tasks.scopes.' + s | t }}@if (count(s) !== null && s !== 'all') { <span class="n">{{ count(s) }}</span> }
+      </button>
+    }
+  </nav>
+  <span class="grow"></span>
+  <label class="search">
+    <lawms-icon name="search" [size]="16" /><span class="visually-hidden">{{ 'common.search' | t }}</span>
+    <input type="search" [placeholder]="'tasks.searchPlaceholder' | t" [ngModel]="searchText()" (ngModelChange)="onSearch($event)" maxlength="100" data-testid="board-search" />
+  </label>
+  <button type="button" class="pill" [class.on]="!!query().priority?.length" [matMenuTriggerFor]="prioMenu" data-testid="board-priority">
+    <lawms-icon name="flag" [size]="14" />{{ 'tasks.fields.priority' | t }}@if (query().priority?.length) { <span class="n">{{ query().priority?.length }}</span> }
+  </button>
+  <mat-menu #prioMenu="matMenu">
+    @for (p of PRIORITIES; track p) {
+      <button mat-menu-item type="button" (click)="$event.stopPropagation(); togglePriority(p)">
+        <lawms-icon [name]="query().priority?.includes(p) ? 'check' : 'minus'" [size]="14" class="gap" />{{ 'workItems.priority.' + p | t }}</button>
+    }
+  </mat-menu>
+  <label class="hold"><input type="checkbox" [checked]="query().showOnHold" (change)="setHold($any($event.target).checked)" data-testid="board-hold" />{{ 'tasks.board.showOnHold' | t }}</label>
+</div>
+
+@if (error()) { <div class="lawms-alert error" role="alert" data-testid="board-error"><span>{{ error() }}</span><button mat-button type="button" (click)="setScope(query().scope)">{{ 'common.retry' | t }}</button></div> }
+
+<div class="board" cdkDropListGroup [class.loading]="loading()" [attr.aria-busy]="loading()" data-testid="board">
+  @for (col of columns(); track col.status) {
+    <section class="col" [class.refused]="refused(col.status)" [class.accepts]="dragging() && !refused(col.status) && dragging()?.status !== col.status"
+      [attr.data-testid]="'col-' + col.status" [attr.aria-labelledby]="'col-h-' + col.status">
+      <header>
+        <span class="dot" [class]="'dot ts-' + col.status"></span>
+        <h2 [id]="'col-h-' + col.status">{{ 'tasks.status.' + col.status | t }}</h2>
+        <span class="n" [attr.data-testid]="'col-count-' + col.status">{{ col.total }}</span>
+        @if (col.since) { <span class="since" [title]="'tasks.board.doneSince' | t: { days: store.meta()?.boardDoneDays ?? 14 }">{{ 'tasks.board.lastDays' | t: { days: store.meta()?.boardDoneDays ?? 14 } }}</span> }
+      </header>
+      <div class="drop" cdkDropList [cdkDropListData]="col.status" [cdkDropListEnterPredicate]="canEnter" (cdkDropListDropped)="onDrop($event)" [cdkDropListSortingDisabled]="true">
+        @for (c of col.cards; track c.id) {
+          <lawms-task-card cdkDrag [cdkDragData]="c" [cdkDragDisabled]="!c.allowedMoves.length || moving() === c.id" (cdkDragStarted)="dragging.set(c)" (cdkDragEnded)="dragging.set(null)"
+            [card]="c" [today]="today()" [selected]="isOpen(c.reference)" (open)="open(c.reference)" (move)="moveCard(c, $event)">
+            <div class="ph" *cdkDragPlaceholder>{{ 'tasks.board.dropHere' | t }}</div>
+          </lawms-task-card>
+        } @empty {
+          <p class="empty">{{ 'tasks.board.empty' | t }}</p>
+        }
+      </div>
+      @if (col.hasMore) { <button type="button" class="more" (click)="more(col)" [attr.data-testid]="'col-more-' + col.status">{{ 'tasks.board.showMore' | t: { n: col.total - col.cards.length } }}</button> }
+    </section>
+  }
+</div>
+
+@if (viewport.phone() && canCreate()) {
+  <button type="button" class="lawms-fab" (click)="create()" [attr.aria-label]="'tasks.new' | t" data-testid="fab-new-task"><lawms-icon name="plus" [size]="24" /></button>
+}

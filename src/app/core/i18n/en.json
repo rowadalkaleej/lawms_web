@@ -502,7 +502,8 @@
       "SettingsInvalid": "Some settings are out of range.",
       "TooManyPeople": "Too many people on one item.",
       "UpdateInvalid": "The update is empty or too long.",
-      "UpdateRequestOpen": "An update request is already open."
+      "UpdateRequestOpen": "An update request is already open.",
+      "PersonHasOpenTasks": "This person has open tasks on the item. Reassign or finish them first."
     },
     "Attachment": {
       "Disabled": "Attaching files is turned off.",
@@ -534,6 +535,80 @@
     },
     "DeletedRecord": {
       "NotFound": "This record does not exist."
+    },
+    "Task": {
+      "ArchiveNotAllowed": "Only finished tasks can be archived.",
+      "Archived": "This task is archived. Restore it first.",
+      "AssignNotAllowed": "You can't assign this task.",
+      "AssigneeInvalid": "Choose someone active who can open tasks.",
+      "AssigneeRequired": "Choose who will do the task.",
+      "ChecklistIncomplete": "Tick every checklist line first.",
+      "ChecklistItemNotFound": "That checklist line no longer exists.",
+      "ChecklistTooLong": "The checklist has too many lines.",
+      "CommentInvalid": "Write a comment first.",
+      "CommentNotEditable": "This comment can no longer be edited.",
+      "CommentNotFound": "That comment no longer exists.",
+      "Concurrency": "Someone changed this task while you were working. Reload to see the latest.",
+      "ConfirmMismatch": "The reference you typed does not match.",
+      "CreateNotAllowed": "You can't create tasks here.",
+      "DeadlineNotAllowed": "Only the creator and the item's supervisors can change the due date.",
+      "DecisionInvalid": "Choose approve or ask for changes.",
+      "DeleteBlocked": "This task can't be deleted while it has open subtasks or is still in use.",
+      "DeleteTooEarly": "This task can't be deleted yet.",
+      "DueBeforeStart": "The due date can't be before the start date.",
+      "DueRequiredForRecurrence": "A repeating task needs a due date.",
+      "HoursInvalid": "Enter hours between 0 and 1000.",
+      "Invalid": "Check the highlighted fields.",
+      "InvalidTransition": "The task can't move to that status now.",
+      "MentionInvalid": "You can only mention people who can see the task.",
+      "NoSeries": "This task does not repeat.",
+      "NotAllowed": "You can't do that on this task.",
+      "NotArchived": "This task is not archived.",
+      "NotFound": "This task does not exist or you cannot see it.",
+      "NotReviewer": "Only a reviewer of this task can decide.",
+      "NoteRequired": "Add a note.",
+      "OpenSubtasks": "Finish or cancel the open subtasks first.",
+      "ParentInvalid": "A subtask can't have subtasks of its own.",
+      "ParticipantInvalid": "Choose people who are active and can open tasks.",
+      "PasswordIncorrect": "Your password is not right.",
+      "PersonNotOnItem": "Some people are not on this work item.",
+      "ReasonRequired": "Say why.",
+      "RecurrenceInvalid": "Check the repeat settings.",
+      "ReviewAlreadyDecided": "Someone already decided this review.",
+      "ReviewNotRequired": "This task does not need review.",
+      "ReviewRequired": "This task needs review. Send it for review instead.",
+      "ReviewerInvalid": "Choose a reviewer who can review and is not the assignee.",
+      "ReviewerRequired": "Choose a reviewer.",
+      "ScheduleAndRepeat": "A task can't be both hidden until start and repeating.",
+      "ScheduleNeedsFutureStart": "To hide the task, set a start date after today.",
+      "SettingsInvalid": "Check the task settings.",
+      "SubtaskDepth": "Subtasks can only be one level deep.",
+      "TooManyParticipants": "Too many participants.",
+      "TypeInactive": "That task type is no longer used.",
+      "UpdateInvalid": "Write the update first.",
+      "WorkItemNotFound": "That work item does not exist or you cannot see it.",
+      "WorkItemNotOpen": "That work item is closed or archived."
+    },
+    "Calendar": {
+      "AlreadyVerified": "This date is already verified.",
+      "Cancelled": "This event is cancelled.",
+      "Concurrency": "Someone changed this event. Reload to see the latest.",
+      "DecisionInvalid": "Choose confirm or reject.",
+      "EventNotFound": "This event does not exist or you cannot see it.",
+      "InviteeInvalid": "Choose invitees who are active and can open tasks.",
+      "NotAllowed": "You can't do that on this event.",
+      "NotLegalDate": "Only legal dates are verified.",
+      "NotVerifier": "Only the chosen verifier can verify this date.",
+      "NoteTooLong": "The note is too long.",
+      "RangeInvalid": "The end of the range is before its start.",
+      "RangeTooLarge": "Show at most six weeks at a time.",
+      "ScopeNotAllowed": "You can't see everyone's calendar.",
+      "SourceNoteRequired": "Say where the date comes from.",
+      "TimeInvalid": "The end time must be after the start time.",
+      "TitleInvalid": "Give the event a title.",
+      "TooManyInvitees": "Too many invitees.",
+      "TypeInvalid": "Choose an event type.",
+      "VerifierInvalid": "Choose a verifier who reviews and is not you."
     }
   },
   "paginator": {
@@ -791,7 +866,8 @@
       "access": "Access",
       "availability": "Availability",
       "audit": "Audit",
-      "work_items": "Work items"
+      "work_items": "Work items",
+      "tasks": "Tasks and calendar"
     },
     "priority": {
       "urgent": "Urgent",
@@ -937,7 +1013,8 @@
       "comments": "Comments",
       "files": "Files",
       "people": "People",
-      "history": "History"
+      "history": "History",
+      "tasks": "Tasks"
     },
     "empty": {
       "active": "No active work items.",
@@ -1227,7 +1304,8 @@
         "attachment_removed": "{actor} removed the file {names}",
         "attachment_restored": "{actor} restored the file {names}",
         "archived": "{actor} archived the item",
-        "unarchived": "{actor} restored the item from the archive"
+        "unarchived": "{actor} restored the item from the archive",
+        "tasks_cancelled": "{actor}'s closing cancelled the open tasks {names}"
       }
     },
     "files": {
@@ -1316,5 +1394,491 @@
     "files": "Stored files",
     "purged": "Erased from disk on {date}",
     "purgePending": "Waiting to be erased from disk"
+  },
+  "tasks": {
+    "title": "Tasks",
+    "subtitle": "Your tasks and the work you follow.",
+    "new": "New task",
+    "searchPlaceholder": "Search by title or reference",
+    "standalone": "Standalone task",
+    "unassigned": "Not assigned",
+    "subtask": "Subtask",
+    "recurring": "Repeats",
+    "needsReview": "Needs review",
+    "archived": "Archived",
+    "archivedBanner": "This task is archived. It is read-only until someone restores it.",
+    "scheduledBanner": "Scheduled: the assignee will see this task when it starts.",
+    "hiddenUntilStart": "Hidden from the assignee until the start date",
+    "releaseAt": "Shows to the assignee on {when}",
+    "noDescription": "No description.",
+    "noDueDate": "No due date",
+    "openSubtasks": "{n} open subtasks",
+    "originalDue": "First due {date}",
+    "parentOf": "Subtask of {ref}",
+    "hours": "Estimated {est} h · spent {act} h",
+    "showAll": "Show all",
+    "emptyFiltered": "No tasks match these filters.",
+    "views": {
+      "label": "View",
+      "list": "List",
+      "board": "Board",
+      "calendar": "Calendar"
+    },
+    "scopes": {
+      "mine": "My tasks",
+      "created": "Created by me",
+      "review": "To review",
+      "my_items": "On my work items",
+      "participating": "I take part",
+      "overdue": "Overdue",
+      "unassigned": "Not assigned",
+      "scheduled": "Scheduled",
+      "all": "All"
+    },
+    "empty": {
+      "mine": "Nothing assigned to you. Enjoy the quiet.",
+      "created": "You have not created any tasks yet.",
+      "review": "Nothing is waiting for your review.",
+      "my_items": "No tasks on your work items.",
+      "participating": "You are not taking part in any task.",
+      "overdue": "Nothing is overdue.",
+      "unassigned": "Every task has someone on it.",
+      "scheduled": "No scheduled tasks.",
+      "all": "No tasks yet."
+    },
+    "groups": {
+      "overdue": "Overdue",
+      "today": "Today",
+      "week": "This week",
+      "later": "Later",
+      "none": "No due date",
+      "done": "Done"
+    },
+    "status": {
+      "scheduled": "Scheduled",
+      "todo": "To do",
+      "in_progress": "In progress",
+      "in_review": "In review",
+      "on_hold": "On hold",
+      "done": "Done",
+      "cancelled": "Cancelled"
+    },
+    "complexity": {
+      "simple": "Simple",
+      "moderate": "Moderate",
+      "complex": "Complex"
+    },
+    "sort": {
+      "due": "Due date (soonest)",
+      "-due": "Due date (latest)",
+      "priority": "Priority",
+      "-updated": "Recently changed",
+      "reference": "Reference"
+    },
+    "filters": {
+      "title": "Filters",
+      "clear": "Clear filters",
+      "dueFrom": "Due from",
+      "dueTo": "Due to",
+      "noDueDate": "Only without a due date",
+      "archived": "Show archived"
+    },
+    "fields": {
+      "title": "Title",
+      "description": "Description",
+      "type": "Task type",
+      "workItem": "Work item",
+      "assignee": "Assignee",
+      "reviewer": "Reviewer",
+      "reviewerOptional": "A specific reviewer (optional)",
+      "participants": "Participants",
+      "priority": "Priority",
+      "complexity": "Complexity",
+      "startDate": "Start date",
+      "dueDate": "Due date",
+      "estimated": "Estimated hours",
+      "estimatedHours": "Estimated hours",
+      "actualHours": "Hours spent",
+      "effort": "Effort",
+      "status": "Status",
+      "reference": "Reference",
+      "task": "Task",
+      "checklist": "Checklist",
+      "createdBy": "Created by",
+      "completedAt": "Completed",
+      "requiresReview": "Needs review before done",
+      "review": "Review",
+      "recurrence": "Repeats",
+      "frequency": "Repeats",
+      "weekday": "On",
+      "monthDay": "Day of the month",
+      "endsOn": "Ends on",
+      "note": "Note"
+    },
+    "due": {
+      "today": "Today",
+      "yesterday": "Yesterday",
+      "overdue": "Overdue"
+    },
+    "counts": {
+      "comments": "Comments",
+      "files": "Files",
+      "subtasks": "Open subtasks"
+    },
+    "actions": {
+      "edit": "Edit",
+      "start": "Start",
+      "complete": "Mark done",
+      "submit_review": "Send for review",
+      "withdraw_review": "Take back from review",
+      "approve": "Approve",
+      "request_changes": "Ask for changes",
+      "hold": "Put on hold",
+      "resume": "Resume",
+      "reopen": "Reopen",
+      "cancel": "Cancel task",
+      "reassign": "Assign",
+      "change_reviewer": "Review settings",
+      "change_deadline": "Due date",
+      "participants": "Participants",
+      "add_subtask": "Add subtask",
+      "effort": "Hours",
+      "series": "Repeat settings",
+      "stop_series": "Stop repeating",
+      "release": "Show to assignee now",
+      "archive": "Archive",
+      "unarchive": "Restore from archive",
+      "delete": "Delete"
+    },
+    "tabs": {
+      "details": "Details",
+      "checklist": "Checklist",
+      "subtasks": "Subtasks",
+      "updates": "Updates",
+      "discussion": "Discussion",
+      "files": "Files",
+      "activity": "Activity"
+    },
+    "sections": {
+      "subtasks": "Subtasks",
+      "discussion": "Discussion",
+      "activity": "Activity"
+    },
+    "detail": {
+      "panelTitle": "Task"
+    },
+    "checklist": {
+      "add": "Add",
+      "addPlaceholder": "Add a checklist line",
+      "empty": "No checklist lines.",
+      "drag": "Drag to reorder",
+      "progress": "{done} of {total} done"
+    },
+    "subtasks": {
+      "empty": "No subtasks."
+    },
+    "warnings": {
+      "assignee_not_available": "The assignee is marked as not available.",
+      "due_after_work_item_due": "The due date is after the work item's due date.",
+      "no_reviewer": "Nobody can review this task yet. Choose a reviewer."
+    },
+    "review": {
+      "automatic": "Reviews automatically",
+      "required": "Needs review",
+      "notRequired": "No review needed",
+      "none": "No reviewer yet",
+      "groupHint": "Supervisors on the work item review automatically. You can also pick one specific reviewer.",
+      "groupOnly": "the item's supervisors",
+      "firstWins": "Any one reviewer decides; the first decision counts.",
+      "reviewers": "Reviewers",
+      "inReview": "Sent for review. Waiting for a decision.",
+      "waiting": "Waiting for review",
+      "note": "Note for the reviewer",
+      "changesHint": "Say what needs to change. The assignee sees your note."
+    },
+    "recurrence": {
+      "weekly": "Every week",
+      "monthly": "Every month",
+      "weeklyText": "Every week on {day} · next due {next}",
+      "monthlyText": "Every month on day {day} · next due {next}",
+      "frequency": "Repeats",
+      "weekday": "On",
+      "monthDay": "Day of the month",
+      "endsOn": "Ends on",
+      "hint": "A new task is made for each due date."
+    },
+    "weekday": {
+      "0": "Sunday",
+      "1": "Monday",
+      "2": "Tuesday",
+      "3": "Wednesday",
+      "4": "Thursday",
+      "5": "Friday",
+      "6": "Saturday"
+    },
+    "days": {
+      "0": "Sunday",
+      "1": "Monday",
+      "2": "Tuesday",
+      "3": "Wednesday",
+      "4": "Thursday",
+      "5": "Friday",
+      "6": "Saturday"
+    },
+    "t4": {
+      "confirm": "Some people are not on this work item. Saving adds them to it so they can see the task.",
+      "addAndCreate": "Add them and create",
+      "addAndSave": "Add them and save",
+      "added": "Added to the work item: {names}"
+    },
+    "md": {
+      "write": "Write",
+      "preview": "Preview",
+      "toolbar": "Formatting",
+      "bold": "Bold (Ctrl+B)",
+      "italic": "Italic (Ctrl+I)",
+      "heading": "Heading",
+      "bullets": "Bulleted list",
+      "numbers": "Numbered list",
+      "quote": "Quote",
+      "code": "Code",
+      "link": "Link (Ctrl+K)",
+      "placeholder": "Describe the task. Markdown works: **bold**, - lists, [links](https://…)",
+      "hint": "Markdown supported",
+      "nothing": "Nothing to preview.",
+      "sample": "link text"
+    },
+    "create": {
+      "title": "New task",
+      "subtaskTitle": "New subtask",
+      "subtaskOf": "Subtask of {reference} · {title}",
+      "save": "Create task",
+      "done": "Task {reference} created.",
+      "itemHint": "Type a reference or title. Leave empty for a standalone task.",
+      "assigneeHint": "Leave empty to create it without an assignee.",
+      "requiresReview": "Needs review before it is done",
+      "reviewHint": "Supervisors on the work item review automatically; pick someone to add a specific reviewer.",
+      "hidden": "Hide from the assignee until the start date",
+      "hiddenHint": "The assignee sees the task when its start date comes (at the start of working time).",
+      "hiddenNeedsStart": "Set a start date after today to schedule the task.",
+      "repeat": "Repeat this task",
+      "repeatHint": "Each new task is created when the previous one is due.",
+      "repeatNeedsDue": "Set a due date to repeat the task.",
+      "repeatNotHidden": "A scheduled task can't repeat."
+    },
+    "board": {
+      "title": "Task board",
+      "subtitle": "Drag a card to move the task along.",
+      "moveTo": "Move to…",
+      "moved": "{reference} moved to {status}.",
+      "dropHere": "Drop here",
+      "empty": "No tasks",
+      "showMore": "Show {n} more",
+      "showOnHold": "Show on hold",
+      "lastDays": "Last {days} days",
+      "doneSince": "Tasks done in the last {days} days"
+    },
+    "wi": {
+      "open": "Open",
+      "done": "Done",
+      "all": "All",
+      "new": "Task for this item",
+      "none": "No tasks on this item."
+    },
+    "activity": {
+      "created": "{actor} created the task",
+      "scheduled": "{actor} scheduled the task",
+      "released": "The task was shown to the assignee",
+      "release_failed": "The task could not be shown to the assignee",
+      "details_changed": "{actor} edited the details",
+      "status_changed": "{actor} changed the status to {to}",
+      "assigned": "{actor} assigned it to {who}",
+      "unassigned": "{actor} removed the assignee",
+      "reviewer_changed": "{actor} set the reviewer: {who}",
+      "review_submitted": "{actor} sent it for review",
+      "review_approved": "{actor} approved it",
+      "changes_requested": "{actor} asked for changes",
+      "review_withdrawn": "{actor} took it back from review",
+      "deadline_changed": "{actor} set the due date to {due}",
+      "deadline_removed": "{actor} removed the due date",
+      "checklist_added": "{actor} added “{line}”",
+      "checklist_renamed": "{actor} renamed a line to “{line}”",
+      "checklist_ticked": "{actor} ticked “{line}”",
+      "checklist_unticked": "{actor} unticked “{line}”",
+      "checklist_removed": "{actor} removed “{line}”",
+      "participants_changed": "{actor} changed the participants",
+      "subtask_added": "{actor} added subtask {ref}",
+      "update_posted": "{actor} posted: {kind}",
+      "effort_changed": "{actor} changed the hours",
+      "series_changed": "{actor} changed how it repeats",
+      "series_stopped": "{actor} stopped the repeats",
+      "cancelled_by_item": "Cancelled because the work item finished",
+      "attachment_added": "{actor} attached {name}",
+      "attachment_renamed": "{actor} renamed a file",
+      "attachment_removed": "{actor} removed the file {name}",
+      "attachment_restored": "{actor} restored the file {name}",
+      "archived": "{actor} archived the task",
+      "unarchived": "{actor} restored the task from the archive",
+      "added_to_item_as_member": "{actor} was added to the work item"
+    },
+    "dialog": {
+      "edit": {
+        "title": "Edit task"
+      },
+      "deadline": {
+        "title": "Due date",
+        "hint": "The assignee is told about the change.",
+        "remove": "Remove the due date"
+      },
+      "effort": {
+        "title": "Hours"
+      },
+      "series": {
+        "title": "Repeat settings"
+      },
+      "assign": {
+        "title": "Assign the task"
+      },
+      "reviewer": {
+        "title": "Review settings"
+      },
+      "participants": {
+        "title": "Participants"
+      },
+      "submit_review": {
+        "title": "Send for review",
+        "confirm": "Send for review",
+        "body": "The reviewers are told. Add a note if it helps."
+      },
+      "delete": {
+        "title": "Delete task",
+        "body": "The task and its files are deleted for good. This can't be undone.",
+        "typeReference": "Type {reference} to confirm",
+        "password": "Your password",
+        "done": "Task {reference} deleted."
+      },
+      "hold": {
+        "title": "Put the task on hold",
+        "confirm": "Put on hold",
+        "body": "Say why the work is paused."
+      },
+      "cancel": {
+        "title": "Cancel the task",
+        "confirm": "Cancel task",
+        "body": "The task stops for everyone. Say why."
+      },
+      "reopen": {
+        "title": "Reopen the task",
+        "confirm": "Reopen",
+        "body": "Say what still needs doing."
+      },
+      "archive": {
+        "title": "Archive the task",
+        "confirm": "Archive",
+        "body": "Archived tasks leave the lists and become read-only."
+      },
+      "unarchive": {
+        "title": "Restore the task",
+        "confirm": "Restore",
+        "body": "The task comes back to the lists."
+      },
+      "stop_series": {
+        "title": "Stop repeating",
+        "confirm": "Stop repeating",
+        "body": "No new tasks are made. This task stays."
+      },
+      "request_changes": {
+        "title": "Ask for changes",
+        "confirm": "Ask for changes",
+        "body": "The task goes back to the assignee with your note."
+      }
+    }
+  },
+  "calendar": {
+    "title": "Calendar",
+    "subtitle": "Your tasks, work items, events and legal dates.",
+    "newEvent": "New event",
+    "today": "Today",
+    "previous": "Previous",
+    "next": "Next",
+    "show": "Show",
+    "view": "View",
+    "more": "+{n} more",
+    "nothing": "Nothing",
+    "views": {
+      "month": "Month",
+      "week": "Week",
+      "agenda": "Agenda"
+    },
+    "kind": {
+      "task": "Task",
+      "work_item": "Work item",
+      "event": "Event"
+    },
+    "type": {
+      "meeting": "Meeting",
+      "follow_up": "Follow-up",
+      "legal_date": "Legal date"
+    },
+    "scope": {
+      "mine": "Mine",
+      "everyone": "Everyone"
+    },
+    "repeat": {
+      "none": "Does not repeat"
+    },
+    "verification": {
+      "verified": "Verified",
+      "not_verified": "Not verified yet"
+    },
+    "entry": {
+      "workItemDue": "{reference} due"
+    },
+    "fields": {
+      "title": "Title",
+      "type": "Type",
+      "date": "Date",
+      "allDay": "All day",
+      "start": "Starts",
+      "end": "Ends",
+      "invitees": "Invitees",
+      "location": "Place or link",
+      "source": "Source of the date",
+      "verifier": "Verifier",
+      "repeat": "Repeats"
+    },
+    "event": {
+      "title": "Event",
+      "new": "New event",
+      "cancel": "Cancel event",
+      "cancelTitle": "Cancel the event",
+      "cancelBody": "Invitees are told. You can say why.",
+      "cancelled": "Cancelled",
+      "cancelReason": "Cancelled: {reason}",
+      "created": "Event saved.",
+      "createdVerify": "Saved. The verifier has been asked to check the date.",
+      "saved": "Changes saved.",
+      "savedReset": "Saved. The date needs to be verified again.",
+      "saveVerify": "Save and ask to verify",
+      "legalHint": "A legal date needs a second person to check it before it counts.",
+      "verifierHint": "Someone who reviews, other than you.",
+      "sourceHint": "For example: court notice dated 2 December",
+      "verifierNote": "Verifier's note:",
+      "createdBy": "Added by",
+      "until": "until {date}"
+    },
+    "verify": {
+      "title": "Verify a legal date",
+      "ask": "You were asked to verify this legal date.",
+      "open": "Verify",
+      "body": "Compare the date with its source, then confirm or reject.",
+      "enteredBy": "added by {name}",
+      "note": "Note",
+      "noteRule": "required to reject",
+      "confirm": "Confirm the date",
+      "reject": "Reject",
+      "done": "The legal date is verified.",
+      "rejected": "Rejected. The author has been told."
+    }
   }
 }

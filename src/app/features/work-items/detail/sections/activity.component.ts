@@ -88,6 +88,7 @@ export class ActivityComponent {
     if (a.kind === 'attachment_added') params['names'] = ((d['files'] as { name: string }[] | undefined) ?? []).map((f) => f.name).join('، ');
     if (a.kind === 'attachment_removed' || a.kind === 'attachment_restored') params['names'] = String(d['name'] ?? '');
     if (a.kind === 'attachment_renamed') params['names'] = `${String(d['from'] ?? '')} → ${String(d['to'] ?? '')}`;
+    if (a.kind === 'tasks_cancelled') params['names'] = ((d['references'] as string[] | undefined) ?? []).join('، ');
     const key = `workItems.activity.kind.${a.kind}`;
     return this.language.has(key) ? this.language.t(key, params) : `${actor} · ${a.kind}`;
   }

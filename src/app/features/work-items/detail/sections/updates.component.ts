@@ -12,6 +12,7 @@ import { IconComponent } from '../../../../core/ui/icon.component';
 import { formatRelative } from '../../../../core/util/format';
 import { AvatarComponent } from '../../../../shared/avatar/avatar.component';
 import { WorkItemsApi } from '../../data/work-items.api';
+import { SectionSource } from '../../shared/section-source';
 import { UPDATE_KINDS, UpdateItem, UpdateKind } from '../../data/work-item.models';
 import { personName } from '../../shared/chips';
 
@@ -83,7 +84,10 @@ export class UpdatesComponent {
   readonly reloadKey = input(0);
   readonly posted = output<void>();
 
-  private readonly api = inject(WorkItemsApi);
+  /** Work item by default; tasks pass their own client (feature 06). */
+  readonly source = input<SectionSource | null>(null);
+  private readonly workItems = inject(WorkItemsApi);
+  private get api(): SectionSource { return this.source() ?? this.workItems; }
   private readonly language = inject(LanguageService);
   protected readonly KINDS = UPDATE_KINDS;
   protected readonly items = signal<UpdateItem[]>([]);

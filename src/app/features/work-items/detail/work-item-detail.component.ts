@@ -37,9 +37,10 @@ import { ActivityComponent } from './sections/activity.component';
 import { AttachmentsComponent } from './sections/attachments.component';
 import { CommentsComponent } from './sections/comments.component';
 import { UpdatesComponent } from './sections/updates.component';
+import { WorkItemTasksComponent } from '../../tasks/work-item/work-item-tasks.component';
 
-export type DetailTab = 'summary' | 'updates' | 'comments' | 'files' | 'people' | 'history';
-const DETAIL_TABS: readonly DetailTab[] = ['summary', 'updates', 'comments', 'files', 'people', 'history'];
+export type DetailTab = 'summary' | 'tasks' | 'updates' | 'comments' | 'files' | 'people' | 'history';
+const DETAIL_TABS: readonly DetailTab[] = ['summary', 'tasks', 'updates', 'comments', 'files', 'people', 'history'];
 
 interface ActionButton { action: WorkItemAction; label: string; icon: IconName; }
 
@@ -60,7 +61,7 @@ const ICON: Partial<Record<WorkItemAction, IconName>> = {
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     NgTemplateOutlet, MatButtonModule, MatMenuModule, MatTooltipModule, RouterLink, TranslatePipe, IconComponent, AvatarComponent, ...CHIPS,
-    UpdatesComponent, CommentsComponent, ActivityComponent, AttachmentsComponent,
+    UpdatesComponent, CommentsComponent, ActivityComponent, AttachmentsComponent, WorkItemTasksComponent,
   ],
   templateUrl: './work-item-detail.component.html',
   styleUrl: './work-item-detail.component.scss',
@@ -88,7 +89,14 @@ export class WorkItemDetailComponent {
   protected readonly stale = signal(false);
   protected readonly busy = signal(false);
   protected readonly tab = signal<DetailTab>('summary');
-  protected readonly TABS = DETAIL_TABS;
+  protected readonly TABS = DETAIL_TABS.filter((t) => t !== 'tasks' || this.auth.has(P.tasks.read));
+  protected readonly canReadTasks = this.auth.has(P.tasks.read);
+  /** "Task for this item": the item is open and not archived, and the person may create tasks. */
+  protected readonly canAddTask = computed(() => {
+    const i = this.item();
+    return !!i && !i.archive && !['closed', 'cancelled'].includes(i.status) && this.auth.has(P.tasks.create);
+  });
+  protected readonly taskItem = computed(() => { const i = this.item(); return i ? { id: i.id, reference: i.reference, title: i.title } : null; });
   protected readonly reloadKey = signal(0);
   protected readonly latest = signal<UpdateItem | null>(null);
   protected readonly counts = signal<{ updates: number; comments: number; files: number; bytes: number }>({ updates: 0, comments: 0, files: 0, bytes: 0 });

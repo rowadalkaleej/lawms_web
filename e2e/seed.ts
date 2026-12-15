@@ -45,6 +45,16 @@ export const USERS = {
   wiOutsider: { email: 'wi.outsider@e2e.test', en: ['Test', 'Outsider'], ar: ['اختبار', 'الخارجي'], gender: 1 },
   /** Feature 05: phone and screenshots. */
   wiPhone: { email: 'wi.phone@e2e.test', en: ['Test', 'Mobile'], ar: ['اختبار', 'الجوال'], gender: 2 },
+  /** Feature 06: creates items and tasks (no assign permission: tasks go to themself). */
+  tkWorker: { email: 'tk.worker@e2e.test', en: ['Test', 'Worker'], ar: ['اختبار', 'المنفذ'], gender: 1 },
+  /** Feature 06: assigns tasks to others and reviews (lead role: tasks.assign, reviews.perform). */
+  tkLead: { email: 'tk.lead@e2e.test', en: ['Test', 'Coach'], ar: ['اختبار', 'الموجّه'], gender: 2 },
+  /** Feature 06: verifies legal dates and reviews (reviews.perform). */
+  tkReviewer: { email: 'tk.reviewer@e2e.test', en: ['Test', 'Checker'], ar: ['اختبار', 'المدقق'], gender: 1 },
+  /** Feature 06: can open tasks but is on no work item. */
+  tkOutsider: { email: 'tk.outsider@e2e.test', en: ['Test', 'Stranger'], ar: ['اختبار', 'الغريب'], gender: 2 },
+  /** Feature 06: screenshots (every permission). */
+  tkShots: { email: 'tk.shots@e2e.test', en: ['Test', 'Camera'], ar: ['اختبار', 'المصوّر'], gender: 1 },
 } as const;
 
 /** Feature 05 categories (configuration list values; the app ships none). */
@@ -54,9 +64,15 @@ export const CATEGORIES = [
   { code: 'e2e_opinion', en: 'Legal opinion', ar: 'رأي قانوني', color: '#1AA152' },
 ] as const;
 
-function category(c: (typeof CATEGORIES)[number], order: number): string {
+/** Feature 06 task types (configuration list values; the app ships none). */
+export const TASK_TYPES = [
+  { code: 'e2e_review', en: 'Review', ar: 'مراجعة', color: '#264089' },
+  { code: 'e2e_drafting', en: 'Drafting', ar: 'صياغة', color: '#1AA152' },
+] as const;
+
+function category(c: { code: string; en: string; ar: string; color: string }, order: number, list = 'work_item_categories'): string {
   return `INSERT INTO lawms.lookup_items (id, list_key, code, name_en, name_ar, color, sort_order, is_system, is_active, created_at_utc)
-    VALUES ('${randomUUID()}', 'work_item_categories', ${q(c.code)}, ${q(c.en)}, ${q(c.ar)}, ${q(c.color)}, ${order}, false, true, now())
+    VALUES ('${randomUUID()}', ${q(list)}, ${q(c.code)}, ${q(c.en)}, ${q(c.ar)}, ${q(c.color)}, ${order}, false, true, now())
     ON CONFLICT (list_key, code) DO UPDATE SET is_active = true;`;
 }
 
@@ -113,6 +129,11 @@ export function seed(): void {
   const wiWorker = role('e2e_wi_worker', 'E2E work items', 'أعمال الاختبار', ['work_items.read', 'work_items.create']);
   const wiLead = role('e2e_wi_lead', 'E2E work item lead', 'قائد أعمال الاختبار',
     ['work_items.read', 'work_items.create', 'work_items.transfer', 'work_items.archive', 'approvals.perform', 'records.view_confidential']);
+  const tkWorker = role('e2e_tk_worker', 'E2E tasks', 'مهام الاختبار', ['work_items.read', 'work_items.create', 'tasks.read', 'tasks.create']);
+  const tkLead = role('e2e_tk_lead', 'E2E task lead', 'قائد مهام الاختبار',
+    ['work_items.read', 'work_items.create', 'tasks.read', 'tasks.create', 'tasks.assign', 'reviews.perform', 'records.view_confidential']);
+  const tkReviewer = role('e2e_tk_reviewer', 'E2E task reviewer', 'مراجع مهام الاختبار', ['work_items.read', 'tasks.read', 'tasks.create', 'reviews.perform']);
+  const tkReader = role('e2e_tk_reader', 'E2E task reader', 'قارئ مهام الاختبار', ['work_items.read', 'tasks.read']);
   const sql = [
     'BEGIN;',
     // Feature 03 tables that point at users / roles. Job titles and list values stay (tests use unique names).
@@ -124,15 +145,25 @@ export function seed(): void {
     // Feature 05: work items and their settings (back to the defaults).
     'TRUNCATE lawms.work_items, lawms.work_item_people, lawms.work_item_activities, lawms.work_item_updates, lawms.work_item_update_requests,'
       + ' lawms.work_item_comments, lawms.work_item_closure_requests, lawms.work_item_attachments, lawms.deleted_records, lawms.work_item_counters CASCADE;',
-    ...CATEGORIES.map(category),
+    // Feature 06: tasks, events and their settings.
+    'TRUNCATE lawms.tasks, lawms.task_series, lawms.task_activities, lawms.task_attachments, lawms.task_checklist_items, lawms.task_comments,'
+      + ' lawms.task_deadline_notices, lawms.task_participants, lawms.task_reviewers, lawms.task_updates, lawms.task_counters,'
+      + ' lawms.calendar_events, lawms.calendar_event_people CASCADE;',
+    ...CATEGORIES.map((c, i) => category(c, i)),
+    ...TASK_TYPES.map((c, i) => category(c, i, 'task_types')),
     'TRUNCATE lawms.user_permission_overrides, lawms.user_sessions, lawms.refresh_tokens, lawms.user_roles, lawms.role_claims, lawms.user_claims, lawms.user_tokens, lawms.user_logins, lawms.audit_logs, lawms.users, lawms.roles CASCADE;',
     // After the users truncate (it cascades to the settings row through updated_by_id): back to the defaults.
     'DELETE FROM lawms.work_item_settings; INSERT INTO lawms.work_item_settings (id) VALUES (1);',
+    'DELETE FROM lawms.task_settings; INSERT INTO lawms.task_settings (id) VALUES (1);',
     admin.sql,
     viewer.sql,
     reports.sql,
     wiWorker.sql,
     wiLead.sql,
+    tkWorker.sql,
+    tkLead.sql,
+    tkReviewer.sql,
+    tkReader.sql,
     user(USERS.admin, [admin.id], false),
     user(USERS.manager, [admin.id], false),
     user(USERS.viewer, [viewer.id], false),
@@ -155,6 +186,11 @@ export function seed(): void {
     user(USERS.wiManager, [admin.id], false),
     user(USERS.wiOutsider, [wiWorker.id], false),
     user(USERS.wiPhone, [wiWorker.id], false),
+    user(USERS.tkWorker, [tkWorker.id], false),
+    user(USERS.tkLead, [tkLead.id], false),
+    user(USERS.tkReviewer, [tkReviewer.id], false),
+    user(USERS.tkOutsider, [tkReader.id], false),
+    user(USERS.tkShots, [admin.id], false),
     pendingAction(USERS.notified.email, 'TSK-118', 'Review the supply contract', 'مراجعة عقد التوريد', 'urgent', '/profile', 30, 1),
     pendingAction(USERS.notified.email, 'WI-2026-041', 'Reply to the ministry letter', 'الرد على مراسلة الوزارة', 'high', '/overview', 20, 0),
     'COMMIT;',

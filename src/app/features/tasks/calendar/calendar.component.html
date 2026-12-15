@@ -1,0 +1,128 @@
+<div class="lawms-page-head">
+  <div><h1>{{ 'calendar.title' | t }}</h1><p>{{ 'calendar.subtitle' | t }}</p></div>
+  @if (!viewport.phone()) {
+    <div class="head-actions">
+      <lawms-task-views active="calendar" />
+      @if (canCreate()) {
+        <button mat-flat-button class="lawms-cta" type="button" (click)="newEvent()" data-testid="new-event"><lawms-icon name="plus" [size]="18" class="gap" />{{ 'calendar.newEvent' | t }}</button>
+      }
+    </div>
+  }
+</div>
+@if (viewport.phone()) { <lawms-task-views active="calendar" [segmented]="true" /> }
+
+<div class="bar">
+  <div class="nav">
+    <button type="button" class="sq" (click)="move(-1)" [attr.aria-label]="'calendar.previous' | t" data-testid="cal-prev"><lawms-icon name="chev" [size]="18" class="back-ic" /></button>
+    <button type="button" class="sq" (click)="move(1)" [attr.aria-label]="'calendar.next' | t" data-testid="cal-next"><lawms-icon name="chev" [size]="18" class="fwd-ic" /></button>
+    <div class="ttl"><h2 data-testid="cal-title">{{ title() }}</h2><small>{{ hijri() }}</small></div>
+    <button type="button" class="today" (click)="go({ date: today() })" data-testid="cal-today">{{ 'calendar.today' | t }}</button>
+  </div>
+  <span class="grow"></span>
+  <div class="legend" role="group" [attr.aria-label]="'calendar.show' | t">
+    @for (k of KINDS; track k) {
+      <button type="button" class="lg" [class.off]="!state().kinds.includes(k)" [attr.aria-pressed]="state().kinds.includes(k)" (click)="toggleKind(k)" [attr.data-testid]="'kind-' + k">
+        <span class="sw" [class]="'sw sw-' + k"></span>{{ 'calendar.kind.' + k | t }}</button>
+    }
+    <span class="lg static"><span class="sw sw-legal"></span>{{ 'calendar.type.legal_date' | t }}</span>
+  </div>
+  @if (canEveryone()) {
+    <div class="seg small" role="group">
+      <button type="button" [class.on]="state().scope === 'mine'" (click)="go({ scope: 'mine' })" data-testid="cal-scope-mine">{{ 'calendar.scope.mine' | t }}</button>
+      <button type="button" [class.on]="state().scope === 'everyone'" (click)="go({ scope: 'everyone' })" data-testid="cal-scope-everyone">{{ 'calendar.scope.everyone' | t }}</button>
+    </div>
+  }
+  <div class="seg" role="group" [attr.aria-label]="'calendar.view' | t">
+    @for (v of VIEWS; track v) {
+      <button type="button" [class.on]="state().view === v" [attr.aria-pressed]="state().view === v" (click)="setView(v)" [attr.data-testid]="'cal-view-' + v">{{ 'calendar.views.' + v | t }}</button>
+    }
+  </div>
+</div>
+
+@if (error()) { <div class="lawms-alert error" role="alert" data-testid="cal-error">{{ error() }}</div> }
+
+@switch (state().view) {
+  @case ('month') {
+    <section class="month lawms-card" [class.loading]="loading()" data-testid="cal-month">
+      <div class="mhead">@for (w of weekHead(); track $index) { <span>{{ w }}</span> }</div>
+      <div class="mgrid">
+        @for (d of days(); track d) {
+          <div class="cell" [class.out]="!inMonth(d)" [class.off]="!!off(d)" [class.is-today]="d === today()" [attr.data-date]="d" (dblclick)="newEvent(d)">
+            <div class="ch">
+              <span class="dn" [attr.aria-label]="dayLabel(d) + ' ' + dayNum(d)">{{ dayNum(d) }}</span>
+              @if (offLabel(off(d)); as l) { <span class="hol" [title]="l">{{ l }}</span> }
+            </div>
+            @for (e of list(d).slice(0, MONTH_CHIPS); track e.kind + e.id) {
+              <button type="button" class="chip" [class]="'chip ' + cls(e)" [class.sel]="isOpen(e)" (click)="openEntry(e)" [attr.data-testid]="'entry-' + e.kind" [title]="label(e)">
+                @if (e.type === 'legal_date') { <lawms-icon name="flag" [size]="11" /> }
+                @if (e.start) { <span class="tm ltr">{{ hh(e.start) }}</span> }{{ label(e) }}
+                @if (e.verification === 'not_verified') { <lawms-icon name="alert" [size]="11" /> }
+              </button>
+            }
+            @if (list(d).length > MONTH_CHIPS) {
+              <button type="button" class="moreday" (click)="showDay(d)">{{ 'calendar.more' | t: { n: list(d).length - MONTH_CHIPS } }}</button>
+            }
+          </div>
+        }
+      </div>
+    </section>
+  }
+  @case ('week') {
+    <section class="week lawms-card" [class.loading]="loading()" data-testid="cal-week">
+      <div class="wrow whead">
+        <span class="gut"></span>
+        @for (d of days(); track d) {
+          <span class="wd" [class.is-today]="d === today()" [class.off]="!!off(d)">{{ dayLabel(d, viewport.phone() ? 'short' : 'long') }} {{ dayNum(d) }}
+            @if (offLabel(off(d)); as l) { <small>{{ l }}</small> }</span>
+        }
+      </div>
+      <div class="wrow allday">
+        <span class="gut">{{ 'calendar.fields.allDay' | t }}</span>
+        @for (d of days(); track d) {
+          <div class="ad" [class.off]="!!off(d)">
+            @for (e of allDay(d); track e.kind + e.id) {
+              <button type="button" class="chip" [class]="'chip ' + cls(e)" [class.sel]="isOpen(e)" (click)="openEntry(e)" [attr.data-testid]="'entry-' + e.kind" [title]="label(e)">
+                @if (e.type === 'legal_date') { <lawms-icon name="flag" [size]="11" /> }{{ label(e) }}</button>
+            }
+          </div>
+        }
+      </div>
+      <div class="wrow tgrid" [style.height.px]="hours().length * HOUR_PX">
+        <div class="gut hours">@for (h of hours(); track h) { <span [style.height.px]="HOUR_PX" class="ltr">{{ hourText(h) }}</span> }</div>
+        @for (d of days(); track d) {
+          <div class="tcol" [class.off]="!!off(d)" [class.is-today]="d === today()" (dblclick)="newEvent(d)">
+            @for (h of hours(); track h) { <span class="line" [style.top.px]="$index * HOUR_PX"></span> }
+            @for (e of timed(d); track e.kind + e.id) {
+              <button type="button" class="block" [class]="'block ' + cls(e)" [class.sel]="isOpen(e)" [style.top.px]="top(e)" [style.height.px]="height(e)" (click)="openEntry(e)" [attr.data-testid]="'entry-' + e.kind">
+                <b>{{ label(e) }}</b><span class="ltr">{{ hh(e.start) }}@if (e.end) {–{{ hh(e.end) }}}</span></button>
+            }
+          </div>
+        }
+      </div>
+    </section>
+  }
+  @case ('agenda') {
+    <section class="agenda" [class.loading]="loading()" data-testid="cal-agenda">
+      @for (d of days(); track d) {
+        <article class="aday lawms-card" [class.is-today]="d === today()" [class.off]="!!off(d)">
+          <div class="adate"><span>{{ dayLabel(d) }}</span><b>{{ dayNum(d) }}</b>@if (offLabel(off(d)); as l) { <small>{{ l }}</small> }</div>
+          <div class="arows">
+            @for (e of list(d); track e.kind + e.id) {
+              <button type="button" class="arow" [class.sel]="isOpen(e)" [class.cancelled]="e.cancelled" (click)="openEntry(e)" [attr.data-testid]="'entry-' + e.kind">
+                <span class="when ltr">{{ e.start ? hh(e.start) : ('calendar.fields.allDay' | t) }}</span>
+                <span class="tag" [class]="'tag ' + cls(e)">@if (e.type === 'legal_date') { <lawms-icon name="flag" [size]="11" /> }{{ (e.kind === 'event' ? 'calendar.type.' + e.type : 'calendar.kind.' + e.kind) | t }}</span>
+                <span class="what">{{ label(e) }}</span>
+                @if (e.verification === 'not_verified') { <span class="wi-chip st-on_hold">{{ 'calendar.verification.not_verified' | t }}</span> }
+                @if (e.overdue) { <span class="wi-chip cf-restricted">{{ 'tasks.due.overdue' | t }}</span> }
+              </button>
+            } @empty { <p class="none">{{ 'calendar.nothing' | t }}</p> }
+          </div>
+        </article>
+      }
+    </section>
+  }
+}
+
+@if (viewport.phone() && canCreate()) {
+  <button type="button" class="lawms-fab" (click)="newEvent()" [attr.aria-label]="'calendar.newEvent' | t" data-testid="fab-new-event"><lawms-icon name="plus" [size]="24" /></button>
+}
