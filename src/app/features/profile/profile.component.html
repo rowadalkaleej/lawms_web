@@ -62,6 +62,12 @@
         <span>{{ 'availability.cardHint' | t }}</span></div>
       <button mat-stroked-button type="button" (click)="setAvailability()" data-testid="profile-availability"><lawms-icon name="edit" [size]="18" class="gap" />{{ 'availability.change' | t }}</button>
     </section>
+
+    <section class="lawms-card pad pw" data-testid="notifications-card">
+      <span class="pw-icon"><lawms-icon name="bell" [size]="24" /></span>
+      <div class="grow"><strong>{{ 'notifications.preferences.title' | t }}</strong><span>{{ 'notifications.preferences.cardHint' | t }}</span></div>
+      <a mat-stroked-button routerLink="/notifications/preferences" data-testid="profile-notifications"><lawms-icon name="settings" [size]="18" class="gap" />{{ 'notifications.preferences.open' | t }}</a>
+    </section>
   </div>
 
   <section class="lawms-card pad sessions" aria-labelledby="sessions-title">

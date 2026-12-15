@@ -35,6 +35,11 @@ export const P = {
   managementReports: {
     view: 'management_reports.view',
   },
+  notifications: {
+    configure: 'notifications.configure',
+    manageUserPreferences: 'notifications.manage_user_preferences',
+    viewDeliveries: 'notifications.view_deliveries',
+  },
   performance: {
     viewTeam: 'performance.view_team',
   },
@@ -113,6 +118,9 @@ export const ALL_PERMISSIONS: readonly Permission[] = [
   'job_titles.manage',
   'job_titles.read',
   'management_reports.view',
+  'notifications.configure',
+  'notifications.manage_user_preferences',
+  'notifications.view_deliveries',
   'performance.view_team',
   'permissions.assign_to_role',
   'permissions.deny',

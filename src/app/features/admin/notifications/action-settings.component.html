@@ -1,0 +1,137 @@
+@if (error()) { <div class="lawms-alert error" role="alert">{{ error() }}</div> }
+
+<section class="lawms-card block">
+  <h2>{{ 'notifications.admin.policiesTitle' | t }}</h2>
+  <p class="hint">{{ 'notifications.admin.policiesHint' | t }}</p>
+  <div class="scroll">
+    <table>
+      <thead>
+        <tr>
+          <th scope="col">{{ 'notifications.admin.priority' | t }}</th>
+          <th scope="col">{{ 'notifications.admin.enabled' | t }}</th>
+          <th scope="col">{{ 'notifications.admin.timing' | t }}</th>
+          <th scope="col">{{ 'notifications.admin.firstAfter' | t }}</th>
+          <th scope="col">{{ 'notifications.admin.repeatEvery' | t }}</th>
+          <th scope="col">{{ 'notifications.admin.escalateAfter' | t }}</th>
+          <th scope="col">{{ 'notifications.admin.escalateTo' | t }}</th>
+          <th scope="col"><span class="visually-hidden">{{ 'common.actions' | t }}</span></th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (p of sortedPolicies(); track p.priority) {
+          <tr [attr.data-priority]="p.priority">
+            <td><span class="pri" [attr.data-priority]="p.priority">{{ 'notifications.priority.' + p.priority | t }}</span></td>
+            <td><mat-slide-toggle [checked]="p.enabled" [disabled]="busy()" (change)="setEnabled(p, $event.checked)" [attr.aria-label]="('notifications.admin.enabled' | t) + ' · ' + ('notifications.priority.' + p.priority | t)" data-testid="policy-enabled" /></td>
+            <td>
+              <mat-button-toggle-group [value]="p.timing" (change)="setTiming(p, $event.value)" [disabled]="busy() || !p.enabled" hideSingleSelectionIndicator
+                [attr.aria-label]="'notifications.admin.timing' | t" class="seg" data-testid="policy-timing">
+                <mat-button-toggle value="working_time">{{ 'notifications.admin.workingTime' | t }}</mat-button-toggle>
+                <mat-button-toggle value="any_time">{{ 'notifications.admin.anyTime' | t }}</mat-button-toggle>
+              </mat-button-toggle-group>
+            </td>
+            <td>{{ duration(p.firstAfterMinutes) }}</td>
+            <td>{{ duration(p.repeatEveryMinutes) }}</td>
+            <td>{{ duration(p.escalateAfterMinutes) }}</td>
+            <td>
+              @if (p.escalateAfterMinutes !== null && (p.escalationRoles.length || p.notifyAssigner)) {
+                <span class="chips">
+                  @if (p.notifyAssigner) { <span class="lawms-chip">{{ 'notifications.admin.assigner' | t }}</span> }
+                  @for (r of roleNames(p); track r) { <span class="lawms-chip">{{ r }}</span> }
+                  @if (p.secondEscalationRoles.length) { <lawms-icon name="arrow" [size]="14" class="fwd" />
+                    @for (r of roleNames(p, true); track r) { <span class="lawms-chip">{{ r }}</span> } }
+                </span>
+              } @else { <span class="muted">{{ 'notifications.admin.noEscalation' | t }}</span> }
+            </td>
+            <td class="end"><button mat-button type="button" (click)="edit(p)" [disabled]="busy()" data-testid="policy-edit">{{ 'common.edit' | t }}</button></td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+</section>
+
+@if (working(); as w) {
+  <section class="lawms-card block" data-testid="working-time">
+    <div class="title-line">
+      <h2>{{ 'notifications.admin.workingTimeTitle' | t }}</h2>
+      <span class="open-hint" [class.closed]="!w.isOpenNow" role="status"><lawms-icon name="clock" [size]="15" />{{ openHint() }}</span>
+    </div>
+    <div class="wt">
+      <div>
+        <mat-form-field appearance="outline" class="zone" subscriptSizing="dynamic"><mat-label>{{ 'notifications.admin.timeZone' | t }}</mat-label>
+          <mat-select [value]="zone()" (selectionChange)="zone.set($event.value)" data-testid="time-zone">
+            @for (z of zones; track z) { <mat-option [value]="z">{{ z }}</mat-option> }
+            @if (!zones.includes(zone())) { <mat-option [value]="zone()">{{ zone() }}</mat-option> }
+          </mat-select>
+        </mat-form-field>
+        <ul class="week">
+          @for (d of week(); track d.day) {
+            <li [attr.data-day]="d.day">
+              <span class="day">{{ dayName(d.day) }}</span>
+              <mat-slide-toggle [checked]="d.on" (change)="setDay(d.day, { on: $event.checked })" [attr.aria-label]="dayName(d.day)" data-testid="day-on" />
+              @if (d.on) {
+                <span class="times">
+                  <input type="time" [value]="d.start" (change)="setDay(d.day, { start: $any($event.target).value })" [attr.aria-label]="('notifications.admin.start' | t) + ' · ' + dayName(d.day)" data-testid="day-start" />
+                  <span>{{ 'notifications.admin.to' | t }}</span>
+                  <input type="time" [value]="d.end" (change)="setDay(d.day, { end: $any($event.target).value })" [attr.aria-label]="('notifications.admin.end' | t) + ' · ' + dayName(d.day)" data-testid="day-end" />
+                </span>
+              } @else { <span class="muted">{{ 'notifications.admin.dayOff' | t }}</span> }
+            </li>
+          }
+        </ul>
+        @if (weekInvalid()) { <p class="bad" role="alert">{{ 'notifications.admin.weekInvalid' | t }}</p> }
+        <div class="row-end">
+          <button mat-button type="button" (click)="undoWeek()" [disabled]="!weekDirty() || busy()">{{ 'common.cancel' | t }}</button>
+          <button mat-flat-button class="lawms-cta" type="button" (click)="saveWeek()" [disabled]="!weekDirty() || weekInvalid() || busy()" data-testid="save-week">{{ 'common.save' | t }}</button>
+        </div>
+      </div>
+      <div>
+        <h3>{{ 'notifications.admin.nonWorkingDays' | t }}</h3>
+        <ul class="days">
+          @for (d of w.nonWorkingDays; track d.date) {
+            <li [attr.data-date]="d.date"><lawms-icon name="calendar" [size]="16" /><span class="grow">{{ dayLabel(d) }}</span><span class="muted">{{ date(d.date) }}</span>
+              <button mat-icon-button type="button" (click)="removeDay(d)" [disabled]="busy()" [attr.aria-label]="('common.delete' | t) + ' · ' + dayLabel(d)" data-testid="remove-day"><lawms-icon name="trash" [size]="16" /></button></li>
+          } @empty { <li class="muted">{{ 'notifications.admin.noNonWorkingDays' | t }}</li> }
+        </ul>
+        <div class="add-day">
+          <mat-form-field appearance="outline" subscriptSizing="dynamic"><mat-label>{{ 'notifications.admin.date' | t }}</mat-label>
+            <input matInput type="date" [ngModel]="newDay().date" (ngModelChange)="patchNewDay({ date: $event })" data-testid="new-day-date" /></mat-form-field>
+          <mat-form-field appearance="outline" subscriptSizing="dynamic"><mat-label>{{ 'notifications.admin.labelAr' | t }}</mat-label>
+            <input matInput dir="rtl" [ngModel]="newDay().labelAr" (ngModelChange)="patchNewDay({ labelAr: $event })" maxlength="100" data-testid="new-day-ar" /></mat-form-field>
+          <mat-form-field appearance="outline" subscriptSizing="dynamic"><mat-label>{{ 'notifications.admin.labelEn' | t }}</mat-label>
+            <input matInput dir="ltr" [ngModel]="newDay().labelEn" (ngModelChange)="patchNewDay({ labelEn: $event })" maxlength="100" data-testid="new-day-en" /></mat-form-field>
+          <button mat-stroked-button type="button" (click)="addDay()" [disabled]="!newDayValid() || busy()" data-testid="add-day"><lawms-icon name="plus" [size]="15" class="gap" />{{ 'notifications.admin.addDay' | t }}</button>
+        </div>
+      </div>
+    </div>
+  </section>
+}
+
+<section class="lawms-card block" data-testid="late-items">
+  <h2>{{ 'notifications.admin.lateTitle' | t }}</h2>
+  @if (late().length) {
+    <div class="scroll">
+      <table>
+        <thead><tr>
+          <th scope="col">{{ 'notifications.admin.person' | t }}</th><th scope="col">{{ 'notifications.admin.priority' | t }}</th><th scope="col">{{ 'notifications.admin.item' | t }}</th>
+          <th scope="col">{{ 'notifications.waitingSince' | t }}</th><th scope="col">{{ 'notifications.admin.reminders' | t }}</th><th scope="col"><span class="visually-hidden">{{ 'common.actions' | t }}</span></th>
+        </tr></thead>
+        <tbody>
+          @for (a of late(); track a.id) {
+            <tr>
+              <td><span class="who"><lawms-avatar [userId]="a.assignee.id" [name]="person(a)" [gender]="a.assignee.gender" [photoVersion]="a.assignee.photoVersion" [size]="30" [decorative]="true" />{{ person(a) }}</span></td>
+              <td><span class="pri" [attr.data-priority]="a.priority">{{ 'notifications.priority.' + a.priority | t }}</span>
+                @if (a.escalationLevel > 0) { <span class="esc">{{ 'notifications.escalated' | t }}</span> }</td>
+              <td><span class="item">{{ title(a) }}</span><span class="muted ref">{{ a.reference }}</span></td>
+              <td>{{ duration(a.waitingMinutes) }}</td>
+              <td>{{ a.reminderCount }}</td>
+              <td class="end">@if (link(a); as l) { <a mat-button [routerLink]="l">{{ 'notifications.open' | t }}</a> }</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  } @else {
+    <p class="muted">{{ 'notifications.admin.noLate' | t }}</p>
+  }
+</section>

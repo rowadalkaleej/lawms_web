@@ -1,0 +1,31 @@
+:host { display: flex; flex-direction: column; gap: 16px; }
+.gap { margin-inline-end: 6px; }
+.bar { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+.hint { color: var(--lawms-muted); font-size: 14px; margin: 0; }
+.pause { display: flex; align-items: center; gap: 14px; padding: 14px 18px; }
+.pause-icon { width: 42px; height: 42px; border-radius: 14px; background: #feebdb; color: #8a4300; display: inline-flex; align-items: center; justify-content: center; flex: 0 0 auto; }
+.grow { flex: 1; display: flex; flex-direction: column; gap: 2px; }
+.grow strong { font-size: 15.5px; }
+.sub { font-size: 13.5px; color: var(--lawms-muted); }
+.sub.warn { color: var(--lawms-orange-text); }
+.table-card { overflow: hidden; }
+.scroll { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font-size: 14px; min-width: 560px; }
+thead tr { background: #f8fafe; }
+th { text-align: start; padding: 12px 16px; font-weight: 500; color: var(--lawms-muted); font-size: 13px; }
+th.ch, td.ch { text-align: center; width: 180px; }
+th.ch lawms-icon { vertical-align: -3px; margin-inline-end: 6px; }
+td { padding: 12px 16px; border-top: 1px solid var(--lawms-line); vertical-align: middle; }
+tr.cat th, tr.cat td { background: #f6f9fe; color: var(--lawms-navy); font-weight: 700; font-size: 14px; padding-top: 10px; padding-bottom: 10px; }
+.name { font-weight: 500; }
+.desc { font-size: 13px; color: var(--lawms-muted); line-height: 1.5; margin-top: 2px; }
+.cell { display: inline-flex; flex-direction: column; align-items: center; gap: 4px; }
+.why { display: inline-flex; align-items: center; gap: 3px; font-size: 12px; color: var(--lawms-muted); }
+.why[data-reason=locked] { color: var(--lawms-orange-text); }
+.always { display: inline-flex; align-items: center; gap: 4px; font-size: 12.5px; color: var(--lawms-navy); background: var(--lawms-tint); border-radius: 999px; padding: 3px 10px; white-space: nowrap; }
+.na { color: #9aa3b5; font-size: 13px; }
+@media (max-width: 700px) {
+  table { min-width: 0; }
+  th.ch, td.ch { width: 96px; padding-inline: 6px; }
+  td, th { padding-inline: 10px; }
+}

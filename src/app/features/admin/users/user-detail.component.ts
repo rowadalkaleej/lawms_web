@@ -1,3 +1,4 @@
+import { NotificationPreferencesComponent } from '../../notifications/preferences/notification-preferences.component';
 import { AvatarComponent } from '../../../shared/avatar/avatar.component';
 import { ChangeDetectionStrategy, Component, computed, effect, inject, input, signal } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
@@ -34,7 +35,7 @@ interface PermissionRow { key: string; label: string; effective: boolean; roles:
   selector: 'lawms-user-detail',
   host: { '[class.in-panel]': 'inPanel()' },
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [AvatarComponent, RouterLink, MatButtonModule, MatCheckboxModule, MatTabsModule, MatTooltipModule, TranslatePipe, IconComponent, BrandPatternComponent, HasPermissionDirective, AvailabilityChipComponent],
+  imports: [AvatarComponent, RouterLink, MatButtonModule, MatCheckboxModule, MatTabsModule, MatTooltipModule, TranslatePipe, IconComponent, BrandPatternComponent, HasPermissionDirective, AvailabilityChipComponent, NotificationPreferencesComponent],
   templateUrl: './user-detail.component.html',
   styleUrl: './user-detail.component.scss',
 })
@@ -68,6 +69,7 @@ export class UserDetailComponent {
   protected readonly isSelf = computed(() => this.store.user()?.id === this.id());
   protected readonly canEditRoles = computed(() => this.store.hasAll([P.roles.assignToUser, P.roles.removeFromUser]) && !this.isSelf());
   protected readonly canSeePermissions = computed(() => this.store.has(P.permissions.read));
+  protected readonly canManageNotifications = computed(() => this.store.has(P.notifications.manageUserPreferences) && !this.isSelf());
   protected readonly canSetAvailability = computed(() => this.store.has(P.availability.manage) && !this.isSelf() && !!this.user()?.isActive);
   /** Roles shown in the editor: all active roles, plus any role the person holds that is not in that list. */
   protected readonly assigned = computed(() => new Set(this.userRoles().map((r) => r.id)));

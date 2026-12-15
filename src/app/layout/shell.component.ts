@@ -1,5 +1,5 @@
 import { AvatarComponent } from '../shared/avatar/avatar.component';
-import { ChangeDetectionStrategy, Component, ElementRef, computed, inject, viewChild } from '@angular/core';
+import { ChangeDetectionStrategy, Component, ElementRef, computed, inject, signal, viewChild } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { MatBottomSheet } from '@angular/material/bottom-sheet';
 import { MatButtonModule } from '@angular/material/button';
@@ -21,11 +21,14 @@ import { NAV, PHONE_TAB_COUNT, PHONE_TAB_ROUTES, RAIL_COUNT, RAIL_ROUTES, primar
 import { PageCrumb } from './page-crumb';
 import { SidePanelComponent } from './side-panel/side-panel.component';
 import { Viewport } from './viewport';
+import { NotificationBellComponent } from './notification-bell.component';
+import { NotificationsStore } from '../core/notifications/notifications.store';
+
 
 @Component({
   selector: 'lawms-shell',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RouterOutlet, RouterLink, RouterLinkActive, MatMenuModule, MatButtonModule, TranslatePipe, IconComponent, LogoComponent, SidePanelComponent, AvatarComponent],
+  imports: [RouterOutlet, RouterLink, RouterLinkActive, MatMenuModule, MatButtonModule, TranslatePipe, IconComponent, LogoComponent, SidePanelComponent, AvatarComponent, NotificationBellComponent],
   templateUrl: './shell.component.html',
   styleUrl: './shell.component.scss',
 })
@@ -39,6 +42,14 @@ export class ShellComponent {
   private readonly sheet = inject(MatBottomSheet);
   private readonly dialog = inject(MatDialog);
 
+  private readonly notifications = inject(NotificationsStore);
+  private readonly escalatedDismissed = signal(false);
+  /** Shown once per sign-in when items escalated to or about this person wait (09 §9); hidden on the notifications page. */
+  protected readonly escalatedBanner = computed(() => {
+    const n = this.notifications.escalated().length;
+    if (!n || this.escalatedDismissed() || this.url().startsWith('/notifications')) return '';
+    return this.language.t('notifications.escalatedBanner', { n });
+  });
   protected readonly user = this.store.user;
   protected readonly initial = this.store.initial;
   protected readonly me = this.store.user;
@@ -113,6 +124,10 @@ export class ShellComponent {
     ref.afterClosed().subscribe((r) => {
       if (r) this.store.patchUser({ isAvailable: r.isAvailable, availableFrom: r.availableFrom });
     });
+  }
+
+  protected dismissEscalated(): void {
+    this.escalatedDismissed.set(true);
   }
 
   protected logout(): void {

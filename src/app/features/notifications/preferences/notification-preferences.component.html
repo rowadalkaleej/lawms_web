@@ -1,0 +1,82 @@
+@if (standalone()) {
+  <div class="lawms-page-head">
+    <div><h1>{{ 'notifications.preferences.title' | t }}</h1><p>{{ 'notifications.preferences.subtitle' | t }}</p></div>
+    <button mat-stroked-button type="button" (click)="reset()" data-testid="prefs-reset"><lawms-icon name="refresh" [size]="16" class="gap" />{{ 'notifications.preferences.reset' | t }}</button>
+  </div>
+}
+@if (error()) { <div class="lawms-alert error" role="alert">{{ error() }}</div> }
+
+@if (view(); as v) {
+  @if (!standalone()) {
+    <div class="bar">
+      <p class="hint">{{ 'notifications.preferences.subtitle' | t }}</p>
+      <button mat-stroked-button type="button" (click)="reset()" data-testid="prefs-reset"><lawms-icon name="refresh" [size]="16" class="gap" />{{ 'notifications.preferences.reset' | t }}</button>
+    </div>
+  }
+  <section class="lawms-card pause">
+    <span class="pause-icon"><lawms-icon name="pause" [size]="20" /></span>
+    <div class="grow">
+      <strong>{{ 'notifications.preferences.pauseEmail' | t }}</strong>
+      <span class="sub">{{ 'notifications.preferences.pauseHint' | t }}</span>
+      @if (!v.hasEmail) { <span class="sub warn">{{ 'notifications.preferences.noEmail' | t }}</span> }
+    </div>
+    <mat-slide-toggle [checked]="v.emailPaused" [disabled]="!v.hasEmail" (change)="setPause($event.checked)" [attr.aria-label]="'notifications.preferences.pauseEmail' | t" data-testid="email-pause" />
+  </section>
+
+  <section class="lawms-card table-card">
+    <div class="scroll">
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">{{ 'notifications.preferences.type' | t }}</th>
+            <th scope="col" class="ch"><lawms-icon name="app" [size]="16" />{{ 'notifications.channels.in_app' | t }}</th>
+            <th scope="col" class="ch"><lawms-icon name="mail" [size]="16" />{{ 'notifications.channels.email' | t }}</th>
+          </tr>
+        </thead>
+        @for (c of categories(); track c.key) {
+          <tbody [attr.data-category]="c.key">
+            <tr class="cat">
+              <th scope="rowgroup">{{ label(c) }}</th>
+              @for (ch of ['in_app', 'email']; track ch) {
+                <td class="ch">
+                  @switch (column(c, $any(ch))) {
+                    @case ('none') { }
+                    @default {
+                      <mat-checkbox [checked]="column(c, $any(ch)) === 'on'" [indeterminate]="column(c, $any(ch)) === 'mixed'"
+                        (change)="setAll(c, $any(ch), $event.checked)" [attr.aria-label]="('notifications.preferences.allIn' | t: { category: label(c), channel: ('notifications.channels.' + ch | t) })"
+                        data-testid="category-all">{{ 'common.all' | t }}</mat-checkbox>
+                    }
+                  }
+                </td>
+              }
+            </tr>
+            @for (t of c.types; track t.type) {
+              <tr [attr.data-type]="t.type">
+                <td><div class="name">{{ label(t) }}</div><div class="desc">{{ description(t) }}</div></td>
+                @for (ch of ['in_app', 'email']; track ch) {
+                  <td class="ch" [attr.data-channel]="ch">
+                    @if (state(t, $any(ch)); as s) {
+                      @if (s.reason === 'mandatory') {
+                        <span class="always" [matTooltip]="'notifications.preferences.alwaysOnHint' | t" data-testid="always-on"><lawms-icon name="lock" [size]="13" />{{ 'notifications.preferences.alwaysOn' | t }}</span>
+                      } @else {
+                        <span class="cell">
+                          <mat-slide-toggle [checked]="s.enabled" [disabled]="!canChange(s, $any(ch))" (change)="set(t, $any(ch), $event.checked)"
+                            [attr.aria-label]="label(t) + ' · ' + ('notifications.channels.' + ch | t)" data-testid="pref-toggle" />
+                          @if (reason(s, $any(ch)); as r) {
+                            <span class="why" [attr.data-reason]="s.reason">@if (s.reason === 'locked') { <lawms-icon name="lock" [size]="12" /> }{{ r }}</span>
+                          }
+                        </span>
+                      }
+                    } @else {
+                      <span class="na">{{ 'notifications.preferences.notAvailable' | t }}</span>
+                    }
+                  </td>
+                }
+              </tr>
+            }
+          </tbody>
+        }
+      </table>
+    </div>
+  </section>
+}

@@ -103,3 +103,7 @@ a:hover { color: var(--lawms-navy-dark); }
 .lawms-more-sheet.mat-bottom-sheet-container, .lawms-more-sheet .mat-bottom-sheet-container {
   border-radius: 28px 28px 0 0; max-height: 86dvh; padding: 10px 14px calc(14px + env(safe-area-inset-bottom)); min-width: min(100vw, 640px);
 }
+
+/* Notification bell menu (feature 04, design A): wider than a normal menu, no inner padding, scrolls. */
+.mat-mdc-menu-panel.lawms-bell-menu { width: 400px; max-width: min(400px, 96vw); max-height: min(620px, 80vh); border-radius: 14px; }
+.mat-mdc-menu-panel.lawms-bell-menu .mat-mdc-menu-content { padding: 0; }

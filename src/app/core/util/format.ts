@@ -11,3 +11,26 @@ export function formatDate(value: string | Date | null | undefined, lang: Lang):
   if (!value) return '';
   return new Intl.DateTimeFormat(locale(lang), { dateStyle: 'medium' }).format(new Date(value));
 }
+
+/** "5 minutes ago" / "قبل ٥ دقائق"; "now" under a minute; the date after a week. */
+export function formatRelative(value: string | Date | null | undefined, lang: Lang, now: number = Date.now()): string {
+  if (!value) return '';
+  const t = new Date(value).getTime();
+  const seconds = Math.round((t - now) / 1000);
+  const abs = Math.abs(seconds);
+  const rtf = new Intl.RelativeTimeFormat(locale(lang), { numeric: 'auto' });
+  if (abs < 60) return rtf.format(0, 'second');
+  if (abs < 3600) return rtf.format(Math.round(seconds / 60), 'minute');
+  if (abs < 86400) return rtf.format(Math.round(seconds / 3600), 'hour');
+  if (abs < 7 * 86400) return rtf.format(Math.round(seconds / 86400), 'day');
+  return formatDate(value, lang);
+}
+
+/** A duration in minutes as "45 minutes", "5 hours", "2 days" (rounded down). */
+export function formatDuration(minutes: number, lang: Lang): string {
+  const unit = (n: number, u: 'minute' | 'hour' | 'day') =>
+    new Intl.NumberFormat(locale(lang), { style: 'unit', unit: u, unitDisplay: 'long' }).format(n);
+  if (minutes < 60) return unit(Math.max(0, Math.floor(minutes)), 'minute');
+  if (minutes < 1440) return unit(Math.floor(minutes / 60), 'hour');
+  return unit(Math.floor(minutes / 1440), 'day');
+}
