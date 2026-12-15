@@ -69,7 +69,8 @@
     "allSections": "All sections",
     "jobTitles": "Job titles",
     "supervised": "Supervised activity",
-    "notificationSettings": "Notifications"
+    "notificationSettings": "Notifications",
+    "deletedRecords": "Deleted records"
   },
   "userMenu": {
     "account": "My account & security",
@@ -464,6 +465,75 @@
       "DateNotFound": "This date is not a non-working day.",
       "TimeZoneInvalid": "Unknown time zone.",
       "WeekInvalid": "Check the working week: at least one day, start before end."
+    },
+    "WorkItem": {
+      "NotFound": "This work item does not exist or you cannot see it.",
+      "Concurrency": "Someone changed this item while you were working. Reload to see the latest.",
+      "ApproverInvalid": "Choose someone who can approve closing.",
+      "ApproverRequired": "Choose who approves closing.",
+      "ArchiveNotAllowed": "Only closed or cancelled items can be archived.",
+      "Archived": "This item is archived and read-only.",
+      "CannotRequestOwnUpdate": "You cannot ask yourself for an update.",
+      "CategoryInvalid": "Choose an active category.",
+      "ClosurePending": "A closing request is waiting for approval.",
+      "CommentInvalid": "The comment is empty or too long.",
+      "CommentNotEditable": "This comment can no longer be changed.",
+      "CommentNotFound": "The comment no longer exists.",
+      "ConfirmMismatch": "The reference you typed does not match.",
+      "CreatorRemovalNotAllowed": "The creator can be removed only from restricted items.",
+      "DeleteBlocked": "This item cannot be deleted now.",
+      "DeleteTooEarly": "This item has not been archived long enough to delete.",
+      "DueBeforeStart": "The due date must be on or after the start date.",
+      "ExceptionRequired": "Some work is still open. Say why it can close anyway.",
+      "InvalidTransition": "This step is not possible from the current status.",
+      "MentionInvalid": "You can mention only people on the item.",
+      "MessageTooLong": "The message is too long.",
+      "NoPendingClosure": "There is no closing request waiting.",
+      "NotApprover": "Only the chosen approver can decide.",
+      "NotArchived": "This item is not archived.",
+      "NotOwner": "Only the owner can do this.",
+      "OutcomeRequired": "Write the outcome.",
+      "OwnerCannotBeRemoved": "Transfer ownership before removing the owner.",
+      "OwnerInvalid": "Choose an active user as owner.",
+      "PasswordIncorrect": "The password is not correct.",
+      "PersonInvalid": "One of the people chosen cannot be added.",
+      "ReasonRequired": "A reason is required.",
+      "SameOwner": "This person is already the owner.",
+      "SettingsInvalid": "Some settings are out of range.",
+      "TooManyPeople": "Too many people on one item.",
+      "UpdateInvalid": "The update is empty or too long.",
+      "UpdateRequestOpen": "An update request is already open."
+    },
+    "Attachment": {
+      "Disabled": "Attaching files is turned off.",
+      "Duplicate": "This file is already attached.",
+      "EmptyFile": "The file is empty.",
+      "EncryptedPdf": "Password-protected PDFs are not allowed.",
+      "FileTooLarge": "The file is too large.",
+      "Infected": "The file failed the virus check.",
+      "InvalidDescription": "The description is too long.",
+      "InvalidImage": "The image could not be read.",
+      "InvalidName": "The file name is not allowed.",
+      "InvalidText": "The text file is not valid UTF-8 text.",
+      "ItemFileLimit": "This item has reached its file limit.",
+      "ItemQuotaExceeded": "This item has no space left for files.",
+      "NoFiles": "Choose at least one file.",
+      "NotFound": "The file no longer exists.",
+      "NotRemovable": "You cannot remove this file.",
+      "NotRenamable": "You cannot rename this file.",
+      "RequestTooLarge": "Too much data in one upload.",
+      "RestoreExpired": "This file can no longer be restored.",
+      "ScanPending": "The file is still being checked.",
+      "ScannerUnavailable": "Files cannot be checked right now. Try again later.",
+      "StorageFull": "The server storage is full.",
+      "TooManyFiles": "Too many files in one upload.",
+      "TypeMismatch": "The file content does not match its type.",
+      "TypeNotAllowed": "This file type is not allowed.",
+      "UnsafeOfficeContent": "Office files with macros or embedded objects are not allowed.",
+      "UnsafePdf": "PDFs with scripts or embedded files are not allowed."
+    },
+    "DeletedRecord": {
+      "NotFound": "This record does not exist."
     }
   },
   "paginator": {
@@ -558,7 +628,7 @@
   },
   "configuration": {
     "title": "Configuration lists",
-    "subtitle": "Values people pick from in forms: categories, types and requesting departments.",
+    "subtitle": "Values people pick from in forms, such as categories and types.",
     "tabLists": "Lists",
     "tabSystem": "System values",
     "listsHint": "Deactivated values stay on old records but are no longer offered. Drag to reorder.",
@@ -581,7 +651,8 @@
       "confidentiality": "Confidentiality",
       "routingPurposes": "Routing purposes",
       "correspondenceTypes": "Correspondence types"
-    }
+    },
+    "tabWorkItems": "Work items"
   },
   "audit": {
     "title": "Audit log",
@@ -619,7 +690,9 @@
       "JobTitles": "Job titles",
       "Availability": "Availability",
       "Configuration": "Configuration lists",
-      "Audit": "Audit"
+      "Audit": "Audit",
+      "WorkItems": "Work items",
+      "Notifications": "Notifications"
     },
     "detail": {
       "panelTitle": "Audit entry",
@@ -717,7 +790,8 @@
       "account_security": "Account & security",
       "access": "Access",
       "availability": "Availability",
-      "audit": "Audit"
+      "audit": "Audit",
+      "work_items": "Work items"
     },
     "priority": {
       "urgent": "Urgent",
@@ -837,5 +911,410 @@
       "resendBody": "It is queued again for {address}.",
       "resent": "The email is queued again."
     }
+  },
+  "workItems": {
+    "title": "Work items",
+    "subtitle": "Every matter the team works on: who owns it, who can see it and where it stands.",
+    "new": "New work item",
+    "searchPlaceholder": "Search by reference or title",
+    "emptyFiltered": "No work items match these filters.",
+    "loadMore": "Load more",
+    "noDescription": "No description.",
+    "pickOne": "Choose a work item to see it here.",
+    "reload": "Reload",
+    "tabs": {
+      "active": "Active",
+      "mine": "Mine",
+      "in_review": "In review",
+      "on_hold": "On hold",
+      "closed": "Closed",
+      "all": "All",
+      "archived": "Archived"
+    },
+    "tabs2": {
+      "summary": "Summary",
+      "updates": "Updates",
+      "comments": "Comments",
+      "files": "Files",
+      "people": "People",
+      "history": "History"
+    },
+    "empty": {
+      "active": "No active work items.",
+      "mine": "Nothing is on you right now.",
+      "in_review": "Nothing is waiting for review.",
+      "on_hold": "No work items on hold.",
+      "closed": "No closed work items yet.",
+      "all": "No work items yet.",
+      "archived": "Nothing is archived."
+    },
+    "sort": {
+      "due": "Due date: soonest",
+      "-due": "Due date: latest",
+      "priority": "Priority",
+      "-updated": "Recently updated",
+      "reference": "Reference"
+    },
+    "filters": {
+      "title": "Filters",
+      "clear": "Clear filters",
+      "dueFrom": "Due from",
+      "dueTo": "Due to",
+      "overdue": "Overdue only"
+    },
+    "fields": {
+      "reference": "Reference",
+      "title": "Title",
+      "description": "Description",
+      "category": "Category",
+      "priority": "Priority",
+      "status": "Status",
+      "confidentiality": "Who can see it",
+      "owner": "Owner",
+      "createdBy": "Created by",
+      "startDate": "Start date",
+      "dueDate": "Due date",
+      "updatedAt": "Updated",
+      "reason": "Reason",
+      "note": "Note",
+      "message": "Message",
+      "outcome": "Outcome"
+    },
+    "status": {
+      "open": "Open",
+      "in_progress": "In progress",
+      "in_review": "In review",
+      "on_hold": "On hold",
+      "closed": "Closed",
+      "cancelled": "Cancelled"
+    },
+    "priority": {
+      "low": "Low",
+      "medium": "Medium",
+      "high": "High",
+      "urgent": "Urgent"
+    },
+    "level": {
+      "internal": "Internal",
+      "confidential": "Confidential",
+      "restricted": "Restricted"
+    },
+    "levelHelp": {
+      "internal": "Every app user with access to work items can see it.",
+      "confidential": "Only the people on the item, plus holders of the 'view confidential records' permission.",
+      "restricted": "Only the people on the item. Nobody else, whatever their role."
+    },
+    "role": {
+      "owner": "Owner",
+      "member": "Member",
+      "viewer": "Viewer",
+      "creator": "Creator"
+    },
+    "updateKind": {
+      "update": "Progress update",
+      "obstacle": "Obstacle",
+      "delay": "Delay"
+    },
+    "warnings": {
+      "owner_not_available": "The owner is marked as not available.",
+      "member_not_available": "Some people on this item are marked as not available."
+    },
+    "actions": {
+      "edit": "Edit",
+      "start": "Start work",
+      "hold": "Put on hold",
+      "resume": "Resume",
+      "close": "Close",
+      "reopen": "Reopen",
+      "cancel": "Cancel item",
+      "withdraw_closure": "Withdraw request",
+      "approve_closure": "Approve closing",
+      "reject_closure": "Send back",
+      "transfer": "Transfer ownership",
+      "manage_people": "People and access",
+      "change_confidentiality": "Who can see it",
+      "post_update": "Post update",
+      "comment": "Comment",
+      "request_update": "Ask for an update",
+      "attach": "Attach files",
+      "archive": "Archive",
+      "unarchive": "Restore from archive",
+      "delete": "Delete"
+    },
+    "dialog": {
+      "hold": {
+        "title": "Put this item on hold?",
+        "confirm": "Put on hold",
+        "body": "Say why the work stopped. Everyone on the item will see it."
+      },
+      "cancel": {
+        "title": "Cancel this item?",
+        "confirm": "Cancel item",
+        "body": "A cancelled item can be reopened later. Say why it is cancelled."
+      },
+      "reopen": {
+        "title": "Reopen this item?",
+        "confirm": "Reopen",
+        "body": "Say why the work needs to continue."
+      },
+      "resume": {
+        "title": "Resume work?",
+        "confirm": "Resume",
+        "body": "Add a note if something changed."
+      },
+      "approve_closure": {
+        "title": "Approve closing?",
+        "confirm": "Approve and close",
+        "body": "The item closes with the outcome the owner wrote."
+      },
+      "reject_closure": {
+        "title": "Send back to work?",
+        "confirm": "Send back",
+        "body": "The item goes back to in progress. Tell the owner what is missing."
+      },
+      "withdraw_closure": {
+        "title": "Withdraw the closing request?",
+        "confirm": "Withdraw",
+        "body": "The item goes back to in progress."
+      },
+      "request_update": {
+        "title": "Ask for an update",
+        "confirm": "Send request",
+        "body": "The owner is told and reminded until they post an update."
+      },
+      "archive": {
+        "title": "Archive this item?",
+        "confirm": "Archive",
+        "body": "Archived items leave the lists and become read-only. They can be restored."
+      },
+      "unarchive": {
+        "title": "Restore from archive?",
+        "confirm": "Restore",
+        "body": "The item returns to the lists with its last status."
+      }
+    },
+    "create": {
+      "title": "New work item",
+      "save": "Create",
+      "done": "{reference} created.",
+      "descriptionHint": "What is this about and what is needed.",
+      "dueHint": "Default: {days} days after the start date.",
+      "membersHint": "People who work on the item with the owner.",
+      "viewersHint": "People who can only read the item."
+    },
+    "edit": {
+      "title": "Edit work item"
+    },
+    "detail": {
+      "panelTitle": "Work item"
+    },
+    "sections": {
+      "progress": "Latest progress",
+      "allUpdates": "All updates",
+      "activity": "Recent activity",
+      "showAll": "Show all",
+      "openComments": "Open comments"
+    },
+    "people": {
+      "title": "People",
+      "add": "Add people",
+      "manage": "Manage",
+      "members": "Members",
+      "viewers": "Viewers (read only)"
+    },
+    "access": {
+      "title": "Who can see this item?",
+      "whoTitle": "Who can see it now",
+      "who": {
+        "internal": "Every app user with access to work items.",
+        "confidential": "{count} people on the item, plus holders of 'view confidential records'.",
+        "restricted": "Only these {count} people."
+      },
+      "lowerReason": "Why open it to more people?",
+      "lowerHint": "Opening an item to more people needs a reason. It is kept in the history.",
+      "restrictedWarn": "Managers and supervisors who are not on the item will lose access.",
+      "removeCreator": "Also remove the creator",
+      "removeReason": "Why remove these people?"
+    },
+    "close": {
+      "title": "Close work item",
+      "confirm": "Close",
+      "request": "Send for approval",
+      "outcomeTitle": "Outcome",
+      "outcomeHint": "What was the result? It is kept on the item.",
+      "exception": "Why close with work still open?",
+      "needsApproval": "Closing needs approval. Choose who approves.",
+      "closed": "Work item closed.",
+      "requested": "Sent for approval.",
+      "closedBy": "Closed by {name} on {date}",
+      "approver": "Approver"
+    },
+    "closure": {
+      "waitingYou": "Waiting for your approval to close",
+      "requestedBy": "Requested by {name}, {when}",
+      "waitingFor": "Waiting for {name} to approve closing"
+    },
+    "transfer": {
+      "title": "Transfer ownership",
+      "confirm": "Transfer",
+      "body": "The new owner is told. You stay on the item as a member.",
+      "newOwner": "New owner"
+    },
+    "archive": {
+      "chip": "Archived",
+      "banner": "This item is archived and read-only.",
+      "by": "Archived on {date} by {name}",
+      "deleteFrom": "It can be deleted from {date}."
+    },
+    "delete": {
+      "title": "Delete work item for good?",
+      "cannotUndo": "This cannot be undone.",
+      "willRemove": "These will be removed:",
+      "peopleUpdatesComments": "{people} people, {updates} updates, {comments} comments",
+      "files": "{count} files ({size})",
+      "history": "Its activity history",
+      "tombstone": "A short record of the deletion is kept for the audit.",
+      "typeReference": "Type {reference} to confirm",
+      "password": "Your password",
+      "passwordHint": "Needed to confirm it is you.",
+      "confirm": "Delete for good",
+      "done": "{reference} deleted."
+    },
+    "updates": {
+      "title": "Updates",
+      "new": "New update",
+      "kind": "Type",
+      "placeholder": "What changed since the last update?",
+      "post": "Post",
+      "empty": "No updates yet.",
+      "requested": "{name} asked for an update",
+      "answer": "Post update"
+    },
+    "comments": {
+      "new": "New comment",
+      "placeholder": "Write a comment",
+      "send": "Send",
+      "empty": "No comments yet.",
+      "edited": "edited",
+      "deleted": "Comment deleted.",
+      "mentionHint": "Type @ to mention someone on the item."
+    },
+    "activity": {
+      "empty": "No activity yet.",
+      "system": "The system",
+      "someone": "someone",
+      "fieldChanged": "{field} changed",
+      "reason": "Reason",
+      "outcome": "Outcome",
+      "exceptionReason": "Why with open work",
+      "note": "Note",
+      "kind": {
+        "created": "{actor} created the item",
+        "details_changed": "{actor} edited the details",
+        "status_changed": "{actor} changed the status to {to}",
+        "closure_requested": "{actor} asked to close",
+        "closure_approved": "{actor} approved closing",
+        "closure_rejected": "{actor} sent it back to work",
+        "closure_withdrawn": "{actor} withdrew the closing request",
+        "ownership_transferred": "{actor} made {to} the owner",
+        "people_added": "{actor} added {names}",
+        "people_removed": "{actor} removed {names}",
+        "confidentiality_changed": "{actor} changed who can see it to {to}",
+        "update_posted": "{actor} posted: {kind}",
+        "update_requested": "{actor} asked for an update",
+        "attachment_added": "{actor} attached {names}",
+        "attachment_renamed": "{actor} renamed {names}",
+        "attachment_removed": "{actor} removed the file {names}",
+        "attachment_restored": "{actor} restored the file {names}",
+        "archived": "{actor} archived the item",
+        "unarchived": "{actor} restored the item from the archive"
+      }
+    },
+    "files": {
+      "title": "Files",
+      "drop": "Drop files here",
+      "choose": "or choose files",
+      "limits": "Up to {size} per file, {count} files at a time",
+      "quota": "{used} of {total} used · {count} files",
+      "checking": "Checking…",
+      "uploaded": "Uploaded",
+      "refused": "Refused",
+      "cancelled": "Cancelled",
+      "dismiss": "Dismiss",
+      "scanPending": "Being checked",
+      "name": "Name",
+      "type": "Type",
+      "size": "Size",
+      "by": "Added by",
+      "date": "Date",
+      "preview": "Preview",
+      "download": "Download",
+      "rename": "Rename",
+      "newName": "New name",
+      "remove": "Remove",
+      "restore": "Restore",
+      "removeTitle": "Remove this file?",
+      "removeBody": "It can be restored for a while, then it is deleted for good.",
+      "removedNote": "Removed",
+      "showRemoved": "Show removed files",
+      "empty": "No files yet.",
+      "check": {
+        "type": "This file type is not allowed.",
+        "empty": "The file is empty.",
+        "size": "The file is larger than {size}.",
+        "count": "Only {count} files can be sent at a time."
+      },
+      "kind": {
+        "pdf": "PDF",
+        "word": "Word",
+        "excel": "Excel",
+        "powerpoint": "PowerPoint",
+        "markdown": "Markdown",
+        "text": "Text",
+        "csv": "CSV",
+        "image": "Images"
+      }
+    },
+    "settings": {
+      "lifecycle": "Work items",
+      "closureApproval": "Closing",
+      "approvalOne": "Needs approval (one approver)",
+      "approvalNone": "No approval needed",
+      "defaultDueDays": "Default days until due",
+      "restrictedViewAuditMinutes": "Log views of restricted items (minutes between entries)",
+      "restrictedViewAuditHint": "0 logs every view.",
+      "deleteAfterArchiveDays": "Days in archive before delete",
+      "deleteAfterArchiveHint": "An archived item can be deleted only after this many days.",
+      "files": "Files",
+      "attachmentsEnabled": "Allow attaching files",
+      "maxFileMb": "Largest file (MB)",
+      "maxFilesPerUpload": "Files per upload",
+      "itemQuotaMb": "Space per item (MB)",
+      "keepRemovedDays": "Keep removed files (days)",
+      "allowedKinds": "Allowed file types",
+      "saved": "Work item settings saved.",
+      "updated": "Last changed by {name}"
+    }
+  },
+  "deleted": {
+    "title": "Deleted records",
+    "subtitle": "A short record of everything deleted for good, kept for the audit.",
+    "search": "Search by reference or title",
+    "empty": "Nothing has been deleted.",
+    "panelTitle": "Deleted record",
+    "noTitle": "Title hidden",
+    "kind": {
+      "work_item": "Work item"
+    },
+    "created": "Created",
+    "archived": "Archived",
+    "deleted": "Deleted",
+    "deletedAt": "Deleted on",
+    "deletedBy": "Deleted by",
+    "summary": "What was removed",
+    "counts": "{people} people, {updates} updates, {comments} comments, {files} files ({size})",
+    "files": "Stored files",
+    "purged": "Erased from disk on {date}",
+    "purgePending": "Waiting to be erased from disk"
   }
 }

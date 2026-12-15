@@ -64,6 +64,13 @@ export const ICONS = {
   minus: '<path d="M5 12h14"/>',
   rotate: '<path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/>',
   image: '<rect x="3.5" y="4.5" width="17" height="15" rx="2"/><circle cx="9" cy="10" r="1.8"/><path d="M4 17l5-4.5 4 3.5 3-2.5 4 3.5"/>',
+  archive: '<rect x="3" y="4" width="18" height="5" rx="1.5"/><path d="M5 9v10a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9M10 13h4"/>',
+  paperclip: '<path d="M20 11.5l-8.2 8.2a5 5 0 0 1-7.1-7.1l8.5-8.5a3.3 3.3 0 0 1 4.7 4.7l-8.5 8.5a1.7 1.7 0 0 1-2.4-2.4l7.8-7.8"/>',
+  message: '<path d="M4 5h16v11H9l-5 4z"/>',
+  file: '<path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5"/>',
+  play: '<path d="M7 5l12 7-12 7z"/>',
+  undo: '<path d="M9 8H5V4"/><path d="M5 8a8 8 0 1 1-1 7"/>',
+  transfer: '<path d="M4 8h14l-4-4M20 16H6l4 4"/>',
 } as const;
 
 export type IconName = keyof typeof ICONS;

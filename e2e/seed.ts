@@ -33,7 +33,32 @@ export const USERS = {
   notifAdmin: { email: 'notif.admin@e2e.test', en: ['Test', 'Notify'], ar: ['اختبار', 'الإشعارات'], gender: 1 },
   /** Feature 01 revision 09: reloads while a refresh answer is lost (grace window). */
   reloader: { email: 'reloader@e2e.test', en: ['Test', 'Reloader'], ar: ['اختبار', 'المُحدِّث'], gender: 1 },
+  /** Feature 05: creates and owns work items (read + create only). */
+  wiOwner: { email: 'wi.owner@e2e.test', en: ['Test', 'Owner'], ar: ['اختبار', 'المسؤول'], gender: 1 },
+  /** Feature 05: added to items as a member. */
+  wiMember: { email: 'wi.member@e2e.test', en: ['Test', 'Member'], ar: ['اختبار', 'العضو'], gender: 2 },
+  /** Feature 05: approves closing, sees confidential items, archives (lead role). */
+  wiLead: { email: 'wi.lead@e2e.test', en: ['Test', 'Lead'], ar: ['اختبار', 'القائد'], gender: 1 },
+  /** Feature 05: every permission; deletes archived items and changes the work item settings. */
+  wiManager: { email: 'wi.manager@e2e.test', en: ['Test', 'Chief'], ar: ['اختبار', 'الرئيس'], gender: 2 },
+  /** Feature 05: may read work items but is on none of them. */
+  wiOutsider: { email: 'wi.outsider@e2e.test', en: ['Test', 'Outsider'], ar: ['اختبار', 'الخارجي'], gender: 1 },
+  /** Feature 05: phone and screenshots. */
+  wiPhone: { email: 'wi.phone@e2e.test', en: ['Test', 'Mobile'], ar: ['اختبار', 'الجوال'], gender: 2 },
 } as const;
+
+/** Feature 05 categories (configuration list values; the app ships none). */
+export const CATEGORIES = [
+  { code: 'e2e_contract', en: 'Contract review', ar: 'مراجعة عقد', color: '#264089' },
+  { code: 'e2e_case', en: 'Court case', ar: 'قضية', color: '#F68C1F' },
+  { code: 'e2e_opinion', en: 'Legal opinion', ar: 'رأي قانوني', color: '#1AA152' },
+] as const;
+
+function category(c: (typeof CATEGORIES)[number], order: number): string {
+  return `INSERT INTO lawms.lookup_items (id, list_key, code, name_en, name_ar, color, sort_order, is_system, is_active, created_at_utc)
+    VALUES ('${randomUUID()}', 'work_item_categories', ${q(c.code)}, ${q(c.en)}, ${q(c.ar)}, ${q(c.color)}, ${order}, false, true, now())
+    ON CONFLICT (list_key, code) DO UPDATE SET is_active = true;`;
+}
 
 /** Items waiting for the notified user's action (no module creates them yet, so the test data does). */
 function pendingAction(email: string, ref: string, en: string, ar: string, priority: string, link: string, hoursAgo: number, escalation: number): string {
@@ -85,6 +110,9 @@ export function seed(): void {
   const viewer = role('e2e_viewer', 'E2E viewer', 'مطلع الاختبار', ['work_items.read', 'tasks.read']);
   /** Given only through a job title in the feature 03 tests. */
   const reports = role('e2e_reports', 'E2E reports', 'تقارير الاختبار', ['reports.read']);
+  const wiWorker = role('e2e_wi_worker', 'E2E work items', 'أعمال الاختبار', ['work_items.read', 'work_items.create']);
+  const wiLead = role('e2e_wi_lead', 'E2E work item lead', 'قائد أعمال الاختبار',
+    ['work_items.read', 'work_items.create', 'work_items.transfer', 'work_items.archive', 'approvals.perform', 'records.view_confidential']);
   const sql = [
     'BEGIN;',
     // Feature 03 tables that point at users / roles. Job titles and list values stay (tests use unique names).
@@ -93,10 +121,18 @@ export function seed(): void {
     'TRUNCATE lawms.notifications, lawms.notification_events, lawms.email_deliveries, lawms.pending_actions, lawms.user_notification_preferences, lawms.user_notification_settings,'
       + ' lawms.notification_type_settings, lawms.action_reminder_policies, lawms.working_time_settings, lawms.non_working_days;',
     'UPDATE lawms.job_titles SET is_active = true;',
+    // Feature 05: work items and their settings (back to the defaults).
+    'TRUNCATE lawms.work_items, lawms.work_item_people, lawms.work_item_activities, lawms.work_item_updates, lawms.work_item_update_requests,'
+      + ' lawms.work_item_comments, lawms.work_item_closure_requests, lawms.work_item_attachments, lawms.deleted_records, lawms.work_item_counters CASCADE;',
+    ...CATEGORIES.map(category),
     'TRUNCATE lawms.user_permission_overrides, lawms.user_sessions, lawms.refresh_tokens, lawms.user_roles, lawms.role_claims, lawms.user_claims, lawms.user_tokens, lawms.user_logins, lawms.audit_logs, lawms.users, lawms.roles CASCADE;',
+    // After the users truncate (it cascades to the settings row through updated_by_id): back to the defaults.
+    'DELETE FROM lawms.work_item_settings; INSERT INTO lawms.work_item_settings (id) VALUES (1);',
     admin.sql,
     viewer.sql,
     reports.sql,
+    wiWorker.sql,
+    wiLead.sql,
     user(USERS.admin, [admin.id], false),
     user(USERS.manager, [admin.id], false),
     user(USERS.viewer, [viewer.id], false),
@@ -113,6 +149,12 @@ export function seed(): void {
     user(USERS.notified2, [viewer.id], false),
     user(USERS.notifAdmin, [admin.id], false),
     user(USERS.reloader, [viewer.id], false),
+    user(USERS.wiOwner, [wiWorker.id], false),
+    user(USERS.wiMember, [wiWorker.id], false),
+    user(USERS.wiLead, [wiLead.id], false),
+    user(USERS.wiManager, [admin.id], false),
+    user(USERS.wiOutsider, [wiWorker.id], false),
+    user(USERS.wiPhone, [wiWorker.id], false),
     pendingAction(USERS.notified.email, 'TSK-118', 'Review the supply contract', 'مراجعة عقد التوريد', 'urgent', '/profile', 30, 1),
     pendingAction(USERS.notified.email, 'WI-2026-041', 'Reply to the ministry letter', 'الرد على مراسلة الوزارة', 'high', '/overview', 20, 0),
     'COMMIT;',

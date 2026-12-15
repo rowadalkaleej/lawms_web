@@ -187,6 +187,11 @@ export class NotificationsStore {
     this.read$.next(ids);
   }
 
+  /** Marks the notifications of a record read when it is opened without navigating (side panel, two panes). */
+  readFor(path: string): void {
+    this.onNavigated(path);
+  }
+
   private onNavigated(url: string): void {
     if (!this.started || this.unread() === 0) return;
     const path = pathOf(url);
