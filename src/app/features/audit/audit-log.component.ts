@@ -1,3 +1,4 @@
+import { AvatarComponent } from '../../shared/avatar/avatar.component';
 import { DOCUMENT } from '@angular/common';
 import { ChangeDetectionStrategy, Component, DestroyRef, computed, effect, inject, input, signal, untracked } from '@angular/core';
 import { FormsModule } from '@angular/forms';
@@ -35,7 +36,7 @@ interface ActionOption { action: string; label: string; }
 @Component({
   selector: 'lawms-audit-log',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [FormsModule, RouterLink, MatAutocompleteModule, MatButtonModule, MatButtonToggleModule, MatFormFieldModule, MatInputModule, MatPaginatorModule, MatSelectModule, TranslatePipe, IconComponent],
+  imports: [FormsModule, RouterLink, MatAutocompleteModule, MatButtonModule, MatButtonToggleModule, MatFormFieldModule, MatInputModule, MatPaginatorModule, MatSelectModule, TranslatePipe, IconComponent, AvatarComponent],
   templateUrl: './audit-log.component.html',
   styleUrl: './audit-log.component.scss',
 })

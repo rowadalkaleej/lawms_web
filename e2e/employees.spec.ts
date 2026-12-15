@@ -138,6 +138,9 @@ test.describe('employees, job titles, availability, configuration and audit', ()
     await admin.getByRole('option', { name: 'Test Supervised' }).click();
     await admin.getByTestId('supervision-save').click();
     await expect(admin.getByTestId('supervision')).toContainText('Test Supervised');
+    // Every person shows their picture: default avatars follow gender (supervisor male, employee female).
+    await expect(admin.getByTestId('supervision').locator('h2 lawms-avatar img')).toHaveAttribute('src', /avatars\/male\.svg/);
+    await expect(admin.getByTestId('supervision').locator('.chips lawms-avatar img')).toHaveAttribute('src', /avatars\/female\.svg/);
 
     await asUser(browser, USERS.supervised.email);
 
@@ -146,7 +149,8 @@ test.describe('employees, job titles, availability, configuration and audit', ()
     const rows = sup.getByTestId('audit-row');
     await expect(rows.first()).toBeVisible();
     const people = await rows.locator('td:nth-child(2)').allInnerTexts();
-    expect(new Set(people)).toEqual(new Set(['Test Supervised']));
+    expect(new Set(people.map((p) => p.trim()))).toEqual(new Set(['Test Supervised']));
+    await expect(rows.first().locator('lawms-avatar')).toHaveAttribute('data-avatar', 'default');
     await rows.first().click();
     await expect(sup.locator('lawms-audit-detail dd.ltr').filter({ hasText: /^–$/ }).first()).toBeVisible();
   });

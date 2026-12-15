@@ -29,12 +29,13 @@ describe('RoleChangePreviewComponent', () => {
 
   it('lists only the people whose roles change, with + and −', () => {
     const el = render((h) => h.changes.set([
-      { user: { id: 'u1', fullNameEn: 'User One', fullNameAr: 'مستخدم ١' }, added: [manager], removed: [employee] },
+      { user: { id: 'u1', fullNameEn: 'User One', fullNameAr: 'مستخدم ١', gender: 'female' }, added: [manager], removed: [employee] },
       { user: { id: 'u2', fullNameEn: 'User Two', fullNameAr: 'مستخدم ٢' }, added: [], removed: [] },
     ]));
     const rows = el.querySelectorAll('li');
     expect(rows.length).toBe(1);
     expect(rows[0].textContent).toContain('User One');
+    expect(rows[0].querySelector('lawms-avatar')?.getAttribute('data-avatar')).toBe('default');
     expect(rows[0].querySelector('.add')?.textContent).toContain('+ Manager');
     expect(rows[0].querySelector('.rem')?.textContent).toContain('− Employee');
     expect(el.textContent).toContain('1 employees would change');

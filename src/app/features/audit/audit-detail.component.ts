@@ -1,3 +1,4 @@
+import { AvatarComponent } from '../../shared/avatar/avatar.component';
 import { Location } from '@angular/common';
 import { ChangeDetectionStrategy, Component, effect, inject, input, signal } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
@@ -16,7 +17,7 @@ import { AuditLogDetail } from './audit.models';
   selector: 'lawms-audit-detail',
   host: { '[class.in-panel]': 'inPanel()' },
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [MatButtonModule, TranslatePipe, IconComponent],
+  imports: [MatButtonModule, TranslatePipe, IconComponent, AvatarComponent],
   template: `
     @if (!inPanel()) {
       <button type="button" class="back" (click)="back()"><lawms-icon name="arrow" [size]="16" class="flip" />{{ 'common.back' | t }}</button>
@@ -31,7 +32,7 @@ import { AuditLogDetail } from './audit.models';
         @if (e.description) { <p class="desc">{{ e.description }}</p> }
         <dl class="facts">
           <div><dt>{{ 'audit.colTime' | t }}</dt><dd>{{ time(e.timestamp) }}</dd></div>
-          <div><dt>{{ 'audit.person' | t }}</dt><dd>{{ actor(e) }}@if (e.user?.email) { <span class="ltr sub">{{ e.user!.email }}</span> }</dd></div>
+          <div><dt>{{ 'audit.person' | t }}</dt><dd><span class="lawms-person">@if (e.user) { <lawms-avatar [userId]="e.user.id" [name]="actor(e)" [gender]="e.user.gender" [photoVersion]="e.user.photoVersion" [size]="32" [decorative]="true" /> }{{ actor(e) }}</span>@if (e.user?.email) { <span class="ltr sub">{{ e.user!.email }}</span> }</dd></div>
           <div><dt>{{ 'audit.module' | t }}</dt><dd>{{ e.module ? ('audit.modules.' + e.module | t) : '–' }}</dd></div>
           <div><dt>{{ 'audit.record' | t }}</dt><dd class="ltr">{{ e.entityName }} {{ e.entityId ?? '' }}</dd></div>
           @if (e.failureReason) { <div><dt>{{ 'audit.detail.failure' | t }}</dt><dd>{{ e.failureReason }}</dd></div> }

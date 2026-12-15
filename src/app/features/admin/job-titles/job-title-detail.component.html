@@ -76,7 +76,7 @@
       <header class="ph"><h2>{{ 'jobTitles.detail.holdersTitle' | t }}</h2></header>
       <ul class="holders">
         @for (h of holders(); track h.id) {
-          <li><a [routerLink]="['/admin/users', h.id]">{{ label(h) }}</a></li>
+          <li><a class="lawms-person" [routerLink]="['/admin/users', h.id]"><lawms-avatar [userId]="h.id" [name]="label(h)" [gender]="h.gender" [photoVersion]="h.photoVersion" [size]="32" [decorative]="true" />{{ label(h) }}</a></li>
         } @empty {
           <li class="muted">{{ 'jobTitles.detail.noHolders' | t }}</li>
         }

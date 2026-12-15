@@ -1,3 +1,4 @@
+import { AvatarComponent } from '../../../shared/avatar/avatar.component';
 import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
 import { LanguageService } from '../../../core/i18n/language.service';
 import { TranslatePipe } from '../../../core/i18n/translate.pipe';
@@ -10,7 +11,7 @@ import { UserRoleChange } from '../admin.models';
 @Component({
   selector: 'lawms-role-change-preview',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [TranslatePipe],
+  imports: [TranslatePipe, AvatarComponent],
   template: `
     <div class="preview" data-testid="role-preview">
       @if (changed().length === 0) {
@@ -21,7 +22,7 @@ import { UserRoleChange } from '../admin.models';
         <ul>
           @for (c of changed(); track c.user.id) {
             <li>
-              @if (!single()) { <span class="who">{{ name(c.user) }}</span> } @else { <span class="who">{{ 'jobTitles.preview.single' | t }}</span> }
+              @if (!single()) { <span class="who lawms-person"><lawms-avatar [userId]="c.user.id" [name]="name(c.user)" [gender]="c.user.gender" [photoVersion]="c.user.photoVersion" [size]="26" [decorative]="true" />{{ name(c.user) }}</span> } @else { <span class="who">{{ 'jobTitles.preview.single' | t }}</span> }
               <span class="roles">
                 @for (r of c.added; track r.id) { <span class="lawms-chip add">+ {{ name(r) }}</span> }
                 @for (r of c.removed; track r.id) { <span class="lawms-chip rem">− {{ name(r) }}</span> }

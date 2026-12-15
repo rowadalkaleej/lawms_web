@@ -1,3 +1,4 @@
+import { AvatarComponent } from '../../shared/avatar/avatar.component';
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
@@ -32,7 +33,7 @@ interface RetentionDraft { days: number | null; forever: boolean; }
 @Component({
   selector: 'lawms-audit-settings',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [FormsModule, RouterLink, MatButtonModule, MatCheckboxModule, MatFormFieldModule, MatInputModule, MatSlideToggleModule, MatTabsModule, MatTooltipModule, TranslatePipe, IconComponent],
+  imports: [FormsModule, RouterLink, MatButtonModule, MatCheckboxModule, MatFormFieldModule, MatInputModule, MatSlideToggleModule, MatTabsModule, MatTooltipModule, TranslatePipe, IconComponent, AvatarComponent],
   templateUrl: './audit-settings.component.html',
   styleUrl: './audit-settings.component.scss',
 })

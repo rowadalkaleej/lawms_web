@@ -18,7 +18,9 @@ export interface AuditFilter {
   search?: string;
 }
 
-export interface AuditActor { id: string; nameEn: string | null; nameAr: string | null; email: string | null; }
+export interface AuditActor {
+  id: string; nameEn: string | null; nameAr: string | null; email: string | null; gender?: string | null; photoVersion?: string | null;
+}
 export interface AuditLogItem {
   id: string; timestamp: string; user: AuditActor | null; module: string | null; action: string; actionLabelEn: string; actionLabelAr: string;
   outcome: 'Success' | 'Failure'; entityName: string; entityId: string | null; description: string | null; ipAddress: string | null;

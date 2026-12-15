@@ -7,7 +7,9 @@ export interface UserReferenceLite { id: string; fullNameEn: string; fullNameAr:
 /** availableFrom: first day the person is available again (yyyy-MM-dd); null = until switched back. */
 export interface Availability { isAvailable: boolean; availableFrom: string | null; updatedAt: string | null; updatedBy: UserReferenceLite | null; }
 export interface SetAvailabilityRequest { isAvailable: boolean; availableFrom: string | null; }
-export interface UnavailableUser { userId: string; fullNameEn: string; fullNameAr: string; availableFrom: string | null; }
+export interface UnavailableUser {
+  userId: string; fullNameEn: string; fullNameAr: string; availableFrom: string | null; gender?: string | null; photoVersion?: string | null;
+}
 
 /** Availability (feature 03, 05-api §3). */
 @Injectable({ providedIn: 'root' })

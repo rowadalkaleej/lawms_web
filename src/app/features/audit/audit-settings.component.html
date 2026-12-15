@@ -52,7 +52,7 @@
                   <td>
                     <span class="chips">
                       @for (r of e.recipients.roles; track r.id) { <span class="lawms-chip"><lawms-icon name="shield" [size]="11" /> {{ name(r) }}</span> }
-                      @for (u of e.recipients.users; track u.id) { <span class="lawms-chip"><lawms-icon name="user" [size]="11" /> {{ name(u) }}</span> }
+                      @for (u of e.recipients.users; track u.id) { <span class="lawms-chip lawms-person"><lawms-avatar [userId]="u.id" [name]="name(u)" [gender]="u.gender" [photoVersion]="u.photoVersion" [size]="18" [decorative]="true" />{{ name(u) }}</span> }
                       @if (e.recipients.actorSupervisors) { <span class="lawms-chip">{{ 'audit.settings.actorSupervisorsShort' | t }}</span> }
                       @if (!hasRecipients(e)) { <span class="muted">{{ 'audit.settings.noAlert' | t }}</span> }
                     </span>
@@ -97,9 +97,9 @@
       <div class="groups">
         @for (sv of s.supervisions; track sv.supervisor.id) {
           <section class="lawms-card group" data-testid="supervision">
-            <h2>{{ name(sv.supervisor) }}</h2>
+            <h2 class="lawms-person"><lawms-avatar [userId]="sv.supervisor.id" [name]="name(sv.supervisor)" [gender]="sv.supervisor.gender" [photoVersion]="sv.supervisor.photoVersion" [size]="40" [decorative]="true" />{{ name(sv.supervisor) }}</h2>
             <p class="muted">{{ 'audit.settings.supervisesN' | t: { n: sv.employees.length } }}</p>
-            <span class="chips">@for (e of sv.employees; track e.id) { <span class="lawms-chip">{{ name(e) }}</span> }</span>
+            <span class="chips">@for (e of sv.employees; track e.id) { <span class="lawms-chip lawms-person"><lawms-avatar [userId]="e.id" [name]="name(e)" [gender]="e.gender" [photoVersion]="e.photoVersion" [size]="20" [decorative]="true" />{{ name(e) }}</span> }</span>
             <div class="row-end">
               <button mat-button class="danger" type="button" (click)="removeSupervision(sv)">{{ 'audit.settings.removeSupervisor' | t }}</button>
               <button mat-stroked-button type="button" (click)="editSupervision(sv)">{{ 'common.edit' | t }}</button>

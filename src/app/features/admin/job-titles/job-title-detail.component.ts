@@ -1,3 +1,4 @@
+import { AvatarComponent } from '../../../shared/avatar/avatar.component';
 import { ChangeDetectionStrategy, Component, computed, effect, inject, input, signal } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatCheckboxModule } from '@angular/material/checkbox';
@@ -25,7 +26,7 @@ type RolesStep = 'view' | 'edit' | 'preview';
   selector: 'lawms-job-title-detail',
   host: { '[class.in-panel]': 'inPanel()' },
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RouterLink, MatButtonModule, MatCheckboxModule, TranslatePipe, IconComponent, RoleChangePreviewComponent],
+  imports: [RouterLink, AvatarComponent, MatButtonModule, MatCheckboxModule, TranslatePipe, IconComponent, RoleChangePreviewComponent],
   templateUrl: './job-title-detail.component.html',
   styleUrl: './job-title-detail.component.scss',
 })

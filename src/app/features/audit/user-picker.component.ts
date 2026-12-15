@@ -1,3 +1,4 @@
+import { AvatarComponent } from '../../shared/avatar/avatar.component';
 import { ChangeDetectionStrategy, Component, DestroyRef, inject, input, model, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { MatAutocompleteModule } from '@angular/material/autocomplete';
@@ -14,12 +15,12 @@ import { UserReference } from '../admin/admin.models';
 @Component({
   selector: 'lawms-user-picker',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [FormsModule, MatAutocompleteModule, MatFormFieldModule, MatInputModule, TranslatePipe, IconComponent],
+  imports: [FormsModule, MatAutocompleteModule, MatFormFieldModule, MatInputModule, TranslatePipe, IconComponent, AvatarComponent],
   template: `
     @if (selected().length) {
       <ul class="chips">
         @for (u of selected(); track u.id) {
-          <li class="lawms-chip"><span>{{ name(u) }}</span>
+          <li class="lawms-chip lawms-person"><lawms-avatar [userId]="u.id" [name]="name(u)" [gender]="u.gender" [photoVersion]="u.photoVersion" [size]="20" [decorative]="true" /><span>{{ name(u) }}</span>
             <button type="button" (click)="remove(u)" [attr.aria-label]="('common.delete' | t) + ' ' + name(u)"><lawms-icon name="x" [size]="12" /></button></li>
         }
       </ul>
@@ -28,7 +29,7 @@ import { UserReference } from '../admin/admin.models';
       <mat-form-field appearance="outline" subscriptSizing="dynamic" class="field"><mat-label>{{ label() | t }}</mat-label>
         <input matInput [ngModel]="query()" (ngModelChange)="onInput($event)" [matAutocomplete]="ac" autocomplete="off" [attr.data-testid]="testId()" />
         <mat-autocomplete #ac="matAutocomplete" (optionSelected)="add($event.option.value)">
-          @for (u of options(); track u.id) { <mat-option [value]="u">{{ name(u) }}</mat-option> }
+          @for (u of options(); track u.id) { <mat-option [value]="u"><span class="lawms-person"><lawms-avatar [userId]="u.id" [name]="name(u)" [gender]="u.gender" [photoVersion]="u.photoVersion" [size]="28" [decorative]="true" />{{ name(u) }}</span></mat-option> }
         </mat-autocomplete>
         <mat-hint>{{ 'audit.settings.searchHint' | t }}</mat-hint>
       </mat-form-field>
@@ -71,7 +72,7 @@ export class UserPickerComponent {
       try {
         const r = await firstValueFrom(this.api.users({ page: 1, pageSize: 10, search: q, isActive: true }));
         const taken = new Set([...this.selected().map((u) => u.id), ...this.exclude()]);
-        this.options.set(r.items.filter((u) => !taken.has(u.id)).map((u) => ({ id: u.id, fullNameEn: u.fullNameEn, fullNameAr: u.fullNameAr })));
+        this.options.set(r.items.filter((u) => !taken.has(u.id)).map((u) => ({ id: u.id, fullNameEn: u.fullNameEn, fullNameAr: u.fullNameAr, gender: u.gender, photoVersion: u.photoVersion })));
       } catch {
         this.options.set([]);
       }

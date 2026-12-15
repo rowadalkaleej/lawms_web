@@ -42,7 +42,10 @@ export interface PermissionMatrix { roles: RoleSummary[]; groups: PermissionGrou
 
 export interface PermissionSource { permission: string; via: string[]; }
 export interface EffectivePermissions { permissions: string[]; sources: PermissionSource[]; }
-export interface UserReference { id: string; fullNameEn: string; fullNameAr: string; }
+/** A person shown in a list; gender and photo version draw the avatar. */
+export interface UserReference {
+  id: string; fullNameEn: string; fullNameAr: string; gender?: string | null; photoVersion?: string | null;
+}
 export interface PermissionOverride {
   id: string; permission: string; isGranted: boolean; reason: string | null; grantedBy: UserReference; expiresAt: string | null; createdAt: string;
 }

@@ -89,7 +89,9 @@
         @for (i of result()?.items ?? []; track i.id) {
           <tr data-testid="audit-row" [class.selected]="panel.isOpen('id', i.id)" (click)="open(i.id)">
             <td class="nowrap small"><a [href]="'/audit/entries/' + i.id" (click)="$event.stopPropagation(); openFromLink($event, i.id)">{{ time(i.timestamp) }}</a></td>
-            @if (scope() !== 'own') { <td>{{ actor(i) }}</td> }
+            @if (scope() !== 'own') {
+              <td class="who"><span class="lawms-person">@if (i.user) { <lawms-avatar [userId]="i.user.id" [name]="actor(i)" [gender]="i.user.gender" [photoVersion]="i.user.photoVersion" [size]="28" [decorative]="true" /> }{{ actor(i) }}</span></td>
+            }
             <td class="small">{{ moduleLabel(i.module) }}</td>
             <td><span class="act">{{ actionLabel(i) }}</span>@if (i.description) { <span class="desc">{{ i.description }}</span> }</td>
             <td class="small ltr rec">{{ i.entityName }}@if (i.entityId) { <span class="id">{{ i.entityId }}</span> }</td>
