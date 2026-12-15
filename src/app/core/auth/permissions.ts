@@ -4,8 +4,13 @@ export const P = {
     perform: 'approvals.perform',
   },
   audit: {
+    configure: 'audit.configure',
+    export: 'audit.export',
     read: 'audit.read',
     viewOwn: 'audit.view_own',
+  },
+  availability: {
+    manage: 'availability.manage',
   },
   configuration: {
     manage: 'configuration.manage',
@@ -22,6 +27,10 @@ export const P = {
   },
   inbox: {
     read: 'inbox.read',
+  },
+  jobTitles: {
+    manage: 'job_titles.manage',
+    read: 'job_titles.read',
   },
   managementReports: {
     view: 'management_reports.view',
@@ -90,14 +99,19 @@ export type Permission = Leaves<typeof P>;
 
 export const ALL_PERMISSIONS: readonly Permission[] = [
   'approvals.perform',
+  'audit.configure',
+  'audit.export',
   'audit.read',
   'audit.view_own',
+  'availability.manage',
   'configuration.manage',
   'correspondence.read',
   'dashboard.view',
   'documents.legal_hold',
   'documents.read',
   'inbox.read',
+  'job_titles.manage',
+  'job_titles.read',
   'management_reports.view',
   'performance.view_team',
   'permissions.assign_to_role',

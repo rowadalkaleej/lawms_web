@@ -1,0 +1,86 @@
+@if (!inPanel()) {
+  <a class="back" routerLink="/admin/job-titles"><lawms-icon name="arrow" [size]="16" class="flip" />{{ 'jobTitles.backToList' | t }}</a>
+}
+
+@if (error() && !title()) {
+  <div class="lawms-alert error" role="alert"><span>{{ error() }}</span></div>
+}
+
+@if (title(); as t) {
+  <section class="lawms-card head">
+    <span class="icon"><lawms-icon name="badge" [size]="26" /></span>
+    <div class="who">
+      <h1 data-testid="jt-heading">{{ name() }}</h1>
+      <div class="meta">
+        <span class="lawms-badge" [class]="t.isActive ? 'active' : 'inactive'"><span class="dot"></span>{{ (t.isActive ? 'users.status.active' : 'users.status.inactive') | t }}</span>
+        <span class="ltr code">{{ t.code }}</span>
+        <span>{{ 'jobTitles.holdersCount' | t: { n: t.holderCount } }}</span>
+      </div>
+      @if (description()) { <p class="desc">{{ description() }}</p> }
+    </div>
+    @if (canManage()) {
+      <div class="actions">
+        <button mat-stroked-button type="button" (click)="edit()" [disabled]="busy()"><lawms-icon name="edit" [size]="16" class="gap" />{{ 'common.edit' | t }}</button>
+        @if (t.isActive) {
+          <button mat-stroked-button class="danger" type="button" (click)="setActive(false)" [disabled]="busy() || t.holderCount > 0" data-testid="jt-deactivate">
+            <lawms-icon name="ban" [size]="16" class="gap" />{{ 'jobTitles.detail.deactivate' | t }}
+          </button>
+        } @else {
+          <button mat-flat-button class="lawms-cta" type="button" (click)="setActive(true)" [disabled]="busy()"><lawms-icon name="check" [size]="16" class="gap" />{{ 'jobTitles.detail.activate' | t }}</button>
+        }
+      </div>
+    }
+  </section>
+  @if (canManage() && t.isActive && t.holderCount > 0) {
+    <div class="lawms-alert info" data-testid="jt-has-holders"><span>{{ 'jobTitles.detail.hasHolders' | t: { n: t.holderCount } }} @if (canSeeHolders()) { <a href="#holders">{{ 'jobTitles.detail.seeHolders' | t }}</a> }</span></div>
+  }
+
+  <section class="lawms-card panel">
+    <header class="ph">
+      <div><h2>{{ 'jobTitles.detail.rolesTitle' | t }}</h2><p class="muted small">{{ 'jobTitles.detail.rolesHint' | t }}</p></div>
+      @if (step() === 'view' && canEditRoles()) {
+        <button mat-stroked-button type="button" (click)="startRoles()" data-testid="jt-edit-roles"><lawms-icon name="shield" [size]="16" class="gap" />{{ 'jobTitles.detail.editRoles' | t }}</button>
+      }
+    </header>
+    @switch (step()) {
+      @case ('view') {
+        <span class="chips">@for (r of t.roles; track r.id) { <span class="lawms-chip">{{ label(r) }}</span> } @empty { <span class="muted">{{ 'jobTitles.detail.noRoles' | t }}</span> }</span>
+      }
+      @case ('edit') {
+        <ul class="role-list">
+          @for (r of roles(); track r.id) {
+            @if (r.isActive || picked().has(r.id)) {
+              <li><mat-checkbox [checked]="picked().has(r.id)" (change)="toggle(r.id, $event.checked)" [attr.data-role]="r.name">{{ label(r) }}</mat-checkbox></li>
+            }
+          }
+        </ul>
+        <div class="row-end">
+          <button mat-button type="button" (click)="cancelRoles()">{{ 'common.cancel' | t }}</button>
+          <button mat-flat-button class="lawms-cta" type="button" (click)="showPreview()" [disabled]="busy() || !pickChanged()" data-testid="jt-preview">{{ 'jobTitles.detail.preview' | t }}</button>
+        </div>
+      }
+      @case ('preview') {
+        @if (preview(); as p) {
+          <lawms-role-change-preview [changes]="p.affected" [wouldRemoveLastAdmin]="p.wouldRemoveLastAdmin" />
+          <div class="row-end">
+            <button mat-button type="button" (click)="step.set('edit')">{{ 'common.back' | t }}</button>
+            <button mat-flat-button class="lawms-cta" type="button" (click)="confirmRoles()" [disabled]="busy() || p.wouldRemoveLastAdmin" data-testid="jt-confirm-roles">{{ 'jobTitles.detail.confirmRoles' | t }}</button>
+          </div>
+        }
+      }
+    }
+  </section>
+
+  @if (canSeeHolders()) {
+    <section class="lawms-card panel" id="holders">
+      <header class="ph"><h2>{{ 'jobTitles.detail.holdersTitle' | t }}</h2></header>
+      <ul class="holders">
+        @for (h of holders(); track h.id) {
+          <li><a class="lawms-person" [routerLink]="['/admin/users', h.id]"><lawms-avatar [userId]="h.id" [name]="label(h)" [gender]="h.gender" [photoVersion]="h.photoVersion" [size]="32" [decorative]="true" />{{ label(h) }}</a></li>
+        } @empty {
+          <li class="muted">{{ 'jobTitles.detail.noHolders' | t }}</li>
+        }
+      </ul>
+    </section>
+  }
+}

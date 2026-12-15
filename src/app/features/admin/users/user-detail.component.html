@@ -18,7 +18,8 @@
         <h1>{{ name() }}</h1>
         <div class="meta">
           <span class="lawms-badge" [class]="statusKey()"><span class="dot"></span>{{ 'users.status.' + statusKey() | t }}</span>
-          @if (title()) { <span>{{ title() }}</span> }
+          @if (title()) { <span data-testid="detail-title">{{ title() }}</span> }
+          <lawms-availability-chip [available]="u.isAvailable ?? true" [availableFrom]="u.availableFrom" />
           <span class="ltr">{{ u.email }}</span>
         </div>
       </div>
@@ -27,6 +28,11 @@
           <button *lawmsHasPermission="P.users.update" mat-stroked-button type="button" (click)="edit()" [disabled]="busy()">
             <lawms-icon name="edit" [size]="16" class="gap" />{{ 'common.edit' | t }}
           </button>
+          @if (canSetAvailability()) {
+            <button mat-stroked-button type="button" (click)="setAvailability()" [disabled]="busy()" data-testid="set-availability">
+              <lawms-icon name="clock" [size]="16" class="gap" />{{ ((u.isAvailable ?? true) ? 'availability.markAway' : 'availability.markAvailable') | t }}
+            </button>
+          }
           <button *lawmsHasPermission="P.users.resetPassword" mat-stroked-button type="button" (click)="resetPassword()" [disabled]="busy()">
             <lawms-icon name="key" [size]="16" class="gap" />{{ 'users.detail.resetPassword' | t }}
           </button>
@@ -57,8 +63,8 @@
         <dl class="facts">
           <div><dt>{{ 'users.detail.nameAr' | t }}</dt><dd>{{ u.firstNameAr }} {{ u.lastNameAr }}</dd></div>
           <div><dt>{{ 'users.detail.nameEn' | t }}</dt><dd class="ltr">{{ u.firstNameEn }} {{ u.lastNameEn }}</dd></div>
-          <div><dt>{{ 'users.form.jobTitleAr' | t }}</dt><dd>{{ u.jobTitleAr || '–' }}</dd></div>
-          <div><dt>{{ 'users.form.jobTitleEn' | t }}</dt><dd class="ltr">{{ u.jobTitleEn || '–' }}</dd></div>
+          <div><dt>{{ 'users.form.jobTitle' | t }}</dt><dd>{{ title() || '–' }}</dd></div>
+          <div><dt>{{ 'availability.status' | t }}</dt><dd><lawms-availability-chip [available]="u.isAvailable ?? true" [availableFrom]="u.availableFrom" /></dd></div>
           <div><dt>{{ 'users.form.email' | t }}</dt><dd class="ltr">{{ u.email }}</dd></div>
           <div><dt>{{ 'users.form.phone' | t }}</dt><dd class="ltr">{{ u.phoneNumber || '–' }}</dd></div>
           <div><dt>{{ 'users.form.language' | t }}</dt><dd>{{ (u.preferredLanguage === 'en' ? 'common.english' : 'common.arabic') | t }}</dd></div>
@@ -77,15 +83,22 @@
         <section class="lawms-card panel roles">
           <header class="ph">
             <h2>{{ 'users.detail.rolesTitle' | t }}</h2>
-            @if (roles().length) { <span class="muted small">{{ 'users.detail.rolesCount' | t: { n: selectedRoles().size, total: roles().length } }}</span> }
+            @if (roles().length) { <span class="muted small">{{ 'users.detail.rolesCount' | t: { n: assigned().size, total: roles().length } }}</span> }
           </header>
           @if (roles().length) {
             <ul class="role-list">
               @for (r of roles(); track r.id) {
-                <li>
-                  <mat-checkbox [checked]="selectedRoles().has(r.id)" [disabled]="!canEditRoles() || savingRoles()" (change)="toggleRole(r.id, $event.checked)">
-                    <span class="rn">{{ roleName(r) }}</span>
-                  </mat-checkbox>
+                <li [attr.data-role]="r.name">
+                  @if (fromTitle(r.id)) {
+                    <mat-checkbox [checked]="true" [disabled]="true" [matTooltip]="'users.detail.fromTitleHint' | t">
+                      <span class="rn">{{ roleName(r) }}</span>
+                    </mat-checkbox>
+                    <span class="lawms-chip title-badge" data-testid="from-title"><lawms-icon name="lock" [size]="12" class="gap" />{{ 'users.detail.fromTitle' | t }}</span>
+                  } @else {
+                    <mat-checkbox [checked]="selectedRoles().has(r.id)" [disabled]="!canEditRoles() || savingRoles()" (change)="toggleRole(r.id, $event.checked)">
+                      <span class="rn">{{ roleName(r) }}</span>
+                    </mat-checkbox>
+                  }
                   <span class="muted small">{{ 'users.detail.permissionsCount' | t: { n: r.permissionCount } }} · {{ (r.isSystem ? 'users.detail.systemRole' : 'users.detail.customRole') | t }}</span>
                 </li>
               }
@@ -96,7 +109,9 @@
               </div>
             }
           } @else {
-            <span class="chips">@for (r of u.roles; track r.id) { <span class="lawms-chip">{{ roleName(r) }}</span> }</span>
+            <span class="chips">@for (r of userRoles(); track r.id) {
+              <span class="lawms-chip">@if (r.source === 'job_title') { <lawms-icon name="lock" [size]="12" class="gap" [attr.aria-label]="'users.detail.fromTitle' | t" /> }{{ roleName(r) }}</span>
+            }</span>
           }
         </section>
 

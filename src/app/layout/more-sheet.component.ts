@@ -69,7 +69,7 @@ export class MoreSheetComponent {
   private readonly session = inject(AuthSession);
   protected readonly language = inject(LanguageService);
 
-  protected readonly nav = computed(() => visibleNav((p) => this.store.has(p)));
+  protected readonly nav = computed(() => visibleNav((p) => this.store.has(p), (this.store.user()?.supervisesCount ?? 0) > 0));
   protected readonly initial = this.store.initial;
   protected readonly me = this.store.user;
   protected readonly displayName = computed(() => {

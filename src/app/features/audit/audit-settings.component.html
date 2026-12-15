@@ -1,0 +1,114 @@
+<div class="lawms-page-head">
+  <div><h1>{{ 'audit.settings.title' | t }}</h1><p>{{ 'audit.settings.subtitle' | t }}</p></div>
+  @if (canSeeLog()) {
+    <a mat-stroked-button routerLink="/admin/audit"><lawms-icon name="history" [size]="16" class="gap" />{{ 'audit.title' | t }}</a>
+  }
+</div>
+@if (error()) { <div class="lawms-alert error" role="alert"><span>{{ error() }}</span></div> }
+
+@if (settings(); as s) {
+  <mat-tab-group mat-stretch-tabs="false" animationDuration="0ms">
+    <mat-tab [label]="'audit.settings.tabEvents' | t">
+      <p class="hint">{{ 'audit.settings.eventsHint' | t }}</p>
+      <div class="groups">
+        @for (g of groups(); track g.module) {
+          <section class="lawms-card group">
+            <h2>{{ moduleLabel(g.module) }}</h2>
+            <ul>
+              @for (e of g.events; track e.action) {
+                <li [attr.data-event]="e.action">
+                  <span class="ev">{{ label(e) }}
+                    @if (e.isSecurity) { <span class="tag lock" [matTooltip]="'audit.settings.securityHint' | t"><lawms-icon name="lock" [size]="11" />{{ 'audit.settings.security' | t }}</span> }
+                    @if (e.isCritical) { <span class="tag crit">{{ 'audit.settings.critical' | t }}</span> }
+                  </span>
+                  @if (e.isSecurity) {
+                    <span class="always" data-testid="event-always-on"><lawms-icon name="lock" [size]="13" />{{ 'audit.settings.alwaysOn' | t }}</span>
+                  } @else {
+                    <mat-slide-toggle [checked]="e.isEnabled" [disabled]="isPending(e.action)" (change)="toggle(e, $event.checked)"
+                      [attr.aria-label]="label(e)" data-testid="event-toggle" />
+                  }
+                </li>
+              }
+            </ul>
+          </section>
+        }
+      </div>
+    </mat-tab>
+
+    <mat-tab [label]="'audit.settings.tabAlerts' | t">
+      <div class="bar">
+        <p class="hint">{{ 'audit.settings.alertsHint' | t }}</p>
+        <button mat-stroked-button type="button" (click)="testAlert()" [disabled]="testing()" data-testid="test-alert"><lawms-icon name="mail" [size]="16" class="gap" />{{ 'audit.settings.test' | t }}</button>
+      </div>
+      <section class="lawms-card table-card">
+        <div class="scroll">
+          <table>
+            <thead><tr><th scope="col">{{ 'audit.action' | t }}</th><th scope="col">{{ 'audit.settings.recipients' | t }}</th><th scope="col"><span class="visually-hidden">{{ 'common.actions' | t }}</span></th></tr></thead>
+            <tbody>
+              @for (e of s.events; track e.action) {
+                <tr [attr.data-event]="e.action">
+                  <td><span class="ev">{{ label(e) }}</span><span class="mod">{{ moduleLabel(e.module) }}</span>
+                    @if (e.isCritical) { <span class="tag crit">{{ 'audit.settings.critical' | t }}</span> }</td>
+                  <td>
+                    <span class="chips">
+                      @for (r of e.recipients.roles; track r.id) { <span class="lawms-chip"><lawms-icon name="shield" [size]="11" /> {{ name(r) }}</span> }
+                      @for (u of e.recipients.users; track u.id) { <span class="lawms-chip lawms-person"><lawms-avatar [userId]="u.id" [name]="name(u)" [gender]="u.gender" [photoVersion]="u.photoVersion" [size]="18" [decorative]="true" />{{ name(u) }}</span> }
+                      @if (e.recipients.actorSupervisors) { <span class="lawms-chip">{{ 'audit.settings.actorSupervisorsShort' | t }}</span> }
+                      @if (!hasRecipients(e)) { <span class="muted">{{ 'audit.settings.noAlert' | t }}</span> }
+                    </span>
+                    @if (e.recipientsAreDefault && hasRecipients(e)) { <span class="def">{{ 'audit.settings.default' | t }}</span> }
+                  </td>
+                  <td class="end"><button mat-button type="button" (click)="editRecipients(e)" data-testid="edit-recipients">{{ 'common.edit' | t }}</button></td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </mat-tab>
+
+    <mat-tab [label]="'audit.settings.tabRetention' | t">
+      <p class="hint">{{ 'audit.settings.retentionHint' | t }}</p>
+      <div class="groups">
+        @for (r of s.retention; track r.module) {
+          <section class="lawms-card group ret" [attr.data-module]="r.module">
+            <h2>{{ label(r) }}</h2>
+            <mat-checkbox [checked]="draft(r).forever" (change)="setDraft(r, { forever: $event.checked })">{{ 'audit.settings.forever' | t }}</mat-checkbox>
+            @if (!draft(r).forever) {
+              <mat-form-field appearance="outline" subscriptSizing="dynamic"><mat-label>{{ 'audit.settings.days' | t }}</mat-label>
+                <input matInput type="number" [min]="r.minimumDays" max="36500" step="1" [ngModel]="draft(r).days" (ngModelChange)="setDraft(r, { days: $event === '' || $event === null ? null : +$event })" data-testid="retention-days" />
+                <mat-hint>{{ 'audit.settings.minimum' | t: { n: r.minimumDays } }}</mat-hint>
+              </mat-form-field>
+            }
+            @if (retentionInvalid(r)) { <p class="bad" role="alert">{{ 'audit.settings.daysRule' | t: { n: r.minimumDays } }}</p> }
+            <div class="row-end">
+              <button mat-flat-button class="lawms-cta" type="button" (click)="saveRetention(r)" [disabled]="!retentionChanged(r) || retentionInvalid(r) || isPending('ret:' + r.module)">{{ 'common.save' | t }}</button>
+            </div>
+          </section>
+        }
+      </div>
+    </mat-tab>
+
+    <mat-tab [label]="'audit.settings.tabSupervisors' | t">
+      <div class="bar">
+        <p class="hint">{{ 'audit.settings.supervisorsHint' | t }}</p>
+        <button mat-flat-button class="lawms-cta" type="button" (click)="editSupervision()" data-testid="add-supervisor"><lawms-icon name="plus" [size]="16" class="gap" />{{ 'audit.settings.addSupervisor' | t }}</button>
+      </div>
+      <div class="groups">
+        @for (sv of s.supervisions; track sv.supervisor.id) {
+          <section class="lawms-card group" data-testid="supervision">
+            <h2 class="lawms-person"><lawms-avatar [userId]="sv.supervisor.id" [name]="name(sv.supervisor)" [gender]="sv.supervisor.gender" [photoVersion]="sv.supervisor.photoVersion" [size]="40" [decorative]="true" />{{ name(sv.supervisor) }}</h2>
+            <p class="muted">{{ 'audit.settings.supervisesN' | t: { n: sv.employees.length } }}</p>
+            <span class="chips">@for (e of sv.employees; track e.id) { <span class="lawms-chip lawms-person"><lawms-avatar [userId]="e.id" [name]="name(e)" [gender]="e.gender" [photoVersion]="e.photoVersion" [size]="20" [decorative]="true" />{{ name(e) }}</span> }</span>
+            <div class="row-end">
+              <button mat-button class="danger" type="button" (click)="removeSupervision(sv)">{{ 'audit.settings.removeSupervisor' | t }}</button>
+              <button mat-stroked-button type="button" (click)="editSupervision(sv)">{{ 'common.edit' | t }}</button>
+            </div>
+          </section>
+        } @empty {
+          <p class="muted">{{ 'audit.settings.noSupervisors' | t }}</p>
+        }
+      </div>
+    </mat-tab>
+  </mat-tab-group>
+}

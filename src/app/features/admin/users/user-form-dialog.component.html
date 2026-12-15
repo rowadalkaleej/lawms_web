@@ -21,8 +21,26 @@
           @if (errors()[f]) { <mat-hint class="bad">{{ errors()[f] }}</mat-hint> } @else { <mat-error>{{ 'common.required' | t }}</mat-error> }
         </mat-form-field>
       }
-      <mat-form-field appearance="outline"><mat-label>{{ 'users.form.jobTitleAr' | t }}</mat-label><input matInput dir="rtl" formControlName="jobTitleAr" /></mat-form-field>
-      <mat-form-field appearance="outline"><mat-label>{{ 'users.form.jobTitleEn' | t }}</mat-label><input matInput dir="ltr" formControlName="jobTitleEn" /></mat-form-field>
+      <mat-form-field appearance="outline" class="full"><mat-label>{{ 'users.form.jobTitle' | t }}</mat-label>
+        <mat-select formControlName="jobTitleId" data-testid="job-title-select">
+          @if (currentTitleMissing()) { <mat-option [value]="data.user!.jobTitleId" disabled>{{ language.pick(data.user!.jobTitleAr, data.user!.jobTitleEn) }}</mat-option> }
+          @for (t of titles(); track t.id) { <mat-option [value]="t.id">{{ titleName(t) }}</mat-option> }
+        </mat-select>
+        @if (errors()['jobTitleId']) { <mat-hint class="bad">{{ errors()['jobTitleId'] }}</mat-hint> }
+        @else if (form.controls.jobTitleId.hasError('required')) { <mat-error>{{ 'common.required' | t }}</mat-error> }
+      </mat-form-field>
+      @if (selectedTitle(); as st) {
+        <div class="gives full" data-testid="title-gives">
+          <span>{{ 'users.form.titleGives' | t }}</span>
+          @for (r of st.roles; track r.id) { <span class="lawms-chip">{{ titleName(r) }}</span> } @empty { <span>{{ 'users.form.titleGivesNone' | t }}</span> }
+        </div>
+      }
+      @if (editing && form.controls.jobTitleId.disabled) {
+        <p class="note full">{{ (data.isSelf ? 'users.form.titleSelf' : 'users.form.titleNoPermission') | t }}</p>
+      }
+      @if (preview(); as p) {
+        <div class="full"><lawms-role-change-preview [changes]="[p]" [single]="true" /></div>
+      }
       <mat-form-field appearance="outline"><mat-label>{{ 'users.form.phone' | t }}</mat-label><input matInput dir="ltr" inputmode="tel" formControlName="phoneNumber" />
         @if (errors()['phoneNumber']) { <mat-hint class="bad">{{ errors()['phoneNumber'] }}</mat-hint> }</mat-form-field>
       <mat-form-field appearance="outline"><mat-label>{{ 'users.form.language' | t }}</mat-label>
@@ -39,7 +57,7 @@
       </div>
       @if (!editing) {
         @if (data.canAssignRoles) {
-          <mat-form-field appearance="outline" class="full"><mat-label>{{ 'users.form.roles' | t }}</mat-label>
+          <mat-form-field appearance="outline" class="full"><mat-label>{{ 'users.form.extraRoles' | t }}</mat-label>
             <mat-select formControlName="roleIds" multiple>
               @for (r of data.roles; track r.id) { <mat-option [value]="r.id">{{ roleName(r) }}</mat-option> }
             </mat-select>

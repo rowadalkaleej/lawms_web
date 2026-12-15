@@ -15,7 +15,11 @@ export default defineConfig({
     baseURL: 'http://localhost:4200',
     locale: 'ar-SA',
     trace: 'off',
-    launchOptions: process.env['E2E_CHROMIUM'] ? { executablePath: process.env['E2E_CHROMIUM'] } : {},
+    // A fake camera for "Take photo" (feature 02 revision 1); the permission prompt is answered by the context.
+    launchOptions: {
+      args: ['--use-fake-device-for-media-stream', '--use-fake-ui-for-media-stream'],
+      ...(process.env['E2E_CHROMIUM'] ? { executablePath: process.env['E2E_CHROMIUM'] } : {}),
+    },
   },
   projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'] } }],
   webServer: {

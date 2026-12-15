@@ -3,6 +3,15 @@ import { Injectable, inject } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 import { API_BASE_URL } from '../http/api-base-url';
 
+/** Stored sizes on the API (09-revision §2.4). */
+export type PhotoSize = 96 | 320 | 1080;
+
+/** Smallest stored size that stays sharp at `cssPixels` on this screen. */
+export function photoSizeFor(cssPixels: number, devicePixelRatio = 1): PhotoSize {
+  const px = cssPixels * Math.max(1, devicePixelRatio);
+  return px <= 96 ? 96 : px <= 320 ? 320 : 1080;
+}
+
 /** Most pictures kept as object URLs at once; the oldest is revoked past this. */
 const MAX_ENTRIES = 200;
 
@@ -17,9 +26,12 @@ export class UserPhotoService {
   private readonly base = inject(API_BASE_URL);
   private readonly cache = new Map<string, Promise<string | null>>();
 
-  /** Object URL of the picture, or null when it cannot be loaded (404, network): callers fall back silently. */
-  load(userId: string, version: string): Promise<string | null> {
-    const key = `${userId}:${version}`;
+  /**
+   * Object URL of the picture in the stored size for `size` (96, 320 or 1080; feature 02 revision 1), or null
+   * when it cannot be loaded (404, network): callers fall back silently.
+   */
+  load(userId: string, version: string, size: PhotoSize = 320): Promise<string | null> {
+    const key = `${userId}:${version}:${size}`;
     const hit = this.cache.get(key);
     if (hit) {
       // Re-insert to keep the map in least-recently-used order.
@@ -28,7 +40,7 @@ export class UserPhotoService {
       return hit;
     }
     const request = firstValueFrom(
-      this.http.get(`${this.base}/users/${encodeURIComponent(userId)}/photo`, { params: { v: version }, responseType: 'blob' }),
+      this.http.get(`${this.base}/users/${encodeURIComponent(userId)}/photo`, { params: { v: version, size }, responseType: 'blob' }),
     ).then(
       (blob) => URL.createObjectURL(blob),
       () => {

@@ -3,11 +3,14 @@ import { ChangeDetectionStrategy, Component, ElementRef, computed, inject, viewC
 import { toSignal } from '@angular/core/rxjs-interop';
 import { MatBottomSheet } from '@angular/material/bottom-sheet';
 import { MatButtonModule } from '@angular/material/button';
+import { MatDialog } from '@angular/material/dialog';
 import { MatMenuModule } from '@angular/material/menu';
 import { ActivatedRoute, NavigationEnd, NavigationStart, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { filter, map } from 'rxjs';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { AuthSession } from '../core/auth/auth.session';
+import { AvailabilityDialogComponent, AvailabilityDialogData } from '../core/availability/availability-dialog.component';
+import { SetAvailabilityRequest } from '../core/availability/availability.api';
 import { AuthStore } from '../core/auth/auth.store';
 import { LanguageService } from '../core/i18n/language.service';
 import { TranslatePipe } from '../core/i18n/translate.pipe';
@@ -34,11 +37,12 @@ export class ShellComponent {
   protected readonly language = inject(LanguageService);
   protected readonly viewport = inject(Viewport);
   private readonly sheet = inject(MatBottomSheet);
+  private readonly dialog = inject(MatDialog);
 
   protected readonly user = this.store.user;
   protected readonly initial = this.store.initial;
   protected readonly me = this.store.user;
-  protected readonly nav = computed(() => visibleNav((p) => this.store.has(p)));
+  protected readonly nav = computed(() => visibleNav((p) => this.store.has(p), (this.store.user()?.supervisesCount ?? 0) > 0));
   protected readonly crumbExtra = inject(PageCrumb).extra;
   private readonly url = toSignal(
     this.router.events.pipe(
@@ -98,6 +102,17 @@ export class ShellComponent {
 
   protected openMore(): void {
     this.sheet.open(MoreSheetComponent, { panelClass: 'lawms-more-sheet', autoFocus: 'first-tabbable' });
+  }
+
+  /** "I'm not available" / "I'm available" (06-frontend §3.3). */
+  protected setAvailability(): void {
+    const u = this.user();
+    const ref = this.dialog.open<AvailabilityDialogComponent, AvailabilityDialogData, SetAvailabilityRequest>(AvailabilityDialogComponent, {
+      data: { isAvailable: u?.isAvailable ?? true, availableFrom: u?.availableFrom ?? null }, width: '460px', maxWidth: '96vw',
+    });
+    ref.afterClosed().subscribe((r) => {
+      if (r) this.store.patchUser({ isAvailable: r.isAvailable, availableFrom: r.availableFrom });
+    });
   }
 
   protected logout(): void {

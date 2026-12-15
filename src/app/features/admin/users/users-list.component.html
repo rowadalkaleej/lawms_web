@@ -35,6 +35,23 @@
         </mat-select>
       </mat-form-field>
     }
+    @if (titles().length) {
+      <mat-form-field appearance="outline" class="role-filter" subscriptSizing="dynamic">
+        <mat-label>{{ 'users.colTitle' | t }}</mat-label>
+        <mat-select [value]="jobTitleId()" (selectionChange)="setJobTitle($event.value)" data-testid="title-filter">
+          <mat-option value="">{{ 'users.allTitles' | t }}</mat-option>
+          @for (t of titles(); track t.id) { <mat-option [value]="t.id">{{ roleName(t) }}</mat-option> }
+        </mat-select>
+      </mat-form-field>
+    }
+    <mat-form-field appearance="outline" class="role-filter" subscriptSizing="dynamic">
+      <mat-label>{{ 'availability.status' | t }}</mat-label>
+      <mat-select [value]="availability()" (selectionChange)="setAvailability($event.value)" data-testid="availability-filter">
+        <mat-option value="">{{ 'common.all' | t }}</mat-option>
+        <mat-option value="available">{{ 'availability.available' | t }}</mat-option>
+        <mat-option value="away">{{ 'availability.away' | t }}</mat-option>
+      </mat-select>
+    </mat-form-field>
   </div>
 
   @if (error()) { <div class="lawms-alert error pad" role="alert"><span>{{ error() }}</span></div> }
@@ -51,7 +68,7 @@
             <td><a class="who" [href]="'/admin/users/' + u.id" (click)="openFromLink($event, u.id)">
               <lawms-avatar [userId]="u.id" [name]="name(u)" [gender]="u.gender" [photoVersion]="u.photoVersion" [size]="42" radius="14px" [bg]="avatar(u).bg" [fg]="avatar(u).fg" [decorative]="true" />
               <span><span class="nm">{{ name(u) }}</span><span class="em ltr">{{ u.email }}</span></span></a></td>
-            <td class="muted">{{ title(u) }}</td>
+            <td class="muted">{{ title(u) }}@if (u.isAvailable === false) { <div class="away"><lawms-availability-chip [available]="false" [availableFrom]="u.availableFrom" /></div> }</td>
             <td><span class="chips">@for (r of u.roles; track r.id) { <span class="lawms-chip">{{ roleName(r) }}</span> }</span></td>
             <td><span class="lawms-badge" [class]="statusKey(u)"><span class="dot"></span>{{ 'users.status.' + statusKey(u) | t }}</span></td>
             <td class="muted small">{{ last(u) }}</td>

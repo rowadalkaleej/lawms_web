@@ -81,3 +81,7 @@ main { max-width: 1296px; margin: 0 auto; padding: 16px 28px 40px; outline: none
 }
 .tab span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding: 0 2px; }
 .tab.on { background: var(--lawms-orange); color: var(--lawms-navy-dark); font-weight: 700; }
+
+/* Feature 03: orange dot on the avatar while the user is marked not available. */
+.me, .rail-me, .me-round { position: relative; }
+.away-dot { position: absolute; inset-block-start: 2px; inset-inline-start: 2px; width: 11px; height: 11px; border-radius: 50%; background: var(--lawms-orange); border: 2px solid #fff; pointer-events: none; }

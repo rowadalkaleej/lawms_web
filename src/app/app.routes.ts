@@ -3,7 +3,7 @@ import { authGuard, guestGuard, passwordChangeGuard, permissionGuard } from './c
 import { P } from './core/auth/permissions';
 import { NAV } from './layout/nav';
 
-const BUILT = new Set(['/overview', '/admin/users', '/admin/roles']);
+const BUILT = new Set(['/overview', '/admin/users', '/admin/roles', '/admin/job-titles', '/admin/configuration', '/admin/audit', '/audit/supervised']);
 
 /** Screens of later features: same route and permission as the menu, showing a "coming soon" page (06-frontend §5). */
 const placeholders: Route[] = NAV.flatMap((g) => g.items)
@@ -45,6 +45,35 @@ export const routes: Routes = [
       {
         path: 'admin/roles', canMatch: [permissionGuard], data: { title: 'nav.roles', permissions: [P.roles.read] },
         loadComponent: () => import('./features/admin/roles/roles.component').then((m) => m.RolesComponent),
+      },
+      {
+        path: 'admin/job-titles', canMatch: [permissionGuard], data: { title: 'nav.jobTitles', permissions: [P.jobTitles.read] },
+        loadComponent: () => import('./features/admin/job-titles/job-titles.component').then((m) => m.JobTitlesComponent),
+      },
+      {
+        path: 'admin/job-titles/:id', canMatch: [permissionGuard], data: { title: 'nav.jobTitles', permissions: [P.jobTitles.read] },
+        loadComponent: () => import('./features/admin/job-titles/job-title-detail.component').then((m) => m.JobTitleDetailComponent),
+      },
+      {
+        path: 'admin/configuration', canMatch: [permissionGuard], data: { title: 'nav.configuration', permissions: [P.configuration.manage] },
+        loadComponent: () => import('./features/configuration/configuration.component').then((m) => m.ConfigurationComponent),
+      },
+      {
+        path: 'admin/audit', canMatch: [permissionGuard], data: { title: 'nav.audit', permissions: [P.audit.read] },
+        loadComponent: () => import('./features/audit/audit-log.component').then((m) => m.AuditLogComponent),
+      },
+      {
+        path: 'admin/audit/settings', canMatch: [permissionGuard], data: { title: 'audit.settings.title', permissions: [P.audit.configure] },
+        loadComponent: () => import('./features/audit/audit-settings.component').then((m) => m.AuditSettingsComponent),
+      },
+      {
+        // Any signed-in user: the API shows the entry with audit.read, your own with audit.view_own, or a supervised employee's.
+        path: 'audit/entries/:id', data: { title: 'audit.detail.panelTitle' },
+        loadComponent: () => import('./features/audit/audit-detail.component').then((m) => m.AuditDetailComponent),
+      },
+      {
+        path: 'audit/supervised', data: { title: 'nav.supervised', scope: 'supervised' },
+        loadComponent: () => import('./features/audit/audit-log.component').then((m) => m.AuditLogComponent),
       },
       ...placeholders,
       { path: 'forbidden', data: { title: 'pages.forbiddenTitle', kind: 'forbidden' }, loadComponent: () => import('./shared/status-page.component').then((m) => m.StatusPageComponent) },

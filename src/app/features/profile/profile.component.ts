@@ -23,11 +23,20 @@ import { TranslatePipe } from '../../core/i18n/translate.pipe';
 import { IconComponent } from '../../core/ui/icon.component';
 import { formatDateTime } from '../../core/util/format';
 import { describeUserAgent } from '../../core/util/user-agent';
+import { P } from '../../core/auth/permissions';
+import { AvailabilityChipComponent } from '../../core/availability/availability-chip.component';
+import { AvailabilityDialogComponent, AvailabilityDialogData } from '../../core/availability/availability-dialog.component';
+import { SetAvailabilityRequest } from '../../core/availability/availability.api';
+import { AuditLogComponent } from '../audit/audit-log.component';
+import { CameraDialogComponent } from './photo/camera-dialog.component';
+import { PhotoCrop } from './photo/crop-math';
+import { PHOTO_ACCEPT, checkPhoto } from './photo/image-rules';
+import { PhotoAdjustData, PhotoAdjustDialogComponent } from './photo/photo-adjust-dialog.component';
 
 @Component({
   selector: 'lawms-profile',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [ReactiveFormsModule, RouterLink, MatFormFieldModule, MatInputModule, MatButtonModule, MatButtonToggleModule, MatMenuModule, MatProgressSpinnerModule, TranslatePipe, IconComponent, AvatarComponent],
+  imports: [ReactiveFormsModule, RouterLink, MatFormFieldModule, MatInputModule, MatButtonModule, MatButtonToggleModule, MatMenuModule, MatProgressSpinnerModule, TranslatePipe, IconComponent, AvatarComponent, AvailabilityChipComponent, AuditLogComponent],
   templateUrl: './profile.component.html',
   styleUrl: './profile.component.scss',
 })
@@ -46,6 +55,7 @@ export class ProfileComponent {
     const u = this.user();
     return u ? this.language.pick(`${u.firstNameAr} ${u.lastNameAr}`, `${u.firstNameEn} ${u.lastNameEn}`) : '';
   });
+  protected readonly canSeeOwnActivity = computed(() => this.store.has(P.audit.viewOwn));
   protected readonly roles = computed(() => (this.user()?.roles ?? []).map((r) => this.language.pick(r.nameAr, r.nameEn)).join(' · '));
 
   protected readonly form = new FormGroup({
@@ -97,23 +107,53 @@ export class ProfileComponent {
     }
   }
 
-  /** Quick checks before upload (06-frontend §3); the API checks again and decides (P2, P3). */
+  protected readonly accept = PHOTO_ACCEPT;
+
+  /**
+   * "Take photo" (09-revision §2.1): phones and tablets open their own camera app through the capture input;
+   * computers open the live camera dialog.
+   */
+  protected async takePhoto(cameraInput: HTMLInputElement): Promise<void> {
+    if (window.matchMedia?.('(pointer: coarse)').matches) {
+      cameraInput.click();
+      return;
+    }
+    const ref = this.dialog.open<CameraDialogComponent, void, Blob>(CameraDialogComponent, { width: '440px', maxWidth: '96vw', autoFocus: 'dialog' });
+    const shot = await firstValueFrom(ref.afterClosed());
+    if (shot) await this.adjustAndUpload(shot, 'camera.jpg');
+  }
+
+  /** "Choose from gallery" or the phone camera: one file. */
   protected async onFile(event: Event): Promise<void> {
     const input = event.target as HTMLInputElement;
     const file = input.files?.[0];
     input.value = '';
-    if (!file) return;
-    const problem = photoProblem(file);
-    if (problem) { this.snack.open(this.language.t(problem), undefined, { duration: 5000 }); return; }
+    if (file) await this.adjustAndUpload(file, file.name);
+  }
+
+  /** Browser checks (V1–V5), then the crop editor, then the upload of the original with the chosen square. */
+  private async adjustAndUpload(file: Blob, fileName: string): Promise<void> {
+    const checked = await checkPhoto(file);
+    if (!checked.ok) { this.snack.open(this.language.t(checked.problem), undefined, { duration: 6000 }); return; }
+    let crop: PhotoCrop | undefined;
+    try {
+      const ref = this.dialog.open<PhotoAdjustDialogComponent, PhotoAdjustData, PhotoCrop>(PhotoAdjustDialogComponent, {
+        data: { image: checked.image }, width: '460px', maxWidth: '96vw', autoFocus: 'dialog',
+      });
+      crop = await firstValueFrom(ref.afterClosed());
+    } finally {
+      checked.image.close();
+    }
+    if (!crop) return;
 
     this.uploading.set(true);
     try {
-      const { photoVersion } = await firstValueFrom(this.api.uploadPhoto(file, file.name));
+      const { photoVersion } = await firstValueFrom(this.api.uploadPhoto(file, fileName, crop));
       this.forgetOwnPhotos();
       this.store.patchUser({ photoVersion });
       this.snack.open(this.language.t('profile.photo.updated'), undefined, { duration: 3000 });
     } catch (e) {
-      this.snack.open(errorMessage(this.language, e), undefined, { duration: 5000 });
+      this.snack.open(errorMessage(this.language, e), undefined, { duration: 6000 });
     } finally {
       this.uploading.set(false);
     }
@@ -176,15 +216,15 @@ export class ProfileComponent {
       this.sessionsError.set(errorMessage(this.language, e));
     }
   }
-}
 
-export const PHOTO_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
-export const PHOTO_MAX_BYTES = 2 * 1024 * 1024;
+  protected setAvailability(): void {
+    const u = this.user();
+    const ref = this.dialog.open<AvailabilityDialogComponent, AvailabilityDialogData, SetAvailabilityRequest>(AvailabilityDialogComponent, {
+      data: { isAvailable: u?.isAvailable ?? true, availableFrom: u?.availableFrom ?? null }, width: '460px', maxWidth: '96vw',
+    });
+    ref.afterClosed().subscribe((r) => {
+      if (r) this.store.patchUser({ isAvailable: r.isAvailable, availableFrom: r.availableFrom });
+    });
+  }}
 
-/** The i18n key of what is wrong with a picked file, or null when it may be uploaded. */
-export function photoProblem(file: { type: string; size: number }): string | null {
-  if (!PHOTO_TYPES.includes(file.type)) return 'errors.Photo.UnsupportedType';
-  if (file.size === 0) return 'errors.Photo.Empty';
-  if (file.size > PHOTO_MAX_BYTES) return 'errors.Photo.TooLarge';
-  return null;
-}
+
