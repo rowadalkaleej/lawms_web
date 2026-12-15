@@ -12,11 +12,16 @@ export function checkPassword(value: string, current = ''): PolicyCheck[] {
   return checks;
 }
 
+/**
+ * 1 weak, 2 medium (some rules missing), 3 good (every rule met), 4 strong (every rule met and 14+ characters).
+ * SF-01 Q2: meeting every rule is never shown as "medium".
+ */
 export function strength(value: string): 0 | 1 | 2 | 3 | 4 {
   if (!value) return 0;
-  const passed = checkPassword(value).filter((c) => c.ok).length;
-  const bonus = value.length >= 14 ? 1 : 0;
-  return Math.min(4, Math.max(1, passed - 1 + bonus)) as 1 | 2 | 3 | 4;
+  const checks = checkPassword(value);
+  const passed = checks.filter((c) => c.ok).length;
+  if (passed === checks.length) return value.length >= 14 ? 4 : 3;
+  return passed <= 2 ? 1 : 2;
 }
 
 export function passwordOk(value: string, current = ''): boolean {

@@ -127,7 +127,9 @@
       "step1": "Sign in",
       "step2": "New password",
       "step3": "Workspace",
-      "done": "Password changed."
+      "done": "Password changed.",
+      "match": "Passwords match",
+      "typing": "Keep typing, so far it matches"
     },
     "policy": {
       "length": "At least 10 characters",
@@ -138,7 +140,13 @@
       "medium": "Medium",
       "strong": "Strong",
       "strength": "Password strength: {level}",
-      "symbol": "At least one symbol such as ! or #"
+      "symbol": "At least one symbol such as ! or #",
+      "title": "Password strength",
+      "good": "Good"
+    },
+    "password": {
+      "show": "Show password",
+      "hide": "Hide password"
     }
   },
   "profile": {
