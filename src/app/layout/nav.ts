@@ -56,6 +56,7 @@ export const NAV: NavGroup[] = [
       { route: '/admin/configuration', icon: 'sliders', label: 'nav.configuration', permission: P.configuration.manage },
       { route: '/admin/templates', icon: 'template', label: 'nav.templates', permission: P.reportTemplates.manage },
       { route: '/admin/audit', icon: 'history', label: 'nav.audit', permission: P.audit.read },
+      { route: '/admin/notifications', icon: 'bell', label: 'nav.notificationSettings', anyPermission: [P.notifications.configure, P.notifications.viewDeliveries] },
     ],
   },
 ];

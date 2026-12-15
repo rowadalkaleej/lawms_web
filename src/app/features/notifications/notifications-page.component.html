@@ -1,0 +1,115 @@
+<div class="lawms-page-head">
+  <div>
+    <h1>{{ 'notifications.title' | t }}</h1>
+    @if (!viewport.phone()) { <p>{{ 'notifications.subtitle' | t }}</p> }
+  </div>
+  <div class="head-actions">
+    <button mat-stroked-button type="button" (click)="markAll()" [disabled]="store.unread() === 0" data-testid="page-mark-all-read">
+      <lawms-icon name="checks" [size]="16" class="gap" />{{ 'notifications.markAllRead' | t }}
+    </button>
+    <a mat-stroked-button routerLink="/notifications/preferences" data-testid="page-settings"><lawms-icon name="settings" [size]="16" class="gap" />{{ 'notifications.settings' | t }}</a>
+  </div>
+</div>
+
+@if (escalated().length && !viewport.phone()) {
+  <div class="lawms-alert error banner" role="status" data-testid="page-escalated">
+    <lawms-icon name="alert" [size]="20" />
+    <span>{{ 'notifications.escalatedBanner' | t: { n: escalated().length } }}</span>
+  </div>
+}
+
+<section class="lawms-card main" [class.split]="split()">
+  <div class="list-pane">
+    <div class="tabs" role="tablist" [attr.aria-label]="'notifications.title' | t">
+      <button type="button" role="tab" [attr.aria-selected]="tab() === 'actions'" (click)="setTab('actions')" data-testid="tab-actions">
+        {{ 'notifications.categories.action_required' | t }}
+        @if (store.actionCount()) { <span class="count red">{{ store.actionCount() }}</span> }
+      </button>
+      <button type="button" role="tab" [attr.aria-selected]="tab() === 'all'" (click)="setTab('all')" data-testid="tab-all">{{ 'common.all' | t }}</button>
+      <button type="button" role="tab" [attr.aria-selected]="tab() === 'unread'" (click)="setTab('unread')" data-testid="tab-unread">
+        {{ 'notifications.unread' | t }}
+        @if (store.unread()) { <span class="count">{{ store.unread() }}</span> }
+      </button>
+    </div>
+
+    <div role="tabpanel" class="panel">
+      @if (tab() === 'actions') {
+        @if (store.actions().length) {
+          @if (viewport.phone()) {
+            <lawms-action-list variant="cards" [actions]="store.actions()" class="cards" />
+          } @else {
+            <lawms-action-list variant="rows" [actions]="store.actions()" [selectable]="split()" [selectedId]="selectedAction()?.id ?? null" (selected)="selectAction($event)" />
+          }
+        } @else {
+          <p class="empty" data-testid="actions-empty"><lawms-icon name="check" [size]="30" />{{ 'notifications.emptyActions' | t }}</p>
+        }
+      } @else {
+        @if (!viewport.phone()) {
+          <div class="chips" role="group" [attr.aria-label]="'notifications.filterByCategory' | t">
+            <button type="button" class="chip" [class.on]="!category()" [attr.aria-pressed]="!category()" (click)="setCategory(null)">{{ 'common.all' | t }}</button>
+            @for (c of categories; track c) {
+              <button type="button" class="chip" [class.on]="category() === c" [attr.aria-pressed]="category() === c" (click)="setCategory(c)" [attr.data-category]="c">{{ 'notifications.categories.' + c | t }}</button>
+            }
+          </div>
+        }
+        @if (error()) { <div class="lawms-alert error" role="alert">{{ error() }}</div> }
+        <div class="rows">
+          @for (n of items(); track n.id) {
+            <lawms-notification-row [item]="n" [variant]="viewport.phone() ? 'compact' : 'large'" [tools]="!viewport.phone() && !split()"
+              [selected]="selectedNotification()?.id === n.id" (opened)="open(n)" (toggleRead)="toggleRead($event)" (removed)="remove($event)" />
+          } @empty {
+            @if (!loading()) {
+              <p class="empty" data-testid="list-empty"><lawms-icon name="bell" [size]="30" />{{ (tab() === 'unread' ? 'notifications.emptyUnread' : 'notifications.emptyAll') | t }}</p>
+            }
+          }
+        </div>
+        @if (hasMore()) {
+          <div class="more"><button mat-stroked-button type="button" (click)="loadMore()" [disabled]="loading()" data-testid="load-more">{{ 'notifications.loadMore' | t }}</button></div>
+        }
+      }
+    </div>
+  </div>
+
+  @if (split()) {
+    <!-- Foldables / tablets (design B): the details on the other half of the screen. -->
+    <div class="detail-pane" data-testid="detail-pane" aria-live="polite">
+      @if (selectedAction(); as a) {
+        <div class="detail">
+          <div class="chips-line">
+            <span class="pri" [attr.data-priority]="a.priority">{{ 'notifications.priority.' + a.priority | t }}</span>
+            @if (a.escalated) { <span class="esc"><lawms-icon name="escalate" [size]="13" />{{ 'notifications.escalated' | t }}</span> }
+            <span class="ref">{{ a.reference }}</span>
+          </div>
+          <h2>{{ a.title }}</h2>
+          @if (a.assignedBy; as by) {
+            <div class="person"><lawms-avatar [userId]="by.id" [name]="name(by)" [gender]="by.gender" [photoVersion]="by.photoVersion" [size]="34" [decorative]="true" />
+              {{ 'notifications.assignedBy' | t: { name: name(by) } }}</div>
+          }
+          <dl class="facts">
+            <div><dt>{{ 'notifications.waitingSince' | t }}</dt><dd>{{ waiting(a) }}</dd></div>
+            <div><dt>{{ 'notifications.dueDate' | t }}</dt><dd>{{ a.dueDate ? date(a.dueDate) : '—' }}</dd></div>
+          </dl>
+          <p class="note">{{ 'notifications.actionNote' | t }}</p>
+          <button mat-flat-button class="lawms-cta" type="button" (click)="follow(a.link)" data-testid="detail-open">{{ 'notifications.takeAction' | t }}</button>
+        </div>
+      } @else if (selectedNotification(); as n) {
+        <div class="detail">
+          <div class="chips-line"><span class="cat-label" [attr.data-category]="n.category">{{ 'notifications.categories.' + n.category | t }}</span></div>
+          <h2>{{ n.title }}</h2>
+          @if (n.actor; as by) {
+            <div class="person"><lawms-avatar [userId]="by.id" [name]="name(by)" [gender]="by.gender" [photoVersion]="by.photoVersion" [size]="34" [decorative]="true" />{{ name(by) }}</div>
+          }
+          @if (n.body) { <p class="body">{{ n.body }}</p> }
+          <p class="when">{{ dateTime(n.createdAtUtc) }}</p>
+          <div class="detail-actions">
+            @if (n.link) { <button mat-flat-button class="lawms-cta" type="button" (click)="follow(n.link)" data-testid="detail-open">{{ 'notifications.open' | t }}</button> }
+            <button mat-stroked-button type="button" (click)="toggleRead(n)">{{ (n.isRead ? 'notifications.markUnread' : 'notifications.markRead') | t }}</button>
+            <button mat-button type="button" class="danger" (click)="remove(n)">{{ 'common.delete' | t }}</button>
+          </div>
+        </div>
+      } @else {
+        <p class="empty pick"><lawms-icon name="bell" [size]="30" />{{ 'notifications.pickOne' | t }}</p>
+      }
+    </div>
+  }
+</section>

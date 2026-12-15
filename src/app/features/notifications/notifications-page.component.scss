@@ -1,0 +1,54 @@
+:host { display: flex; flex-direction: column; gap: 16px; }
+.gap { margin-inline-end: 6px; }
+.head-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+.banner { align-items: center; }
+.main { overflow: hidden; }
+.list-pane { min-width: 0; }
+.tabs { display: flex; gap: 22px; padding: 0 20px; border-bottom: 1px solid var(--lawms-line); overflow-x: auto; }
+.tabs button { all: unset; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; height: 48px; padding: 0 4px; font-size: 15px; color: var(--lawms-muted);
+  border-bottom: 3px solid transparent; white-space: nowrap; }
+.tabs button[aria-selected=true] { color: var(--lawms-navy); font-weight: 700; border-bottom-color: var(--lawms-orange); }
+.tabs button:focus-visible { outline: 3px solid var(--lawms-sky); }
+.count { min-width: 20px; height: 20px; padding: 0 6px; box-sizing: border-box; border-radius: 999px; background: var(--lawms-tint); color: var(--lawms-navy);
+  font-size: 12px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; }
+.count.red { background: #b3261e; color: #fff; }
+.chips { display: flex; gap: 8px; flex-wrap: wrap; padding: 14px 20px; }
+.chip { all: unset; cursor: pointer; height: 34px; padding: 0 14px; border-radius: 999px; border: 1px solid #b8c4dd; color: var(--lawms-ink); font-size: 14px; display: inline-flex; align-items: center; }
+.chip.on { background: var(--lawms-navy); border-color: var(--lawms-navy); color: #fff; }
+.chip:focus-visible { outline: 3px solid var(--lawms-sky); }
+.rows { border-top: 1px solid var(--lawms-line); }
+.empty { display: flex; flex-direction: column; align-items: center; gap: 10px; color: var(--lawms-muted); padding: 48px 16px; margin: 0; font-size: 15px; text-align: center; }
+.more { display: flex; justify-content: center; padding: 14px; }
+.panel .lawms-alert { margin: 0 20px 12px; }
+
+/* Foldables and tablets (design B): two panes split in the middle of the screen. */
+.main.split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); min-height: calc(100vh - 220px); }
+.split .list-pane { border-inline-end: 1px solid var(--lawms-line); }
+.split .tabs { padding: 0 14px; gap: 16px; }
+.detail-pane { background: #f6f9fe; }
+.detail { padding: 22px; display: flex; flex-direction: column; gap: 12px; }
+.detail h2 { margin: 0; font-size: 21px; color: var(--lawms-ink); }
+.chips-line { display: flex; gap: 8px; align-items: center; }
+.ref { margin-inline-start: auto; font-size: 13px; color: var(--lawms-muted); }
+.person { display: flex; gap: 10px; align-items: center; font-size: 14px; color: var(--lawms-muted); }
+.facts { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 0; padding: 14px 16px; border-radius: 14px; background: #fff; }
+.facts dt { font-size: 12.5px; color: var(--lawms-muted); }
+.facts dd { margin: 0; font-weight: 700; }
+.note, .body { margin: 0; font-size: 14.5px; line-height: 1.6; }
+.when { margin: 0; font-size: 13px; color: var(--lawms-muted); }
+.detail-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+.danger { color: var(--lawms-red-text); }
+.pri { font-size: 12px; font-weight: 700; padding: 2px 9px; border-radius: 999px; }
+.pri[data-priority=urgent] { background: #fdecea; color: #b3261e; }
+.pri[data-priority=high] { background: #feebdb; color: #8a4300; }
+.pri[data-priority=medium] { background: var(--lawms-tint); color: var(--lawms-navy); }
+.pri[data-priority=low] { background: #eef1f6; color: var(--lawms-muted); }
+.esc { display: inline-flex; align-items: center; gap: 3px; font-size: 11.5px; font-weight: 500; padding: 2px 8px; border-radius: 999px; background: #b3261e; color: #fff; }
+.cat-label { font-size: 12px; font-weight: 500; padding: 2px 9px; border-radius: 999px; background: var(--lawms-tint); color: var(--lawms-navy); }
+
+/* Phones (design C): no card frame, action cards on the page background. */
+:host-context(.is-phone) .main { background: transparent; box-shadow: none; border-radius: 0; overflow: visible; }
+:host-context(.is-phone) .tabs { padding: 0; }
+:host-context(.is-phone) .cards { margin-top: 12px; }
+:host-context(.is-phone) .rows { border-top: 0; margin-top: 10px; border-radius: 16px; overflow: hidden; box-shadow: var(--lawms-shadow); }
+:host-context(.is-phone) .head-actions .mat-mdc-button-base { min-width: 0; }

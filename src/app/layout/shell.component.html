@@ -53,6 +53,7 @@
         <header class="ptop">
           <a routerLink="/overview" class="pbrand"><lawms-logo [size]="38" color="#264089" [label]="'app.name' | t" /></a>
           <span class="ptitle">{{ crumbExtra() || ('app.name' | t) }}</span>
+          <lawms-notification-bell />
           <button type="button" class="round" (click)="language.toggle()" [attr.aria-label]="'app.switchLang' | t">{{ 'app.switchLangShort' | t }}</button>
           <button type="button" class="round me-round" [matMenuTriggerFor]="userMenu" data-testid="user-menu" [attr.aria-label]="'userMenu.open' | t">
             <lawms-avatar [userId]="me()?.id" [name]="displayName()" [gender]="me()?.gender" [photoVersion]="me()?.photoVersion" [size]="40" [decorative]="true" />@if (me()?.isAvailable === false) { <span class="away-dot" data-testid="away-dot" [attr.title]="'availability.away' | t"></span> }
@@ -76,10 +77,19 @@
           <button mat-stroked-button class="lang" type="button" (click)="language.toggle()" [attr.aria-label]="'app.switchLang' | t">
             <lawms-icon name="globe" [size]="16" /> {{ 'app.switchLangShort' | t }}
           </button>
+          <lawms-notification-bell />
           <img class="school" src="/brand/rais-logo-blue.png" [alt]="'app.school' | t" width="42" height="42" />
         </header>
       }
       <main id="main" tabindex="-1">
+        @if (escalatedBanner()) {
+          <div class="lawms-alert error escalated" role="status" data-testid="escalated-banner">
+            <lawms-icon name="alert" [size]="20" />
+            <span class="grow">{{ escalatedBanner() }}</span>
+            <a mat-stroked-button routerLink="/notifications" [queryParams]="{ tab: 'actions' }" (click)="dismissEscalated()">{{ 'notifications.show' | t }}</a>
+            <button mat-icon-button type="button" (click)="dismissEscalated()" [attr.aria-label]="'common.close' | t"><lawms-icon name="x" [size]="18" /></button>
+          </div>
+        }
         <router-outlet />
       </main>
     </div>

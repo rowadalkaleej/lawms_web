@@ -97,6 +97,10 @@ test.describe('identity & access', () => {
     await Promise.all([a.reload(), b.reload()]);
     await expect(a).toHaveURL(/\/overview/);
     await expect(b).toHaveURL(/\/admin\/roles/);
+    // The URL is the same before and after a reload: wait until both tabs finished restoring the session,
+    // or the next navigation aborts a refresh the API already rotated (the cookie never arrives → reuse).
+    await expect(a.getByTestId('user-menu')).toBeVisible();
+    await expect(b.getByTestId('user-menu')).toBeVisible();
     await b.goto('/profile');
     await expect(b.getByTestId('session-row').first()).toBeVisible();
     await context.close();

@@ -175,5 +175,14 @@
         }
       </div>
     </mat-tab>
+
+    @if (canManageNotifications()) {
+      <mat-tab [label]="'notifications.title' | t">
+        <ng-template matTabContent>
+          <div class="lawms-alert info notif-banner">{{ 'notifications.preferences.editingFor' | t: { name: name() } }}</div>
+          <lawms-notification-preferences [userId]="id()" />
+        </ng-template>
+      </mat-tab>
+    }
   </mat-tab-group>
 }

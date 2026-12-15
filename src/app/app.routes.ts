@@ -3,7 +3,7 @@ import { authGuard, guestGuard, passwordChangeGuard, permissionGuard } from './c
 import { P } from './core/auth/permissions';
 import { NAV } from './layout/nav';
 
-const BUILT = new Set(['/overview', '/admin/users', '/admin/roles', '/admin/job-titles', '/admin/configuration', '/admin/audit', '/audit/supervised']);
+const BUILT = new Set(['/overview', '/admin/users', '/admin/roles', '/admin/job-titles', '/admin/configuration', '/admin/audit', '/audit/supervised', '/admin/notifications']);
 
 /** Screens of later features: same route and permission as the menu, showing a "coming soon" page (06-frontend §5). */
 const placeholders: Route[] = NAV.flatMap((g) => g.items)
@@ -74,6 +74,19 @@ export const routes: Routes = [
       {
         path: 'audit/supervised', data: { title: 'nav.supervised', scope: 'supervised' },
         loadComponent: () => import('./features/audit/audit-log.component').then((m) => m.AuditLogComponent),
+      },
+      {
+        path: 'notifications', data: { title: 'notifications.title' },
+        loadComponent: () => import('./features/notifications/notifications-page.component').then((m) => m.NotificationsPageComponent),
+      },
+      {
+        path: 'notifications/preferences', data: { title: 'notifications.preferences.title' },
+        loadComponent: () => import('./features/notifications/preferences/my-preferences.page').then((m) => m.MyPreferencesPage),
+      },
+      {
+        path: 'admin/notifications', canMatch: [permissionGuard],
+        data: { title: 'nav.notificationSettings', anyPermissions: [P.notifications.configure, P.notifications.viewDeliveries] },
+        loadComponent: () => import('./features/admin/notifications/notification-settings.component').then((m) => m.NotificationSettingsComponent),
       },
       ...placeholders,
       { path: 'forbidden', data: { title: 'pages.forbiddenTitle', kind: 'forbidden' }, loadComponent: () => import('./shared/status-page.component').then((m) => m.StatusPageComponent) },

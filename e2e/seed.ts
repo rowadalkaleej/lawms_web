@@ -25,7 +25,20 @@ export const USERS = {
   titleAdmin: { email: 'titles@e2e.test', en: ['Test', 'Titles'], ar: ['اختبار', 'المسميات'], gender: 1 },
   /** Audited by the supervisor (its own account: the viewer signs in often in the other tests). */
   supervised: { email: 'supervised@e2e.test', en: ['Test', 'Supervised'], ar: ['اختبار', 'المتابَع'], gender: 2 },
+  /** Feature 04: receives notifications and has items waiting for action; changes their own password. */
+  notified: { email: 'notified@e2e.test', en: ['Test', 'Notified'], ar: ['اختبار', 'المُبلَّغ'], gender: 1 },
+  /** Feature 04: second receiver (roles changed by an admin, phone view). */
+  notified2: { email: 'notified2@e2e.test', en: ['Test', 'Receiver'], ar: ['اختبار', 'المستلم'], gender: 2 },
+  /** Feature 04: changes the notification settings (defaults, locks, reminders, working time). */
+  notifAdmin: { email: 'notif.admin@e2e.test', en: ['Test', 'Notify'], ar: ['اختبار', 'الإشعارات'], gender: 1 },
 } as const;
+
+/** Items waiting for the notified user's action (no module creates them yet, so the test data does). */
+function pendingAction(email: string, ref: string, en: string, ar: string, priority: string, link: string, hoursAgo: number, escalation: number): string {
+  return `INSERT INTO lawms.pending_actions (id, kind, subject_id, reference, title_en, title_ar, link, assignee_user_id, priority, opened_at_utc, reminder_count, escalation_level)
+    SELECT '${randomUUID()}', 'e2e', ${q(ref)}, ${q(ref)}, ${q(en)}, ${q(ar)}, ${q(link)}, id, ${q(priority)}, now() - interval '${hoursAgo} hours', ${escalation}, ${escalation}
+    FROM lawms.users WHERE email = ${q(email)};`;
+}
 
 /** ASP.NET Core Identity v3 hash: PBKDF2-HMAC-SHA512, 100,000 iterations, 16-byte salt, 32-byte subkey. */
 function identityHash(password: string): string {
@@ -73,7 +86,10 @@ export function seed(): void {
   const sql = [
     'BEGIN;',
     // Feature 03 tables that point at users / roles. Job titles and list values stay (tests use unique names).
-    'TRUNCATE lawms.user_availability, lawms.audit_supervisions, lawms.audit_event_recipients, lawms.audit_event_settings, lawms.audit_alerts, lawms.audit_retention;',
+    'TRUNCATE lawms.user_availability, lawms.audit_supervisions, lawms.audit_event_recipients, lawms.audit_event_settings, lawms.audit_retention;',
+    // Feature 04: notifications, preferences and the organisation's notification settings.
+    'TRUNCATE lawms.notifications, lawms.notification_events, lawms.email_deliveries, lawms.pending_actions, lawms.user_notification_preferences, lawms.user_notification_settings,'
+      + ' lawms.notification_type_settings, lawms.action_reminder_policies, lawms.working_time_settings, lawms.non_working_days;',
     'UPDATE lawms.job_titles SET is_active = true;',
     'TRUNCATE lawms.user_permission_overrides, lawms.user_sessions, lawms.refresh_tokens, lawms.user_roles, lawms.role_claims, lawms.user_claims, lawms.user_tokens, lawms.user_logins, lawms.audit_logs, lawms.users, lawms.roles CASCADE;',
     admin.sql,
@@ -91,6 +107,11 @@ export function seed(): void {
     user(USERS.configAdmin, [admin.id], false),
     user(USERS.titleAdmin, [admin.id], false),
     user(USERS.supervised, [viewer.id], false),
+    user(USERS.notified, [viewer.id], false),
+    user(USERS.notified2, [viewer.id], false),
+    user(USERS.notifAdmin, [admin.id], false),
+    pendingAction(USERS.notified.email, 'TSK-118', 'Review the supply contract', 'مراجعة عقد التوريد', 'urgent', '/profile', 30, 1),
+    pendingAction(USERS.notified.email, 'WI-2026-041', 'Reply to the ministry letter', 'الرد على مراسلة الوزارة', 'high', '/overview', 20, 0),
     'COMMIT;',
   ].join('\n');
   execFileSync('psql', [db, '-v', 'ON_ERROR_STOP=1', '-q'], { input: sql, stdio: ['pipe', 'inherit', 'inherit'] });
