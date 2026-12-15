@@ -13,12 +13,14 @@
             <lawms-icon name="camera" [size]="20" />
           </button>
           <mat-menu #photoMenu="matMenu" xPosition="before">
-            <button mat-menu-item type="button" (click)="fileInput.click()" data-testid="photo-upload"><lawms-icon name="upload" [size]="18" class="gap" />{{ 'profile.photo.upload' | t }}</button>
+            <button mat-menu-item type="button" (click)="takePhoto(cameraInput)" data-testid="photo-take"><lawms-icon name="camera" [size]="18" class="gap" />{{ 'profile.photo.take' | t }}</button>
+            <button mat-menu-item type="button" (click)="fileInput.click()" data-testid="photo-choose"><lawms-icon name="image" [size]="18" class="gap" />{{ 'profile.photo.choose' | t }}</button>
             @if (user()?.photoVersion) {
               <button mat-menu-item type="button" class="menu-danger" (click)="removePhoto()" data-testid="photo-remove"><lawms-icon name="trash" [size]="18" class="gap" />{{ 'profile.photo.remove' | t }}</button>
             }
           </mat-menu>
-          <input #fileInput type="file" class="visually-hidden" tabindex="-1" aria-hidden="true" accept="image/jpeg,image/png,image/webp" (change)="onFile($event)" data-testid="photo-input" />
+          <input #fileInput type="file" class="visually-hidden" tabindex="-1" aria-hidden="true" [accept]="accept" (change)="onFile($event)" data-testid="photo-input" />
+          <input #cameraInput type="file" class="visually-hidden" tabindex="-1" aria-hidden="true" accept="image/*" capture="user" (change)="onFile($event)" data-testid="photo-camera-input" />
         </div>
         <div><strong>{{ name() }}</strong><span class="ltr email">{{ user()?.email }}</span><span>{{ roles() }}</span><span class="hint">{{ 'profile.photo.hint' | t }}</span></div>
       </div>

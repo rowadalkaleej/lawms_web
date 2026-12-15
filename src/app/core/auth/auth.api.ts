@@ -68,9 +68,11 @@ export class AuthApi {
   }
 
   /** Upload or replace your picture (feature 02, 05-api). */
-  uploadPhoto(file: Blob, fileName = 'photo'): Observable<{ photoVersion: string }> {
+  /** The original picture plus the square chosen in the crop editor (feature 02 revision 1); the API cuts and encodes it. */
+  uploadPhoto(file: Blob, fileName = 'photo', crop?: { x: number; y: number; size: number; rotate: number }): Observable<{ photoVersion: string }> {
     const body = new FormData();
     body.append('file', file, fileName);
+    if (crop) body.append('crop', JSON.stringify(crop));
     return this.http.put<{ photoVersion: string }>(`${this.base}/me/photo`, body);
   }
 

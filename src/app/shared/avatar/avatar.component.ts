@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, effect, inject, input, signal } from '@angular/core';
-import { UserPhotoService } from '../../core/avatar/user-photo.service';
+import { UserPhotoService, photoSizeFor } from '../../core/avatar/user-photo.service';
 
 export type Gender = 'male' | 'female';
 
@@ -68,11 +68,12 @@ export class AvatarComponent {
     effect((onCleanup) => {
       const id = this.userId();
       const version = this.photoVersion();
+      const size = photoSizeFor(this.size(), typeof window === 'undefined' ? 1 : window.devicePixelRatio);
       this.photoUrl.set(null);
       if (!id || !version) return;
       let live = true;
       onCleanup(() => (live = false));
-      void this.photos.load(id, version).then((url) => {
+      void this.photos.load(id, version, size).then((url) => {
         if (live) this.photoUrl.set(url);
       });
     });

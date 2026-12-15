@@ -163,13 +163,27 @@
     "roles": "Roles",
     "photo": {
       "change": "Change profile picture",
-      "upload": "Upload a new picture",
       "remove": "Remove picture",
-      "hint": "JPG, PNG or WebP, up to 2 MB.",
+      "hint": "Take a photo or choose one: JPG, PNG or WebP, up to 10 MB, at least 320 × 320 pixels.",
       "updated": "Picture updated.",
       "removed": "Picture removed.",
       "removeTitle": "Remove your profile picture?",
-      "removeBody": "The default picture will show instead."
+      "removeBody": "The default picture will show instead.",
+      "take": "Take photo",
+      "choose": "Choose from gallery",
+      "adjustTitle": "Adjust photo",
+      "adjustHelp": "Drag to move the photo inside the circle. Zoom with the slider, the mouse wheel or two fingers.",
+      "zoom": "Zoom",
+      "rotate": "Rotate",
+      "preview": "Preview",
+      "save": "Save photo",
+      "cameraTitle": "Take photo",
+      "capture": "Capture",
+      "retake": "Retake",
+      "usePhoto": "Use photo",
+      "cameraBlocked": "Camera access was blocked. Allow the camera in the browser settings, or choose a photo from the gallery.",
+      "cameraNone": "No camera is available. Choose a photo from the gallery instead.",
+      "cameraFailed": "The camera could not be started. Try again or choose a photo from the gallery."
     }
   },
   "users": {
@@ -378,11 +392,14 @@
     },
     "Photo": {
       "Empty": "No picture was chosen.",
-      "TooLarge": "The picture is larger than 2 MB.",
-      "UnsupportedType": "This file type is not supported. Use JPG, PNG or WebP.",
-      "DimensionsOutOfRange": "The picture must be between 128 and 6000 pixels wide and high.",
+      "TooLarge": "The picture is larger than 10 MB.",
+      "UnsupportedType": "Use a JPG, PNG or WebP image.",
+      "DimensionsOutOfRange": "The picture is too large in pixels (at most 8000 × 8000 and 40 megapixels).",
       "Corrupt": "The picture could not be read.",
-      "NotFound": "No picture."
+      "NotFound": "No picture.",
+      "TooSmall": "The picture is too small. Use one at least 320 × 320 pixels.",
+      "Animated": "Animated pictures are not supported.",
+      "InvalidCrop": "Adjust the photo again."
     },
     "JobTitle": {
       "NotFound": "The job title was not found.",

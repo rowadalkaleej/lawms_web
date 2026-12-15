@@ -50,7 +50,7 @@ describe('AvatarComponent', () => {
   it('shows the uploaded photo when it loads', async () => {
     load.mockResolvedValue('blob:photo');
     const { host } = await render((h) => { h.gender.set('female'); h.version.set('v1'); });
-    expect(load).toHaveBeenCalledWith('u1', 'v1');
+    expect(load).toHaveBeenCalledWith('u1', 'v1', 96);
     expect(host.dataset['avatar']).toBe('photo');
     expect(host.querySelector('img')?.getAttribute('src')).toBe('blob:photo');
   });
