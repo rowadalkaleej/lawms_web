@@ -1,0 +1,130 @@
+<div class="lawms-page-head">
+  <div><h1>{{ 'tasks.title' | t }}</h1><p>{{ 'tasks.subtitle' | t }}</p></div>
+  @if (!viewport.phone()) {
+    <div class="head-actions">
+      <lawms-task-views active="list" />
+      @if (canCreate()) {
+        <button mat-flat-button class="lawms-cta" type="button" (click)="create()" data-testid="new-task"><lawms-icon name="plus" [size]="18" class="gap" />{{ 'tasks.new' | t }}</button>
+      }
+    </div>
+  }
+</div>
+@if (viewport.phone()) { <lawms-task-views active="list" [segmented]="true" class="phone-views" /> }
+
+<section class="lawms-card list-card">
+  <nav class="tabs" role="tablist" [attr.aria-label]="'tasks.title' | t">
+    @for (s of scopes(); track s) {
+      <button type="button" role="tab" class="tab" [class.on]="query().scope === s" [attr.aria-selected]="query().scope === s" (click)="setScope(s)" [attr.data-testid]="'scope-' + s">
+        {{ 'tasks.scopes.' + s | t }}@if (count(s) !== null) { <span class="n" [attr.data-testid]="'count-' + s">{{ count(s) }}</span> }
+      </button>
+    }
+  </nav>
+
+  <div class="toolbar">
+    <label class="search">
+      <lawms-icon name="search" [size]="18" /><span class="visually-hidden">{{ 'common.search' | t }}</span>
+      <input type="search" [placeholder]="'tasks.searchPlaceholder' | t" [ngModel]="searchText()" (ngModelChange)="onSearch($event)" maxlength="100" data-testid="task-search" />
+    </label>
+    <button type="button" class="fbtn" [class.on]="showFilters() || filters() > 0" (click)="showFilters.set(!showFilters())" [attr.aria-expanded]="showFilters()" data-testid="task-filters">
+      <lawms-icon name="filter" [size]="16" />{{ 'tasks.filters.title' | t }}@if (filters()) { <span class="n">{{ filters() }}</span> }
+    </button>
+    <button type="button" class="fbtn" [matMenuTriggerFor]="sortMenu"><lawms-icon name="down" [size]="16" />{{ 'tasks.sort.' + (query().sort ?? 'due') | t }}</button>
+    <mat-menu #sortMenu="matMenu">
+      @for (s of ['due', '-due', 'priority', '-updated', 'reference']; track s) { <button mat-menu-item type="button" (click)="setSort($any(s))">{{ 'tasks.sort.' + s | t }}</button> }
+    </mat-menu>
+  </div>
+
+  @if (showFilters()) {
+    <div class="filters" data-testid="task-filter-panel">
+      <mat-form-field appearance="outline" subscriptSizing="dynamic">
+        <mat-label>{{ 'tasks.fields.status' | t }}</mat-label>
+        <mat-select multiple [value]="query().status" (selectionChange)="setFilter('status', $event.value)" data-testid="filter-status">
+          @for (s of STATUSES; track s) { <mat-option [value]="s">{{ 'tasks.status.' + s | t }}</mat-option> }
+        </mat-select>
+      </mat-form-field>
+      <mat-form-field appearance="outline" subscriptSizing="dynamic">
+        <mat-label>{{ 'tasks.fields.priority' | t }}</mat-label>
+        <mat-select multiple [value]="query().priority" (selectionChange)="setFilter('priority', $event.value)">
+          @for (p of PRIORITIES; track p) { <mat-option [value]="p">{{ 'workItems.priority.' + p | t }}</mat-option> }
+        </mat-select>
+      </mat-form-field>
+      <mat-form-field appearance="outline" subscriptSizing="dynamic">
+        <mat-label>{{ 'tasks.fields.type' | t }}</mat-label>
+        <mat-select multiple [value]="query().typeId" (selectionChange)="setFilter('typeId', $event.value)">
+          @for (c of store.meta()?.types ?? []; track c.id) { <mat-option [value]="c.id">{{ language.pick(c.nameAr, c.nameEn) }}</mat-option> }
+        </mat-select>
+      </mat-form-field>
+      <label class="date"><span>{{ 'tasks.filters.dueFrom' | t }}</span><input type="date" [value]="query().dueFrom ?? ''" (change)="setFilter('dueFrom', $any($event.target).value || undefined)" /></label>
+      <label class="date"><span>{{ 'tasks.filters.dueTo' | t }}</span><input type="date" [value]="query().dueTo ?? ''" (change)="setFilter('dueTo', $any($event.target).value || undefined)" /></label>
+      <label class="check"><input type="checkbox" [checked]="!!query().noDueDate" (change)="setFilter('noDueDate', $any($event.target).checked || undefined)" />{{ 'tasks.filters.noDueDate' | t }}</label>
+      <label class="check"><input type="checkbox" [checked]="!!query().archived" (change)="setFilter('archived', $any($event.target).checked || undefined)" data-testid="filter-archived" />{{ 'tasks.filters.archived' | t }}</label>
+      @if (filters()) { <button mat-button type="button" (click)="clearFilters()">{{ 'tasks.filters.clear' | t }}</button> }
+    </div>
+  }
+
+  @if (error()) { <div class="lawms-alert error pad" role="alert"><span>{{ error() }}</span></div> }
+
+  @if (viewport.phone()) {
+    <div class="groups" [attr.aria-busy]="loading()">
+      @for (g of groups(); track g.key) {
+        <h2 class="gh" [class]="'g-' + g.key">{{ 'tasks.groups.' + g.key | t }} <span>{{ g.items.length }}</span></h2>
+        <ul class="cards">
+          @for (t of g.items; track t.id) {
+            <li>
+              <a class="tcard" [class.selected]="isOpen(t.reference)" [href]="'/tasks/' + t.reference" (click)="openFromLink($event, t)" data-testid="task-row">
+                <span class="top"><span class="ref ltr">{{ t.reference }}</span><lawms-task-status [status]="t.status" /></span>
+                <strong class="ttl">{{ t.title }}</strong>
+                <span class="meta"><lawms-wi-person [user]="t.assignee" [size]="24" /><lawms-task-progress [p]="t.checklist" />
+                  @if (t.dueDate) { <lawms-wi-due [date]="t.dueDate" [overdue]="t.overdue" /> }</span>
+              </a>
+            </li>
+          }
+        </ul>
+      } @empty {
+        @if (!loading()) { <p class="empty" data-testid="task-empty">{{ (filters() || query().q ? 'tasks.emptyFiltered' : 'tasks.empty.' + query().scope) | t }}</p> }
+      }
+    </div>
+  } @else {
+    <div class="scroll">
+      <table [attr.aria-busy]="loading()">
+        <thead><tr>
+          <th scope="col">{{ 'tasks.fields.reference' | t }}</th><th scope="col">{{ 'tasks.fields.title' | t }}</th>
+          <th scope="col">{{ 'tasks.fields.status' | t }}</th><th scope="col">{{ 'tasks.fields.priority' | t }}</th>
+          <th scope="col">{{ 'tasks.fields.assignee' | t }}</th><th scope="col">{{ 'tasks.fields.dueDate' | t }}</th>
+          <th scope="col">{{ 'tasks.fields.checklist' | t }}</th>
+        </tr></thead>
+        <tbody>
+          @for (t of result()?.items ?? []; track t.id) {
+            <tr data-testid="task-row" [class.selected]="isOpen(t.reference)">
+              <td class="ref ltr">{{ t.reference }}</td>
+              <td class="ttl-cell">
+                <a class="ttl" [href]="'/tasks/' + t.reference" (click)="openFromLink($event, t)">{{ t.title }}</a>
+                <span class="sub">
+                  <lawms-task-item [reference]="t.workItem?.reference" />
+                  <lawms-wi-level [level]="$any(t.confidentiality)" [quiet]="true" />
+                  <span class="muted">{{ typeName(t) }}</span>
+                  @if (t.recurring) { <span class="ico" [title]="'tasks.recurring' | t"><lawms-icon name="refresh" [size]="14" /></span> }
+                  @if (t.openSubtasks) { <span class="muted">{{ 'tasks.openSubtasks' | t: { n: t.openSubtasks } }}</span> }
+                  @if (t.releaseAt && t.status === 'scheduled') { <span class="muted">{{ 'tasks.hiddenUntilStart' | t }}</span> }
+                  @if (t.isArchived) { <span class="wi-chip"><lawms-icon name="archive" [size]="13" />{{ 'tasks.archived' | t }}</span> }
+                </span>
+              </td>
+              <td><lawms-task-status [status]="t.status" /></td>
+              <td><lawms-wi-priority [priority]="t.priority" /></td>
+              <td>@if (t.assignee) { <lawms-wi-person [user]="t.assignee" [size]="28" /> } @else { <span class="muted">{{ 'tasks.unassigned' | t }}</span> }</td>
+              <td>@if (t.dueDate) { <lawms-wi-due [date]="t.dueDate" [overdue]="t.overdue" /> } @else { <span class="muted">—</span> }</td>
+              <td class="pg"><lawms-task-progress [p]="t.checklist" /></td>
+            </tr>
+          } @empty {
+            @if (!loading()) { <tr><td colspan="7" class="empty" data-testid="task-empty">{{ (filters() || query().q ? 'tasks.emptyFiltered' : 'tasks.empty.' + query().scope) | t }}</td></tr> }
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+  <mat-paginator [length]="result()?.totalCount ?? 0" [pageIndex]="query().page - 1" [pageSize]="query().pageSize" [pageSizeOptions]="[10, 25, 50, 100]" (page)="onPage($event)" [hidePageSize]="viewport.phone()" />
+</section>
+
+@if (canCreate() && viewport.phone()) {
+  <button mat-fab class="fab" type="button" (click)="create()" [attr.aria-label]="'tasks.new' | t" data-testid="new-task"><lawms-icon name="plus" [size]="24" /></button>
+}

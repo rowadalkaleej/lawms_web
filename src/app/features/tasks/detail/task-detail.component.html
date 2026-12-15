@@ -1,0 +1,185 @@
+@if (task(); as t) {
+  <header class="head">
+    @if (!inPanel()) { <a class="back" routerLink="/tasks"><lawms-icon name="arrow" [size]="15" class="flip" />{{ 'tasks.title' | t }}</a> }
+    <div class="title-row">
+      <div class="tt">
+        <span class="ref ltr" data-testid="task-reference">{{ t.reference }}@if (t.parent) { · <a href="#" (click)="$event.preventDefault(); openSubtask(t.parent.reference)">{{ 'tasks.parentOf' | t: { ref: t.parent.reference } }}</a>}</span>
+        @if (inPanel()) { <h3 class="h" data-testid="task-heading">{{ t.title }}</h3> } @else { <h1 class="h" data-testid="task-heading">{{ t.title }}</h1> }
+        <div class="wi-chips">
+          <lawms-task-status [status]="t.status" /><lawms-wi-priority [priority]="t.priority" />
+          @if (t.workItem) { <a class="wi-chip item ltr" [routerLink]="['/work-items', t.workItem.reference]"><lawms-icon name="briefcase" [size]="13" />{{ t.workItem.reference }}</a> }
+          @else { <lawms-task-item /> }
+          <lawms-wi-level [level]="$any(t.confidentiality)" [quiet]="true" />
+          <span class="wi-chip">{{ typeName(t) }}</span>
+          @if (t.series) { <span class="wi-chip"><lawms-icon name="refresh" [size]="13" />{{ 'tasks.recurring' | t }}</span> }
+          @if (t.archive) { <span class="wi-chip"><lawms-icon name="archive" [size]="13" />{{ 'tasks.archived' | t }}</span> }
+        </div>
+      </div>
+      @if (!inPanel()) { <ng-container *ngTemplateOutlet="actionsTpl" /> }
+    </div>
+    @if (inPanel()) { <ng-container *ngTemplateOutlet="actionsTpl" /> }
+  </header>
+
+  <ng-template #actionsTpl>
+    <div class="actions" data-testid="task-actions">
+      @if (primary(); as p) {
+        <button mat-flat-button class="lawms-cta" type="button" [disabled]="busy()" (click)="run(p)" [attr.data-testid]="'action-' + p"><lawms-icon [name]="icon(p)" [size]="16" class="gap" />{{ 'tasks.actions.' + p | t }}</button>
+      }
+      @for (a of secondary(); track a) {
+        <button mat-stroked-button type="button" [disabled]="busy()" (click)="run(a)" [attr.data-testid]="'action-' + a"><lawms-icon [name]="icon(a)" [size]="16" class="gap" />{{ 'tasks.actions.' + a | t }}</button>
+      }
+      @if (more().length) {
+        <button mat-stroked-button type="button" [matMenuTriggerFor]="moreMenu" data-testid="action-more"><lawms-icon name="more" [size]="16" class="gap" />{{ 'common.more' | t }}</button>
+        <mat-menu #moreMenu="matMenu">
+          @for (a of more(); track a) {
+            <button mat-menu-item type="button" (click)="run(a)" [class.danger]="a === 'delete' || a === 'cancel'" [attr.data-testid]="'action-' + a"><lawms-icon [name]="icon(a)" [size]="16" class="gap" />{{ 'tasks.actions.' + a | t }}</button>
+          }
+        </mat-menu>
+      }
+    </div>
+  </ng-template>
+
+  <div class="banners">
+    @if (stale()) {
+      <div class="lawms-alert warn" role="alert"><lawms-icon name="refresh" [size]="16" /><span class="grow">{{ 'errors.Task.Concurrency' | t }}</span><button mat-button type="button" (click)="load()">{{ 'workItems.reload' | t }}</button></div>
+    }
+    @if (canReview()) {
+      <div class="review-bar" role="region" [attr.aria-label]="'tasks.review.waiting' | t" data-testid="review-bar">
+        <lawms-icon name="eye" [size]="20" />
+        <div class="grow"><strong>{{ 'tasks.review.waiting' | t }}</strong><small>{{ 'tasks.review.firstWins' | t }}</small></div>
+        @if (!showChanges()) {
+          <button type="button" class="rb-primary" [disabled]="busy()" (click)="approve()" data-testid="review-approve">{{ 'tasks.actions.approve' | t }}</button>
+          <button type="button" class="rb-ghost" [disabled]="busy()" (click)="showChanges.set(true)" data-testid="review-changes">{{ 'tasks.actions.request_changes' | t }}</button>
+        }
+      </div>
+      @if (showChanges()) {
+        <div class="changes">
+          <textarea rows="2" maxlength="1000" [placeholder]="'tasks.review.changesHint' | t" [ngModel]="changesNote()" (ngModelChange)="changesNote.set($event)" data-testid="changes-note"></textarea>
+          <div class="row"><button mat-button type="button" (click)="showChanges.set(false)">{{ 'common.cancel' | t }}</button>
+            <button mat-flat-button type="button" [disabled]="busy() || changesNote().trim().length < 3" (click)="requestChanges()" data-testid="changes-send">{{ 'tasks.actions.request_changes' | t }}</button></div>
+        </div>
+      }
+    }
+    @if (t.status === 'in_review' && !canReview()) {
+      <div class="banner review"><lawms-icon name="eye" [size]="18" /><div class="grow"><strong>{{ 'tasks.review.inReview' | t }}</strong>
+        <small>{{ 'tasks.review.reviewers' | t }}: {{ reviewers(t) || ('tasks.review.none' | t) }}</small></div></div>
+    }
+    @if (t.status === 'scheduled') {
+      <div class="banner ask" data-testid="scheduled-banner"><lawms-icon name="clock" [size]="18" /><div class="grow"><strong>{{ 'tasks.scheduledBanner' | t }}</strong>
+        @if (t.releaseAt) { <small>{{ 'tasks.releaseAt' | t: { when: dateTime(t.releaseAt) } }}</small> }</div></div>
+    }
+    @if ((t.status === 'on_hold' || t.status === 'cancelled') && t.statusReason) {
+      <div class="banner hold"><lawms-icon name="pause" [size]="18" /><div class="grow"><strong>{{ 'tasks.status.' + t.status | t }}</strong><small>{{ t.statusReason }}</small></div></div>
+    }
+    @if (t.archive; as a) {
+      <div class="banner arch"><lawms-icon name="archive" [size]="18" /><div class="grow"><strong>{{ 'tasks.archivedBanner' | t }}</strong>
+        <small>{{ 'workItems.archive.by' | t: { date: date(a.archivedAt), name: name(a.archivedBy) } }}@if (a.reason) { · {{ a.reason }}}</small>
+        @if (!canDeleteNow()) { <small>{{ 'workItems.archive.deleteFrom' | t: { date: date(a.deleteAvailableFrom) } }}</small> }</div></div>
+    }
+    @for (w of t.warnings; track w) { <div class="lawms-alert warn" role="status"><lawms-icon name="alert" [size]="16" /><span>{{ 'tasks.warnings.' + w | t }}</span></div> }
+  </div>
+
+  <!-- blocks shared by the panel (one scroll, row 4 A) and the page (tabs, row 5 B) -->
+  <ng-template #factsTpl>
+    <div class="grid" data-testid="task-facts">
+      <div class="kv"><span class="k">{{ 'tasks.fields.assignee' | t }}</span>@if (t.assignee) { <lawms-wi-person [user]="t.assignee" /> } @else { <span class="muted">{{ 'tasks.unassigned' | t }}</span> }</div>
+      <div class="kv"><span class="k">{{ 'tasks.fields.createdBy' | t }}</span><lawms-wi-person [user]="t.createdBy" /></div>
+      <div class="kv"><span class="k">{{ 'tasks.fields.startDate' | t }}</span><span>{{ date(t.startDate) }}</span></div>
+      <div class="kv"><span class="k">{{ 'tasks.fields.dueDate' | t }}</span>
+        @if (t.dueDate) { <lawms-wi-due [date]="t.dueDate" [overdue]="t.overdue" /> } @else { <span class="muted">{{ 'tasks.noDueDate' | t }}</span> }
+        @if (t.originalDueDate && t.originalDueDate !== t.dueDate) { <small class="muted">{{ 'tasks.originalDue' | t: { date: date(t.originalDueDate) } }}</small> }</div>
+      <div class="kv"><span class="k">{{ 'tasks.fields.review' | t }}</span>
+        @if (t.requiresReview) { <span>{{ 'tasks.review.required' | t }}@if (t.reviewer) { · {{ name(t.reviewer) }}}</span> } @else { <span class="muted">{{ 'tasks.review.notRequired' | t }}</span> }</div>
+      <div class="kv"><span class="k">{{ 'tasks.fields.effort' | t }}</span><span>{{ 'tasks.hours' | t: { est: t.estimatedHours ?? '—', act: t.actualHours ?? '—' } }}</span></div>
+      <div class="kv"><span class="k">{{ 'tasks.fields.complexity' | t }}</span><span>{{ 'tasks.complexity.' + t.complexity | t }}</span></div>
+      @if (t.participants.length) {
+        <div class="kv"><span class="k">{{ 'tasks.fields.participants' | t }}</span><span class="faces">@for (p of t.participants; track p.id) { <lawms-wi-person class="face" [user]="p" [size]="26" /> }</span></div>
+      }
+      @if (t.series) { <div class="kv"><span class="k">{{ 'tasks.fields.recurrence' | t }}</span><span>{{ seriesText(t) }}</span></div> }
+      @if (t.completedAt) { <div class="kv"><span class="k">{{ 'tasks.fields.completedAt' | t }}</span><span>{{ dateTime(t.completedAt) }}</span></div> }
+    </div>
+  </ng-template>
+
+  <ng-template #descTpl>
+    @if (t.description) { <lawms-md-view [source]="t.description" /> } @else { <p class="muted">{{ 'tasks.noDescription' | t }}</p> }
+  </ng-template>
+
+  <ng-template #checklistTpl>
+    <ul class="ck" cdkDropList [cdkDropListDisabled]="!allowed().has('checklist_edit')" (cdkDropListDropped)="reorder($event)" data-testid="checklist">
+      @for (l of t.checklist; track l.id) {
+        <li cdkDrag [class.done]="l.done" data-testid="checklist-line">
+          @if (allowed().has('checklist_edit')) { <span class="grip" cdkDragHandle [attr.aria-label]="'tasks.checklist.drag' | t"><lawms-icon name="more" [size]="14" /></span> }
+          <input type="checkbox" [checked]="l.done" [disabled]="!allowed().has('checklist_tick') || busy()" (change)="tick(l)" [attr.aria-label]="l.text" data-testid="checklist-tick" />
+          @if (editing() === l.id) {
+            <input class="edit" [ngModel]="editText()" (ngModelChange)="editText.set($event)" (keydown.enter)="saveEdit(l)" (blur)="saveEdit(l)" maxlength="300" />
+          } @else {
+            <span class="txt">{{ l.text }}@if (l.done && l.doneBy) { <small>{{ name(l.doneBy) }}</small> }</span>
+          }
+          @if (allowed().has('checklist_edit') && editing() !== l.id) {
+            <button type="button" class="ib" (click)="startEdit(l)" [attr.aria-label]="'common.edit' | t"><lawms-icon name="edit" [size]="14" /></button>
+            <button type="button" class="ib" (click)="removeLine(l)" [attr.aria-label]="'common.delete' | t"><lawms-icon name="x" [size]="14" /></button>
+          }
+        </li>
+      } @empty { <li class="muted empty">{{ 'tasks.checklist.empty' | t }}</li> }
+    </ul>
+    @if (allowed().has('checklist_add')) {
+      <div class="add-line"><input [placeholder]="'tasks.checklist.add' | t" [ngModel]="newLine()" (ngModelChange)="newLine.set($event)" (keydown.enter)="addLine()" maxlength="300" data-testid="checklist-new" />
+        <button mat-stroked-button type="button" [disabled]="!newLine().trim() || busy()" (click)="addLine()" data-testid="checklist-add"><lawms-icon name="plus" [size]="15" /></button></div>
+    }
+  </ng-template>
+
+  <ng-template #subtasksTpl>
+    <ul class="subs">
+      @for (s of t.subtasks; track s.id) {
+        <li><a href="#" (click)="$event.preventDefault(); openSubtask(s.reference)">{{ s.title }}</a><lawms-task-status [status]="s.status" /><lawms-wi-person [user]="s.assignee" [size]="22" /></li>
+      } @empty { <li class="muted">{{ 'tasks.subtasks.empty' | t }}</li> }
+    </ul>
+    @if (allowed().has('add_subtask')) { <button mat-button type="button" (click)="run('add_subtask')" data-testid="add-subtask"><lawms-icon name="plus" [size]="15" class="gap" />{{ 'tasks.actions.add_subtask' | t }}</button> }
+  </ng-template>
+
+  @if (inPanel()) {
+    <div class="sections">
+      <section class="box"><ng-container *ngTemplateOutlet="factsTpl" /></section>
+      <section class="box"><div class="sh"><h4>{{ 'tasks.fields.description' | t }}</h4></div><ng-container *ngTemplateOutlet="descTpl" /></section>
+      <section class="box"><div class="sh"><h4>{{ 'tasks.fields.checklist' | t }}</h4><lawms-task-progress [p]="progress(t)" /></div><ng-container *ngTemplateOutlet="checklistTpl" /></section>
+      @if (t.subtasks.length || allowed().has('add_subtask')) { <section class="box"><div class="sh"><h4>{{ 'tasks.sections.subtasks' | t }}</h4></div><ng-container *ngTemplateOutlet="subtasksTpl" /></section> }
+      <section class="box"><div class="sh"><h4>{{ 'workItems.sections.updates' | t }}</h4></div><lawms-wi-updates [itemId]="t.id" [source]="api" [canPost]="allowed().has('post_update')" [reloadKey]="reloadKey()" /></section>
+      <section class="box"><div class="sh"><h4>{{ 'tasks.sections.discussion' | t }} ({{ t.commentCount }})</h4></div><lawms-wi-comments [itemId]="t.id" [source]="api" [canComment]="allowed().has('comment')" /></section>
+      @if (store.meta()?.attachmentsEnabled !== false) { <section class="box"><div class="sh"><h4>{{ 'workItems.sections.files' | t }}</h4></div><lawms-wi-attachments [itemId]="t.id" [source]="api" [compact]="true" /></section> }
+      <section class="box"><div class="sh"><h4>{{ 'tasks.sections.activity' | t }}</h4><a [routerLink]="['/tasks', t.reference]" [queryParams]="{ tab: 'activity' }">{{ 'tasks.showAll' | t }}</a></div>
+        <lawms-task-activity [taskId]="t.id" [people]="people()" [compact]="true" [reloadKey]="reloadKey()" /></section>
+    </div>
+  } @else {
+    <section class="lawms-card page-card">
+      <nav class="tabs" role="tablist">
+        @for (x of TABS; track x) {
+          <button type="button" role="tab" class="tab" [class.on]="tab() === x" [attr.aria-selected]="tab() === x" (click)="setTab(x)" [attr.data-testid]="'task-tab-' + x">
+            {{ 'tasks.tabs.' + x | t }}
+            @if (x === 'checklist' && t.checklist.length) { <span class="n ltr">{{ progress(t).done }}/{{ t.checklist.length }}</span> }
+            @if (x === 'subtasks' && t.subtasks.length) { <span class="n">{{ t.subtasks.length }}</span> }
+            @if (x === 'discussion' && t.commentCount) { <span class="n">{{ t.commentCount }}</span> }
+            @if (x === 'files' && t.attachmentCount) { <span class="n">{{ t.attachmentCount }}</span> }
+          </button>
+        }
+      </nav>
+      <div class="tab-body">
+        @switch (tab()) {
+          @case ('details') {
+            <div class="two-col"><div><h3 class="sub">{{ 'tasks.fields.description' | t }}</h3><ng-container *ngTemplateOutlet="descTpl" /></div>
+              <div><ng-container *ngTemplateOutlet="factsTpl" /></div></div>
+          }
+          @case ('checklist') { <ng-container *ngTemplateOutlet="checklistTpl" /> }
+          @case ('subtasks') { <ng-container *ngTemplateOutlet="subtasksTpl" /> }
+          @case ('updates') { <lawms-wi-updates [itemId]="t.id" [source]="api" [canPost]="allowed().has('post_update')" [reloadKey]="reloadKey()" /> }
+          @case ('discussion') { <lawms-wi-comments [itemId]="t.id" [source]="api" [canComment]="allowed().has('comment')" /> }
+          @case ('files') { <lawms-wi-attachments [itemId]="t.id" [source]="api" /> }
+          @case ('activity') { <lawms-task-activity [taskId]="t.id" [people]="people()" [reloadKey]="reloadKey()" /> }
+        }
+      </div>
+    </section>
+  }
+} @else if (error()) {
+  <div class="lawms-alert error" role="alert" data-testid="task-error"><span>{{ error() }}</span>@if (!notFound()) { <button mat-button type="button" (click)="load()">{{ 'workItems.reload' | t }}</button> }</div>
+} @else {
+  <p class="muted loading">{{ 'common.loading' | t }}</p>
+}

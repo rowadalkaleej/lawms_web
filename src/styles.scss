@@ -125,3 +125,22 @@ a:hover { color: var(--lawms-navy-dark); }
 .wi-chip.cf-restricted { background: #fdecec; color: var(--lawms-red-text); }
 .wi-chip.cat .cdot { width: 8px; height: 8px; border-radius: 50%; }
 .wi-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+
+/* Task chips and calendar kinds (feature 06). Priority and level chips reuse the work item ones. */
+.wi-chip.ts-scheduled { background: #eef0f3; color: #4a4f5a; }
+.wi-chip.ts-todo { background: #e8f0fd; color: var(--lawms-navy); }
+.wi-chip.ts-in_progress { background: #e3f1fd; color: #135d9c; }
+.wi-chip.ts-in_review { background: #efe8fe; color: #5b3bb8; }
+.wi-chip.ts-on_hold { background: #feebdb; color: var(--lawms-orange-text); }
+.wi-chip.ts-done { background: #e3f5ea; color: var(--lawms-green-text); }
+.wi-chip.ts-cancelled { background: #eef0f3; color: #6b7280; text-decoration: line-through; }
+.lawms-md { line-height: 1.75; overflow-wrap: anywhere; }
+.lawms-md > :first-child { margin-top: 0; } .lawms-md > :last-child { margin-bottom: 0; }
+.lawms-md pre { background: #f4f6fa; padding: 10px 12px; border-radius: 10px; overflow: auto; direction: ltr; }
+.lawms-md code { background: #f4f6fa; padding: 1px 5px; border-radius: 6px; font-size: 0.92em; }
+.lawms-md blockquote { margin: 8px 0; padding: 4px 12px; border-inline-start: 4px solid var(--lawms-line); color: var(--lawms-muted); }
+.lawms-md table { border-collapse: collapse; } .lawms-md th, .lawms-md td { border: 1px solid var(--lawms-line); padding: 4px 8px; }
+.lawms-md h1 { font-size: 1.3em; margin: 0.6em 0 0.3em; } .lawms-md h2 { font-size: 1.15em; margin: 0.6em 0 0.3em; } .lawms-md h3, .lawms-md h4 { font-size: 1.05em; margin: 0.5em 0 0.25em; }
+
+/* Phone "new" button above the bottom tab bar (tasks board, calendar). */
+.lawms-fab { position: fixed; inset-inline-end: 18px; bottom: calc(84px + env(safe-area-inset-bottom)); width: 56px; height: 56px; border-radius: 18px; border: 0; background: var(--lawms-navy); color: #fff; box-shadow: 0 8px 20px rgba(14, 35, 80, .3); display: inline-flex; align-items: center; justify-content: center; cursor: pointer; z-index: 5; }

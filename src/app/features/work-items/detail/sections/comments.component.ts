@@ -10,6 +10,7 @@ import { IconComponent } from '../../../../core/ui/icon.component';
 import { formatRelative } from '../../../../core/util/format';
 import { AvatarComponent } from '../../../../shared/avatar/avatar.component';
 import { WorkItemsApi } from '../../data/work-items.api';
+import { SectionSource } from '../../shared/section-source';
 import { CommentItem, PersonOption } from '../../data/work-item.models';
 import { personName } from '../../shared/chips';
 import { insertMention, mentionQuery, mentionedIds } from './mentions';
@@ -95,7 +96,10 @@ export class CommentsComponent {
   readonly itemId = input.required<string>();
   readonly canComment = input(false);
 
-  private readonly api = inject(WorkItemsApi);
+  /** Work item by default; tasks pass their own client (feature 06). */
+  readonly source = input<SectionSource | null>(null);
+  private readonly workItems = inject(WorkItemsApi);
+  private get api(): SectionSource { return this.source() ?? this.workItems; }
   private readonly language = inject(LanguageService);
   private readonly box = viewChild<ElementRef<HTMLTextAreaElement>>('box');
   protected readonly items = signal<CommentItem[]>([]);

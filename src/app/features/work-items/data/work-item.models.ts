@@ -56,6 +56,8 @@ export interface WorkItemDetail {
   closureRequest: ClosureRequest | null; openUpdateRequests: UpdateRequest[];
   archive: ArchiveInfo | null; myRole: WorkItemRole | null;
   allowedActions: WorkItemAction[]; warnings: string[];
+  /** Feature 06: the item's task counts (absent without tasks.read). */
+  taskCounts?: { open: number; overdue: number; done: number; total: number } | null;
 }
 
 export interface WorkItemMeta {

@@ -73,6 +73,8 @@ export class PersonPickerComponent {
   readonly exclude = input<string[]>([]);
   readonly locked = input<string[]>([]);
   readonly testId = input('person-picker');
+  /** Who may be picked: people holding this permission (tasks use tasks.read, reviewers reviews.perform). */
+  readonly permission = input('work_items.read');
   /** Replaces /api/people: the list to choose from (filtered locally by name). */
   readonly source = input<(() => Observable<PersonOption[]>) | null>(null);
 
@@ -106,7 +108,7 @@ export class PersonPickerComponent {
       const q = value.trim();
       if (q.length < 2) { this.options.set([]); return; }
       try {
-        const people = await firstValueFrom(this.api.people(q));
+        const people = await firstValueFrom(this.api.people(q, this.permission()));
         this.options.set(this.notTaken(people));
       } catch {
         this.options.set([]);

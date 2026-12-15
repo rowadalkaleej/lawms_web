@@ -12,6 +12,7 @@ import { TranslatePipe } from '../../../../core/i18n/translate.pipe';
 import { IconComponent } from '../../../../core/ui/icon.component';
 import { formatRelative } from '../../../../core/util/format';
 import { WorkItemsApi } from '../../data/work-items.api';
+import { SectionSource } from '../../shared/section-source';
 import { AttachmentItem, AttachmentList } from '../../data/work-item.models';
 import { PreviewDialogComponent } from '../../dialogs/preview.dialog';
 import { ReasonDialogComponent, ReasonDialogData } from '../../dialogs/reason.dialog';
@@ -121,7 +122,10 @@ export class AttachmentsComponent {
   readonly compact = input(false);
   readonly changed = output<number>();
 
-  private readonly api = inject(WorkItemsApi);
+  /** Work item by default; tasks pass their own client (feature 06). */
+  readonly source = input<SectionSource | null>(null);
+  private readonly workItems = inject(WorkItemsApi);
+  private get api(): SectionSource { return this.source() ?? this.workItems; }
   private readonly dialog = inject(MatDialog);
   private readonly language = inject(LanguageService);
   protected readonly list = signal<AttachmentList | null>(null);

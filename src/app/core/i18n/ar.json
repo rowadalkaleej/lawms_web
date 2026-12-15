@@ -502,7 +502,8 @@
       "SettingsInvalid": "بعض الإعدادات خارج الحدود المسموحة.",
       "TooManyPeople": "عدد الأشخاص في العمل كبير جداً.",
       "UpdateInvalid": "التحديث فارغ أو طويل جداً.",
-      "UpdateRequestOpen": "يوجد طلب تحديث مفتوح بالفعل."
+      "UpdateRequestOpen": "يوجد طلب تحديث مفتوح بالفعل.",
+      "PersonHasOpenTasks": "لدى هذا الشخص مهام مفتوحة على العمل. أعد إسنادها أو أنجزها أولًا."
     },
     "Attachment": {
       "Disabled": "إرفاق الملفات متوقف.",
@@ -534,6 +535,80 @@
     },
     "DeletedRecord": {
       "NotFound": "هذا السجل غير موجود."
+    },
+    "Task": {
+      "ArchiveNotAllowed": "لا تُؤرشف إلا المهام المنتهية.",
+      "Archived": "هذه المهمة مؤرشفة. استعدها أولًا.",
+      "AssignNotAllowed": "لا يمكنك إسناد هذه المهمة.",
+      "AssigneeInvalid": "اختر شخصًا نشطًا يستطيع فتح المهام.",
+      "AssigneeRequired": "اختر من سينفّذ المهمة.",
+      "ChecklistIncomplete": "أنجز كل بنود قائمة التحقق أولًا.",
+      "ChecklistItemNotFound": "هذا البند لم يعد موجودًا.",
+      "ChecklistTooLong": "قائمة التحقق طويلة جدًا.",
+      "CommentInvalid": "اكتب تعليقًا أولًا.",
+      "CommentNotEditable": "لم يعد بالإمكان تعديل هذا التعليق.",
+      "CommentNotFound": "هذا التعليق لم يعد موجودًا.",
+      "Concurrency": "عدّل أحدهم هذه المهمة أثناء عملك. أعد التحميل لرؤية آخر نسخة.",
+      "ConfirmMismatch": "المرجع الذي كتبته غير مطابق.",
+      "CreateNotAllowed": "لا يمكنك إنشاء مهام هنا.",
+      "DeadlineNotAllowed": "لا يغيّر تاريخ الاستحقاق إلا منشئ المهمة ومشرفو العمل.",
+      "DecisionInvalid": "اختر الاعتماد أو طلب التعديلات.",
+      "DeleteBlocked": "لا يمكن حذف هذه المهمة ولديها مهام فرعية مفتوحة أو ما زالت مستخدمة.",
+      "DeleteTooEarly": "لا يمكن حذف هذه المهمة بعد.",
+      "DueBeforeStart": "لا يمكن أن يسبق الاستحقاقُ تاريخَ البدء.",
+      "DueRequiredForRecurrence": "المهمة المتكررة تحتاج تاريخ استحقاق.",
+      "HoursInvalid": "أدخل ساعات بين ٠ و١٠٠٠.",
+      "Invalid": "راجع الحقول المحددة.",
+      "InvalidTransition": "لا يمكن نقل المهمة إلى هذه الحالة الآن.",
+      "MentionInvalid": "لا يمكنك الإشارة إلا لمن يرى المهمة.",
+      "NoSeries": "هذه المهمة لا تتكرر.",
+      "NotAllowed": "لا يمكنك فعل ذلك على هذه المهمة.",
+      "NotArchived": "هذه المهمة ليست مؤرشفة.",
+      "NotFound": "هذه المهمة غير موجودة أو لا يمكنك رؤيتها.",
+      "NotReviewer": "القرار لمراجعي هذه المهمة فقط.",
+      "NoteRequired": "أضف ملاحظة.",
+      "OpenSubtasks": "أنجز المهام الفرعية المفتوحة أو ألغها أولًا.",
+      "ParentInvalid": "المهمة الفرعية لا تكون لها مهام فرعية.",
+      "ParticipantInvalid": "اختر أشخاصًا نشطين يستطيعون فتح المهام.",
+      "PasswordIncorrect": "كلمة المرور غير صحيحة.",
+      "PersonNotOnItem": "بعض الأشخاص ليسوا على هذا العمل.",
+      "ReasonRequired": "وضّح السبب.",
+      "RecurrenceInvalid": "راجع إعدادات التكرار.",
+      "ReviewAlreadyDecided": "سبقك أحدهم بقرار هذه المراجعة.",
+      "ReviewNotRequired": "هذه المهمة لا تحتاج مراجعة.",
+      "ReviewRequired": "هذه المهمة تحتاج مراجعة. أرسلها للمراجعة بدلًا من ذلك.",
+      "ReviewerInvalid": "اختر مراجعًا يملك صلاحية المراجعة وليس هو المسؤول.",
+      "ReviewerRequired": "اختر مراجعًا.",
+      "ScheduleAndRepeat": "لا تكون المهمة مخفية حتى البدء ومتكررة معًا.",
+      "ScheduleNeedsFutureStart": "لإخفاء المهمة حدّد تاريخ بدء بعد اليوم.",
+      "SettingsInvalid": "راجع إعدادات المهام.",
+      "SubtaskDepth": "المهام الفرعية مستوى واحد فقط.",
+      "TooManyParticipants": "عدد المشاركين كبير جدًا.",
+      "TypeInactive": "نوع المهمة هذا لم يعد مستخدمًا.",
+      "UpdateInvalid": "اكتب التحديث أولًا.",
+      "WorkItemNotFound": "هذا العمل غير موجود أو لا يمكنك رؤيته.",
+      "WorkItemNotOpen": "هذا العمل مغلق أو مؤرشف."
+    },
+    "Calendar": {
+      "AlreadyVerified": "تم التحقق من هذا التاريخ مسبقًا.",
+      "Cancelled": "هذا الحدث ملغى.",
+      "Concurrency": "عدّل أحدهم هذا الحدث. أعد التحميل لرؤية آخر نسخة.",
+      "DecisionInvalid": "اختر التأكيد أو الرفض.",
+      "EventNotFound": "هذا الحدث غير موجود أو لا يمكنك رؤيته.",
+      "InviteeInvalid": "اختر مدعوين نشطين يستطيعون فتح المهام.",
+      "NotAllowed": "لا يمكنك فعل ذلك على هذا الحدث.",
+      "NotLegalDate": "التحقق للمواعيد القانونية فقط.",
+      "NotVerifier": "التحقق للمتحقق المختار فقط.",
+      "NoteTooLong": "الملاحظة طويلة جدًا.",
+      "RangeInvalid": "نهاية الفترة قبل بدايتها.",
+      "RangeTooLarge": "اعرض ستة أسابيع على الأكثر في المرة.",
+      "ScopeNotAllowed": "لا يمكنك رؤية تقويم الجميع.",
+      "SourceNoteRequired": "وضّح مصدر التاريخ.",
+      "TimeInvalid": "يجب أن يكون وقت الانتهاء بعد وقت البدء.",
+      "TitleInvalid": "اكتب عنوانًا للحدث.",
+      "TooManyInvitees": "عدد المدعوين كبير جدًا.",
+      "TypeInvalid": "اختر نوع الحدث.",
+      "VerifierInvalid": "اختر متحققًا يملك صلاحية المراجعة وليس أنت."
     }
   },
   "paginator": {
@@ -791,7 +866,8 @@
       "access": "الصلاحيات",
       "availability": "التوفر",
       "audit": "التدقيق",
-      "work_items": "الأعمال"
+      "work_items": "الأعمال",
+      "tasks": "المهام والتقويم"
     },
     "priority": {
       "urgent": "عاجل",
@@ -937,7 +1013,8 @@
       "comments": "التعليقات",
       "files": "الملفات",
       "people": "الأشخاص",
-      "history": "السجل"
+      "history": "السجل",
+      "tasks": "المهام"
     },
     "empty": {
       "active": "لا توجد أعمال نشطة.",
@@ -1227,7 +1304,8 @@
         "attachment_removed": "أزال {actor} الملف {names}",
         "attachment_restored": "استعاد {actor} الملف {names}",
         "archived": "أرشف {actor} العمل",
-        "unarchived": "استعاد {actor} العمل من الأرشيف"
+        "unarchived": "استعاد {actor} العمل من الأرشيف",
+        "tasks_cancelled": "أُلغيت المهام المفتوحة {names} بإغلاق {actor} للعمل"
       }
     },
     "files": {
@@ -1316,5 +1394,491 @@
     "files": "الملفات المخزنة",
     "purged": "مُسحت من القرص في {date}",
     "purgePending": "بانتظار المسح من القرص"
+  },
+  "tasks": {
+    "title": "المهام",
+    "subtitle": "مهامك ومهام الأعمال التي تعمل عليها.",
+    "new": "مهمة جديدة",
+    "searchPlaceholder": "ابحث بالعنوان أو المرجع",
+    "standalone": "مهمة مستقلة",
+    "unassigned": "غير مسندة",
+    "subtask": "مهمة فرعية",
+    "recurring": "متكررة",
+    "needsReview": "تحتاج مراجعة",
+    "archived": "مؤرشفة",
+    "archivedBanner": "هذه المهمة مؤرشفة، وهي للقراءة فقط حتى يستعيدها أحد.",
+    "scheduledBanner": "مجدولة: يراها المسؤول عند بدايتها.",
+    "hiddenUntilStart": "مخفية عن المسؤول حتى تاريخ البدء",
+    "releaseAt": "تظهر للمسؤول في {when}",
+    "noDescription": "لا يوجد وصف.",
+    "noDueDate": "بلا تاريخ استحقاق",
+    "openSubtasks": "{n} مهام فرعية مفتوحة",
+    "originalDue": "الاستحقاق الأول {date}",
+    "parentOf": "مهمة فرعية من {ref}",
+    "hours": "المقدّر {est} س · المستغرق {act} س",
+    "showAll": "عرض الكل",
+    "emptyFiltered": "لا توجد مهام تطابق هذه المرشحات.",
+    "views": {
+      "label": "طريقة العرض",
+      "list": "قائمة",
+      "board": "لوحة",
+      "calendar": "تقويم"
+    },
+    "scopes": {
+      "mine": "مهامي",
+      "created": "أنشأتُها",
+      "review": "للمراجعة",
+      "my_items": "على أعمالي",
+      "participating": "أشارك فيها",
+      "overdue": "متأخرة",
+      "unassigned": "غير مسندة",
+      "scheduled": "مجدولة",
+      "all": "الكل"
+    },
+    "empty": {
+      "mine": "لا شيء مسند إليك الآن.",
+      "created": "لم تنشئ أي مهمة بعد.",
+      "review": "لا شيء ينتظر مراجعتك.",
+      "my_items": "لا مهام على أعمالك.",
+      "participating": "لا تشارك في أي مهمة.",
+      "overdue": "لا شيء متأخر.",
+      "unassigned": "كل المهام مسندة.",
+      "scheduled": "لا مهام مجدولة.",
+      "all": "لا مهام بعد."
+    },
+    "groups": {
+      "overdue": "متأخرة",
+      "today": "اليوم",
+      "week": "هذا الأسبوع",
+      "later": "لاحقًا",
+      "none": "بلا تاريخ استحقاق",
+      "done": "منجزة"
+    },
+    "status": {
+      "scheduled": "مجدولة",
+      "todo": "للتنفيذ",
+      "in_progress": "قيد التنفيذ",
+      "in_review": "قيد المراجعة",
+      "on_hold": "معلّقة",
+      "done": "منجزة",
+      "cancelled": "ملغاة"
+    },
+    "complexity": {
+      "simple": "بسيطة",
+      "moderate": "متوسطة",
+      "complex": "معقّدة"
+    },
+    "sort": {
+      "due": "الاستحقاق (الأقرب)",
+      "-due": "الاستحقاق (الأبعد)",
+      "priority": "الأولوية",
+      "-updated": "آخر تغيير",
+      "reference": "المرجع"
+    },
+    "filters": {
+      "title": "المرشحات",
+      "clear": "مسح المرشحات",
+      "dueFrom": "الاستحقاق من",
+      "dueTo": "الاستحقاق إلى",
+      "noDueDate": "بلا تاريخ استحقاق فقط",
+      "archived": "إظهار المؤرشفة"
+    },
+    "fields": {
+      "title": "العنوان",
+      "description": "الوصف",
+      "type": "نوع المهمة",
+      "workItem": "العمل",
+      "assignee": "المسؤول",
+      "reviewer": "المراجع",
+      "reviewerOptional": "مراجع محدد (اختياري)",
+      "participants": "المشاركون",
+      "priority": "الأولوية",
+      "complexity": "الصعوبة",
+      "startDate": "تاريخ البدء",
+      "dueDate": "تاريخ الاستحقاق",
+      "estimated": "الساعات المقدّرة",
+      "estimatedHours": "الساعات المقدّرة",
+      "actualHours": "الساعات المستغرقة",
+      "effort": "الجهد",
+      "status": "الحالة",
+      "reference": "المرجع",
+      "task": "المهمة",
+      "checklist": "قائمة التحقق",
+      "createdBy": "أنشأها",
+      "completedAt": "أُنجزت",
+      "requiresReview": "تحتاج مراجعة قبل الإنجاز",
+      "review": "المراجعة",
+      "recurrence": "التكرار",
+      "frequency": "التكرار",
+      "weekday": "يوم",
+      "monthDay": "يوم الشهر",
+      "endsOn": "ينتهي في",
+      "note": "ملاحظة"
+    },
+    "due": {
+      "today": "اليوم",
+      "yesterday": "أمس",
+      "overdue": "متأخرة"
+    },
+    "counts": {
+      "comments": "التعليقات",
+      "files": "الملفات",
+      "subtasks": "مهام فرعية مفتوحة"
+    },
+    "actions": {
+      "edit": "تعديل",
+      "start": "بدء",
+      "complete": "تم الإنجاز",
+      "submit_review": "إرسال للمراجعة",
+      "withdraw_review": "سحب من المراجعة",
+      "approve": "اعتماد",
+      "request_changes": "طلب تعديلات",
+      "hold": "تعليق",
+      "resume": "استئناف",
+      "reopen": "إعادة فتح",
+      "cancel": "إلغاء المهمة",
+      "reassign": "إسناد",
+      "change_reviewer": "إعدادات المراجعة",
+      "change_deadline": "تاريخ الاستحقاق",
+      "participants": "المشاركون",
+      "add_subtask": "إضافة مهمة فرعية",
+      "effort": "الساعات",
+      "series": "إعدادات التكرار",
+      "stop_series": "إيقاف التكرار",
+      "release": "إظهارها للمسؤول الآن",
+      "archive": "أرشفة",
+      "unarchive": "استعادة من الأرشيف",
+      "delete": "حذف"
+    },
+    "tabs": {
+      "details": "التفاصيل",
+      "checklist": "قائمة التحقق",
+      "subtasks": "المهام الفرعية",
+      "updates": "التحديثات",
+      "discussion": "النقاش",
+      "files": "الملفات",
+      "activity": "السجل"
+    },
+    "sections": {
+      "subtasks": "المهام الفرعية",
+      "discussion": "النقاش",
+      "activity": "السجل"
+    },
+    "detail": {
+      "panelTitle": "مهمة"
+    },
+    "checklist": {
+      "add": "إضافة",
+      "addPlaceholder": "أضف بندًا إلى القائمة",
+      "empty": "لا بنود في القائمة.",
+      "drag": "اسحب لإعادة الترتيب",
+      "progress": "{done} من {total} منجزة"
+    },
+    "subtasks": {
+      "empty": "لا مهام فرعية."
+    },
+    "warnings": {
+      "assignee_not_available": "المسؤول غير متاح حاليًا.",
+      "due_after_work_item_due": "تاريخ الاستحقاق بعد تاريخ استحقاق العمل.",
+      "no_reviewer": "لا أحد يستطيع مراجعة هذه المهمة بعد. اختر مراجعًا."
+    },
+    "review": {
+      "automatic": "يراجعون تلقائيًا",
+      "required": "تحتاج مراجعة",
+      "notRequired": "لا تحتاج مراجعة",
+      "none": "لا مراجع بعد",
+      "groupHint": "المشرفون على العمل يراجعون تلقائيًا، ويمكنك أيضًا اختيار مراجع محدد.",
+      "groupOnly": "مشرفو العمل",
+      "firstWins": "يكفي قرار مراجع واحد، والقرار الأول هو المعتمد.",
+      "reviewers": "المراجعون",
+      "inReview": "أُرسلت للمراجعة وتنتظر القرار.",
+      "waiting": "بانتظار المراجعة",
+      "note": "ملاحظة للمراجع",
+      "changesHint": "وضّح المطلوب تعديله، وسيرى المسؤول ملاحظتك."
+    },
+    "recurrence": {
+      "weekly": "كل أسبوع",
+      "monthly": "كل شهر",
+      "weeklyText": "كل أسبوع يوم {day} · الاستحقاق التالي {next}",
+      "monthlyText": "كل شهر يوم {day} · الاستحقاق التالي {next}",
+      "frequency": "التكرار",
+      "weekday": "يوم",
+      "monthDay": "يوم الشهر",
+      "endsOn": "ينتهي في",
+      "hint": "تُنشأ مهمة جديدة لكل تاريخ استحقاق."
+    },
+    "weekday": {
+      "0": "الأحد",
+      "1": "الاثنين",
+      "2": "الثلاثاء",
+      "3": "الأربعاء",
+      "4": "الخميس",
+      "5": "الجمعة",
+      "6": "السبت"
+    },
+    "days": {
+      "0": "الأحد",
+      "1": "الاثنين",
+      "2": "الثلاثاء",
+      "3": "الأربعاء",
+      "4": "الخميس",
+      "5": "الجمعة",
+      "6": "السبت"
+    },
+    "t4": {
+      "confirm": "بعض الأشخاص ليسوا على هذا العمل. الحفظ يضيفهم إليه ليتمكنوا من رؤية المهمة.",
+      "addAndCreate": "إضافتهم والإنشاء",
+      "addAndSave": "إضافتهم والحفظ",
+      "added": "أُضيفوا إلى العمل: {names}"
+    },
+    "md": {
+      "write": "كتابة",
+      "preview": "معاينة",
+      "toolbar": "التنسيق",
+      "bold": "عريض (Ctrl+B)",
+      "italic": "مائل (Ctrl+I)",
+      "heading": "عنوان",
+      "bullets": "قائمة نقطية",
+      "numbers": "قائمة مرقّمة",
+      "quote": "اقتباس",
+      "code": "شيفرة",
+      "link": "رابط (Ctrl+K)",
+      "placeholder": "صف المهمة. يدعم Markdown: **عريض**، - قوائم، [روابط](https://…)",
+      "hint": "يدعم Markdown",
+      "nothing": "لا شيء للمعاينة.",
+      "sample": "نص الرابط"
+    },
+    "create": {
+      "title": "مهمة جديدة",
+      "subtaskTitle": "مهمة فرعية جديدة",
+      "subtaskOf": "مهمة فرعية من {reference} · {title}",
+      "save": "إنشاء المهمة",
+      "done": "أُنشئت المهمة {reference}.",
+      "itemHint": "اكتب المرجع أو العنوان، أو اتركه فارغًا لمهمة مستقلة.",
+      "assigneeHint": "اتركه فارغًا لإنشائها دون مسؤول.",
+      "requiresReview": "تحتاج مراجعة قبل الإنجاز",
+      "reviewHint": "المشرفون على العمل يراجعون تلقائيًا، واختر شخصًا لإضافة مراجع محدد.",
+      "hidden": "إخفاؤها عن المسؤول حتى تاريخ البدء",
+      "hiddenHint": "يرى المسؤول المهمة عند حلول تاريخ بدئها (مع بداية وقت العمل).",
+      "hiddenNeedsStart": "حدّد تاريخ بدء بعد اليوم لجدولة المهمة.",
+      "repeat": "تكرار هذه المهمة",
+      "repeatHint": "تُنشأ كل مهمة جديدة عند استحقاق السابقة.",
+      "repeatNeedsDue": "حدّد تاريخ استحقاق لتكرار المهمة.",
+      "repeatNotHidden": "المهمة المجدولة لا تتكرر."
+    },
+    "board": {
+      "title": "لوحة المهام",
+      "subtitle": "اسحب البطاقة لتحريك المهمة.",
+      "moveTo": "نقل إلى…",
+      "moved": "نُقلت {reference} إلى {status}.",
+      "dropHere": "أفلت هنا",
+      "empty": "لا مهام",
+      "showMore": "عرض {n} أخرى",
+      "showOnHold": "إظهار المعلّقة",
+      "lastDays": "آخر {days} يومًا",
+      "doneSince": "المهام المنجزة في آخر {days} يومًا"
+    },
+    "wi": {
+      "open": "المفتوحة",
+      "done": "المنجزة",
+      "all": "الكل",
+      "new": "مهمة للعمل",
+      "none": "لا مهام على هذا العمل."
+    },
+    "activity": {
+      "created": "أنشأ {actor} المهمة",
+      "scheduled": "جدول {actor} المهمة",
+      "released": "ظهرت المهمة للمسؤول",
+      "release_failed": "تعذّر إظهار المهمة للمسؤول",
+      "details_changed": "عدّل {actor} التفاصيل",
+      "status_changed": "غيّر {actor} الحالة إلى {to}",
+      "assigned": "أسند {actor} المهمة إلى {who}",
+      "unassigned": "أزال {actor} المسؤول",
+      "reviewer_changed": "حدّد {actor} المراجع: {who}",
+      "review_submitted": "أرسلها {actor} للمراجعة",
+      "review_approved": "اعتمدها {actor}",
+      "changes_requested": "طلب {actor} تعديلات",
+      "review_withdrawn": "سحبها {actor} من المراجعة",
+      "deadline_changed": "حدّد {actor} الاستحقاق في {due}",
+      "deadline_removed": "أزال {actor} تاريخ الاستحقاق",
+      "checklist_added": "أضاف {actor} «{line}»",
+      "checklist_renamed": "عدّل {actor} بندًا إلى «{line}»",
+      "checklist_ticked": "أنجز {actor} «{line}»",
+      "checklist_unticked": "ألغى {actor} إنجاز «{line}»",
+      "checklist_removed": "حذف {actor} «{line}»",
+      "participants_changed": "غيّر {actor} المشاركين",
+      "subtask_added": "أضاف {actor} المهمة الفرعية {ref}",
+      "update_posted": "نشر {actor}: {kind}",
+      "effort_changed": "غيّر {actor} الساعات",
+      "series_changed": "غيّر {actor} إعدادات التكرار",
+      "series_stopped": "أوقف {actor} التكرار",
+      "cancelled_by_item": "أُلغيت لانتهاء العمل",
+      "attachment_added": "أرفق {actor} {name}",
+      "attachment_renamed": "أعاد {actor} تسمية ملف",
+      "attachment_removed": "حذف {actor} الملف {name}",
+      "attachment_restored": "استعاد {actor} الملف {name}",
+      "archived": "أرشف {actor} المهمة",
+      "unarchived": "استعاد {actor} المهمة من الأرشيف",
+      "added_to_item_as_member": "أُضيف {actor} إلى العمل"
+    },
+    "dialog": {
+      "edit": {
+        "title": "تعديل المهمة"
+      },
+      "deadline": {
+        "title": "تاريخ الاستحقاق",
+        "hint": "يُبلَّغ المسؤول بالتغيير.",
+        "remove": "إزالة تاريخ الاستحقاق"
+      },
+      "effort": {
+        "title": "الساعات"
+      },
+      "series": {
+        "title": "إعدادات التكرار"
+      },
+      "assign": {
+        "title": "إسناد المهمة"
+      },
+      "reviewer": {
+        "title": "إعدادات المراجعة"
+      },
+      "participants": {
+        "title": "المشاركون"
+      },
+      "submit_review": {
+        "title": "إرسال للمراجعة",
+        "confirm": "إرسال للمراجعة",
+        "body": "يُبلَّغ المراجعون. أضف ملاحظة إن كانت تفيد."
+      },
+      "delete": {
+        "title": "حذف المهمة",
+        "body": "تُحذف المهمة وملفاتها نهائيًا، ولا يمكن التراجع.",
+        "typeReference": "اكتب {reference} للتأكيد",
+        "password": "كلمة المرور",
+        "done": "حُذفت المهمة {reference}."
+      },
+      "hold": {
+        "title": "تعليق المهمة",
+        "confirm": "تعليق",
+        "body": "وضّح سبب إيقاف العمل."
+      },
+      "cancel": {
+        "title": "إلغاء المهمة",
+        "confirm": "إلغاء المهمة",
+        "body": "تتوقف المهمة للجميع. وضّح السبب."
+      },
+      "reopen": {
+        "title": "إعادة فتح المهمة",
+        "confirm": "إعادة فتح",
+        "body": "وضّح ما يلزم إنجازه."
+      },
+      "archive": {
+        "title": "أرشفة المهمة",
+        "confirm": "أرشفة",
+        "body": "تخرج المهام المؤرشفة من القوائم وتصبح للقراءة فقط."
+      },
+      "unarchive": {
+        "title": "استعادة المهمة",
+        "confirm": "استعادة",
+        "body": "تعود المهمة إلى القوائم."
+      },
+      "stop_series": {
+        "title": "إيقاف التكرار",
+        "confirm": "إيقاف التكرار",
+        "body": "لن تُنشأ مهام جديدة، وتبقى هذه المهمة."
+      },
+      "request_changes": {
+        "title": "طلب تعديلات",
+        "confirm": "طلب تعديلات",
+        "body": "تعود المهمة إلى المسؤول مع ملاحظتك."
+      }
+    }
+  },
+  "calendar": {
+    "title": "التقويم",
+    "subtitle": "مهامك وأعمالك والأحداث والمواعيد القانونية.",
+    "newEvent": "حدث جديد",
+    "today": "اليوم",
+    "previous": "السابق",
+    "next": "التالي",
+    "show": "إظهار",
+    "view": "العرض",
+    "more": "+{n} أخرى",
+    "nothing": "لا شيء",
+    "views": {
+      "month": "شهر",
+      "week": "أسبوع",
+      "agenda": "جدول"
+    },
+    "kind": {
+      "task": "مهمة",
+      "work_item": "عمل",
+      "event": "حدث"
+    },
+    "type": {
+      "meeting": "اجتماع",
+      "follow_up": "متابعة",
+      "legal_date": "موعد قانوني"
+    },
+    "scope": {
+      "mine": "تقويمي",
+      "everyone": "الجميع"
+    },
+    "repeat": {
+      "none": "لا يتكرر"
+    },
+    "verification": {
+      "verified": "متحقَّق منه",
+      "not_verified": "لم يُتحقق منه بعد"
+    },
+    "entry": {
+      "workItemDue": "استحقاق {reference}"
+    },
+    "fields": {
+      "title": "العنوان",
+      "type": "النوع",
+      "date": "التاريخ",
+      "allDay": "طوال اليوم",
+      "start": "يبدأ",
+      "end": "ينتهي",
+      "invitees": "المدعوون",
+      "location": "المكان أو الرابط",
+      "source": "مصدر التاريخ",
+      "verifier": "المتحقق",
+      "repeat": "التكرار"
+    },
+    "event": {
+      "title": "حدث",
+      "new": "حدث جديد",
+      "cancel": "إلغاء الحدث",
+      "cancelTitle": "إلغاء الحدث",
+      "cancelBody": "يُبلَّغ المدعوون، ويمكنك ذكر السبب.",
+      "cancelled": "ملغى",
+      "cancelReason": "أُلغي: {reason}",
+      "created": "حُفظ الحدث.",
+      "createdVerify": "حُفظ، وطُلب من المتحقق مراجعة التاريخ.",
+      "saved": "حُفظت التغييرات.",
+      "savedReset": "حُفظ، ويحتاج التاريخ إلى تحقق جديد.",
+      "saveVerify": "حفظ وطلب التحقق",
+      "legalHint": "الموعد القانوني يحتاج تحققًا من شخص ثانٍ قبل اعتماده.",
+      "verifierHint": "شخص يراجع، غيرك.",
+      "sourceHint": "مثال: إشعار المحكمة المؤرخ ٢ ديسمبر",
+      "verifierNote": "ملاحظة المتحقق:",
+      "createdBy": "أضافه",
+      "until": "حتى {date}"
+    },
+    "verify": {
+      "title": "التحقق من موعد قانوني",
+      "ask": "طُلب منك التحقق من هذا الموعد القانوني.",
+      "open": "تحقق",
+      "body": "قارن التاريخ بمصدره ثم أكّد أو ارفض.",
+      "enteredBy": "أدخله {name}",
+      "note": "ملاحظة",
+      "noteRule": "مطلوبة للرفض",
+      "confirm": "تأكيد التاريخ",
+      "reject": "رفض",
+      "done": "تم التحقق من الموعد القانوني.",
+      "rejected": "رُفض، وأُبلغ من أدخله."
+    }
   }
 }
