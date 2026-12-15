@@ -107,3 +107,21 @@ a:hover { color: var(--lawms-navy-dark); }
 /* Notification bell menu (feature 04, design A): wider than a normal menu, no inner padding, scrolls. */
 .mat-mdc-menu-panel.lawms-bell-menu { width: 400px; max-width: min(400px, 96vw); max-height: min(620px, 80vh); border-radius: 14px; }
 .mat-mdc-menu-panel.lawms-bell-menu .mat-mdc-menu-content { padding: 0; }
+
+/* Work item chips (feature 05, design rows 1-3: status, priority, confidentiality, category). */
+.wi-chip { display: inline-flex; align-items: center; gap: 4px; padding: 2px 10px; border-radius: 999px; font-size: 12.5px; line-height: 1.6; white-space: nowrap; background: #eef0f3; color: #4a4f5a; }
+.wi-chip.st-open { background: #e8f0fd; color: var(--lawms-navy); }
+.wi-chip.st-in_progress { background: #e3f1fd; color: #135d9c; }
+.wi-chip.st-in_review { background: #efe8fe; color: #5b3bb8; }
+.wi-chip.st-on_hold { background: #feebdb; color: var(--lawms-orange-text); }
+.wi-chip.st-closed { background: #e3f5ea; color: var(--lawms-green-text); }
+.wi-chip.st-cancelled { background: #eef0f3; color: #6b7280; text-decoration: line-through; }
+.wi-chip.pr-low { background: #eef0f3; color: #6b7280; }
+.wi-chip.pr-medium { background: #e8f0fd; color: var(--lawms-navy); }
+.wi-chip.pr-high { background: #feebdb; color: var(--lawms-orange-text); }
+.wi-chip.pr-urgent { background: var(--lawms-red); color: #fff; font-weight: 600; }
+.wi-chip.cf-internal { background: #eef0f3; color: #4a4f5a; }
+.wi-chip.cf-confidential { background: #feebdb; color: #8a4300; }
+.wi-chip.cf-restricted { background: #fdecec; color: var(--lawms-red-text); }
+.wi-chip.cat .cdot { width: 8px; height: 8px; border-radius: 50%; }
+.wi-chips { display: flex; flex-wrap: wrap; gap: 6px; }

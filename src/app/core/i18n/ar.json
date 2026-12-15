@@ -69,7 +69,8 @@
     "allSections": "كل الأقسام",
     "jobTitles": "المسميات الوظيفية",
     "supervised": "نشاط من أشرف عليهم",
-    "notificationSettings": "الإشعارات"
+    "notificationSettings": "الإشعارات",
+    "deletedRecords": "السجلات المحذوفة"
   },
   "userMenu": {
     "account": "حسابي والأمان",
@@ -464,6 +465,75 @@
       "DateNotFound": "هذا التاريخ ليس عطلة.",
       "TimeZoneInvalid": "منطقة زمنية غير معروفة.",
       "WeekInvalid": "راجع أسبوع العمل: يوم واحد على الأقل، والبداية قبل النهاية."
+    },
+    "WorkItem": {
+      "NotFound": "هذا العمل غير موجود أو لا يمكنك رؤيته.",
+      "Concurrency": "غيّر شخص هذا العمل أثناء عملك. أعد التحميل لرؤية آخر نسخة.",
+      "ApproverInvalid": "اختر شخصاً يمكنه اعتماد الإغلاق.",
+      "ApproverRequired": "اختر من يعتمد الإغلاق.",
+      "ArchiveNotAllowed": "لا يُؤرشف إلا العمل المغلق أو الملغى.",
+      "Archived": "هذا العمل مؤرشف وللقراءة فقط.",
+      "CannotRequestOwnUpdate": "لا يمكنك طلب تحديث من نفسك.",
+      "CategoryInvalid": "اختر تصنيفاً فعالاً.",
+      "ClosurePending": "يوجد طلب إغلاق بانتظار الاعتماد.",
+      "CommentInvalid": "التعليق فارغ أو طويل جداً.",
+      "CommentNotEditable": "لم يعد بالإمكان تعديل هذا التعليق.",
+      "CommentNotFound": "التعليق لم يعد موجوداً.",
+      "ConfirmMismatch": "الرقم المكتوب غير مطابق.",
+      "CreatorRemovalNotAllowed": "لا يُزال المنشئ إلا من الأعمال المقيّدة.",
+      "DeleteBlocked": "لا يمكن حذف هذا العمل الآن.",
+      "DeleteTooEarly": "لم يمضِ على أرشفة هذا العمل وقت كافٍ لحذفه.",
+      "DueBeforeStart": "يجب أن يكون الاستحقاق في تاريخ البدء أو بعده.",
+      "ExceptionRequired": "ما زال هناك عمل مفتوح. اذكر سبب الإغلاق رغم ذلك.",
+      "InvalidTransition": "هذه الخطوة غير ممكنة من الحالة الحالية.",
+      "MentionInvalid": "يمكنك الإشارة فقط إلى الأشخاص في العمل.",
+      "MessageTooLong": "الرسالة طويلة جداً.",
+      "NoPendingClosure": "لا يوجد طلب إغلاق معلّق.",
+      "NotApprover": "يقرر المعتمد المختار فقط.",
+      "NotArchived": "هذا العمل غير مؤرشف.",
+      "NotOwner": "هذا متاح للمسؤول فقط.",
+      "OutcomeRequired": "اكتب النتيجة.",
+      "OwnerCannotBeRemoved": "انقل المسؤولية قبل إزالة المسؤول.",
+      "OwnerInvalid": "اختر مستخدماً فعالاً مسؤولاً.",
+      "PasswordIncorrect": "كلمة المرور غير صحيحة.",
+      "PersonInvalid": "لا يمكن إضافة أحد الأشخاص المختارين.",
+      "ReasonRequired": "السبب مطلوب.",
+      "SameOwner": "هذا الشخص هو المسؤول حالياً.",
+      "SettingsInvalid": "بعض الإعدادات خارج الحدود المسموحة.",
+      "TooManyPeople": "عدد الأشخاص في العمل كبير جداً.",
+      "UpdateInvalid": "التحديث فارغ أو طويل جداً.",
+      "UpdateRequestOpen": "يوجد طلب تحديث مفتوح بالفعل."
+    },
+    "Attachment": {
+      "Disabled": "إرفاق الملفات متوقف.",
+      "Duplicate": "هذا الملف مرفق بالفعل.",
+      "EmptyFile": "الملف فارغ.",
+      "EncryptedPdf": "ملفات PDF المحمية بكلمة مرور غير مسموحة.",
+      "FileTooLarge": "الملف كبير جداً.",
+      "Infected": "لم يجتز الملف فحص الفيروسات.",
+      "InvalidDescription": "الوصف طويل جداً.",
+      "InvalidImage": "تعذّرت قراءة الصورة.",
+      "InvalidName": "اسم الملف غير مسموح.",
+      "InvalidText": "الملف النصي ليس نصاً صالحاً.",
+      "ItemFileLimit": "وصل هذا العمل إلى الحد الأقصى للملفات.",
+      "ItemQuotaExceeded": "لا توجد مساحة متبقية لملفات هذا العمل.",
+      "NoFiles": "اختر ملفاً واحداً على الأقل.",
+      "NotFound": "الملف لم يعد موجوداً.",
+      "NotRemovable": "لا يمكنك إزالة هذا الملف.",
+      "NotRenamable": "لا يمكنك إعادة تسمية هذا الملف.",
+      "RequestTooLarge": "حجم الرفعة كبير جداً.",
+      "RestoreExpired": "لم يعد بالإمكان استعادة هذا الملف.",
+      "ScanPending": "ما زال الملف قيد الفحص.",
+      "ScannerUnavailable": "لا يمكن فحص الملفات الآن. حاول لاحقاً.",
+      "StorageFull": "مساحة الخادم ممتلئة.",
+      "TooManyFiles": "عدد الملفات في الرفعة كبير جداً.",
+      "TypeMismatch": "محتوى الملف لا يطابق نوعه.",
+      "TypeNotAllowed": "نوع هذا الملف غير مسموح.",
+      "UnsafeOfficeContent": "ملفات Office التي تحوي وحدات ماكرو أو كائنات مضمّنة غير مسموحة.",
+      "UnsafePdf": "ملفات PDF التي تحوي نصوصاً برمجية أو ملفات مضمّنة غير مسموحة."
+    },
+    "DeletedRecord": {
+      "NotFound": "هذا السجل غير موجود."
     }
   },
   "paginator": {
@@ -558,7 +628,7 @@
   },
   "configuration": {
     "title": "القوائم المرجعية",
-    "subtitle": "القيم التي يختار منها المستخدمون في النماذج: التصنيفات والأنواع والجهات الطالبة.",
+    "subtitle": "القيم التي يختار منها المستخدمون في النماذج، مثل التصنيفات والأنواع.",
     "tabLists": "القوائم",
     "tabSystem": "قيم النظام",
     "listsHint": "القيم الموقوفة تبقى في السجلات القديمة ولا تُعرض للاختيار. اسحب لإعادة الترتيب.",
@@ -581,7 +651,8 @@
       "confidentiality": "السرية",
       "routingPurposes": "أغراض الإحالة",
       "correspondenceTypes": "أنواع المراسلات"
-    }
+    },
+    "tabWorkItems": "الأعمال"
   },
   "audit": {
     "title": "سجل التدقيق",
@@ -619,7 +690,9 @@
       "JobTitles": "المسميات الوظيفية",
       "Availability": "التوفر",
       "Configuration": "القوائم المرجعية",
-      "Audit": "التدقيق"
+      "Audit": "التدقيق",
+      "WorkItems": "الأعمال",
+      "Notifications": "الإشعارات"
     },
     "detail": {
       "panelTitle": "قيد التدقيق",
@@ -717,7 +790,8 @@
       "account_security": "الحساب والأمان",
       "access": "الصلاحيات",
       "availability": "التوفر",
-      "audit": "التدقيق"
+      "audit": "التدقيق",
+      "work_items": "الأعمال"
     },
     "priority": {
       "urgent": "عاجل",
@@ -837,5 +911,410 @@
       "resendBody": "ستُوضع في قائمة الإرسال من جديد إلى {address}.",
       "resent": "وُضعت الرسالة في قائمة الإرسال من جديد."
     }
+  },
+  "workItems": {
+    "title": "الأعمال",
+    "subtitle": "كل عمل يتابعه الفريق: من المسؤول عنه، ومن يراه، وأين وصل.",
+    "new": "عمل جديد",
+    "searchPlaceholder": "ابحث بالرقم أو العنوان",
+    "emptyFiltered": "لا توجد أعمال تطابق هذه الفلاتر.",
+    "loadMore": "عرض المزيد",
+    "noDescription": "لا يوجد وصف.",
+    "pickOne": "اختر عملاً لعرضه هنا.",
+    "reload": "إعادة التحميل",
+    "tabs": {
+      "active": "النشطة",
+      "mine": "أعمالي",
+      "in_review": "قيد المراجعة",
+      "on_hold": "معلّقة",
+      "closed": "مغلقة",
+      "all": "الكل",
+      "archived": "المؤرشفة"
+    },
+    "tabs2": {
+      "summary": "الملخص",
+      "updates": "التحديثات",
+      "comments": "التعليقات",
+      "files": "الملفات",
+      "people": "الأشخاص",
+      "history": "السجل"
+    },
+    "empty": {
+      "active": "لا توجد أعمال نشطة.",
+      "mine": "لا توجد أعمال لك الآن.",
+      "in_review": "لا شيء بانتظار المراجعة.",
+      "on_hold": "لا توجد أعمال معلّقة.",
+      "closed": "لا توجد أعمال مغلقة بعد.",
+      "all": "لا توجد أعمال بعد.",
+      "archived": "لا توجد أعمال مؤرشفة."
+    },
+    "sort": {
+      "due": "الاستحقاق: الأقرب",
+      "-due": "الاستحقاق: الأبعد",
+      "priority": "الأولوية",
+      "-updated": "آخر تحديث",
+      "reference": "الرقم"
+    },
+    "filters": {
+      "title": "الفلاتر",
+      "clear": "مسح الفلاتر",
+      "dueFrom": "الاستحقاق من",
+      "dueTo": "الاستحقاق إلى",
+      "overdue": "المتأخرة فقط"
+    },
+    "fields": {
+      "reference": "الرقم",
+      "title": "العنوان",
+      "description": "الوصف",
+      "category": "التصنيف",
+      "priority": "الأولوية",
+      "status": "الحالة",
+      "confidentiality": "من يراه",
+      "owner": "المسؤول",
+      "createdBy": "أنشأه",
+      "startDate": "تاريخ البدء",
+      "dueDate": "تاريخ الاستحقاق",
+      "updatedAt": "آخر تحديث",
+      "reason": "السبب",
+      "note": "ملاحظة",
+      "message": "الرسالة",
+      "outcome": "النتيجة"
+    },
+    "status": {
+      "open": "مفتوح",
+      "in_progress": "قيد التنفيذ",
+      "in_review": "قيد المراجعة",
+      "on_hold": "معلّق",
+      "closed": "مغلق",
+      "cancelled": "ملغى"
+    },
+    "priority": {
+      "low": "منخفضة",
+      "medium": "متوسطة",
+      "high": "عالية",
+      "urgent": "عاجلة"
+    },
+    "level": {
+      "internal": "داخلي",
+      "confidential": "سري",
+      "restricted": "مقيّد"
+    },
+    "levelHelp": {
+      "internal": "يراه كل مستخدمي التطبيق الذين لديهم صلاحية الأعمال.",
+      "confidential": "يراه الأشخاص المضافون إليه فقط، ومن لديه صلاحية «عرض السجلات السرية».",
+      "restricted": "يراه الأشخاص المضافون إليه فقط، ولا أحد غيرهم مهما كان دوره."
+    },
+    "role": {
+      "owner": "المسؤول",
+      "member": "عضو",
+      "viewer": "مطّلع",
+      "creator": "المنشئ"
+    },
+    "updateKind": {
+      "update": "تحديث",
+      "obstacle": "عائق",
+      "delay": "تأخير"
+    },
+    "warnings": {
+      "owner_not_available": "المسؤول غير متاح حالياً.",
+      "member_not_available": "بعض الأشخاص في هذا العمل غير متاحين حالياً."
+    },
+    "actions": {
+      "edit": "تعديل",
+      "start": "بدء العمل",
+      "hold": "تعليق",
+      "resume": "استئناف",
+      "close": "إغلاق",
+      "reopen": "إعادة فتح",
+      "cancel": "إلغاء العمل",
+      "withdraw_closure": "سحب الطلب",
+      "approve_closure": "اعتماد الإغلاق",
+      "reject_closure": "إعادة للعمل",
+      "transfer": "نقل المسؤولية",
+      "manage_people": "الأشخاص والصلاحية",
+      "change_confidentiality": "من يراه",
+      "post_update": "إضافة تحديث",
+      "comment": "تعليق",
+      "request_update": "طلب تحديث",
+      "attach": "إرفاق ملفات",
+      "archive": "أرشفة",
+      "unarchive": "استعادة من الأرشيف",
+      "delete": "حذف"
+    },
+    "dialog": {
+      "hold": {
+        "title": "تعليق هذا العمل؟",
+        "confirm": "تعليق",
+        "body": "اذكر سبب توقف العمل. سيراه كل من في العمل."
+      },
+      "cancel": {
+        "title": "إلغاء هذا العمل؟",
+        "confirm": "إلغاء العمل",
+        "body": "يمكن إعادة فتح العمل الملغى لاحقاً. اذكر سبب الإلغاء."
+      },
+      "reopen": {
+        "title": "إعادة فتح هذا العمل؟",
+        "confirm": "إعادة فتح",
+        "body": "اذكر سبب الحاجة إلى متابعة العمل."
+      },
+      "resume": {
+        "title": "استئناف العمل؟",
+        "confirm": "استئناف",
+        "body": "أضف ملاحظة إن تغيّر شيء."
+      },
+      "approve_closure": {
+        "title": "اعتماد الإغلاق؟",
+        "confirm": "اعتماد وإغلاق",
+        "body": "سيُغلق العمل بالنتيجة التي كتبها المسؤول."
+      },
+      "reject_closure": {
+        "title": "إعادته للعمل؟",
+        "confirm": "إعادة للعمل",
+        "body": "يعود العمل إلى قيد التنفيذ. أخبر المسؤول بما ينقص."
+      },
+      "withdraw_closure": {
+        "title": "سحب طلب الإغلاق؟",
+        "confirm": "سحب",
+        "body": "يعود العمل إلى قيد التنفيذ."
+      },
+      "request_update": {
+        "title": "طلب تحديث",
+        "confirm": "إرسال الطلب",
+        "body": "سيُبلَّغ المسؤول ويُذكَّر حتى يضيف تحديثاً."
+      },
+      "archive": {
+        "title": "أرشفة هذا العمل؟",
+        "confirm": "أرشفة",
+        "body": "تخرج الأعمال المؤرشفة من القوائم وتصبح للقراءة فقط، ويمكن استعادتها."
+      },
+      "unarchive": {
+        "title": "استعادة من الأرشيف؟",
+        "confirm": "استعادة",
+        "body": "يعود العمل إلى القوائم بآخر حالة له."
+      }
+    },
+    "create": {
+      "title": "عمل جديد",
+      "save": "إنشاء",
+      "done": "تم إنشاء {reference}.",
+      "descriptionHint": "ما موضوع العمل وما المطلوب.",
+      "dueHint": "الافتراضي: {days} يوماً بعد تاريخ البدء.",
+      "membersHint": "أشخاص يعملون على العمل مع المسؤول.",
+      "viewersHint": "أشخاص يمكنهم الاطلاع فقط."
+    },
+    "edit": {
+      "title": "تعديل العمل"
+    },
+    "detail": {
+      "panelTitle": "العمل"
+    },
+    "sections": {
+      "progress": "آخر تقدم",
+      "allUpdates": "كل التحديثات",
+      "activity": "آخر النشاط",
+      "showAll": "عرض الكل",
+      "openComments": "فتح التعليقات"
+    },
+    "people": {
+      "title": "الأشخاص",
+      "add": "إضافة أشخاص",
+      "manage": "إدارة",
+      "members": "الأعضاء",
+      "viewers": "المطّلعون (قراءة فقط)"
+    },
+    "access": {
+      "title": "من يرى هذا العمل؟",
+      "whoTitle": "من يراه الآن",
+      "who": {
+        "internal": "كل مستخدمي التطبيق الذين لديهم صلاحية الأعمال.",
+        "confidential": "{count} من الأشخاص في العمل، ومن لديه صلاحية «عرض السجلات السرية».",
+        "restricted": "هؤلاء الأشخاص فقط ({count})."
+      },
+      "lowerReason": "لماذا يُفتح لعدد أكبر؟",
+      "lowerHint": "فتح العمل لعدد أكبر يحتاج إلى سبب، ويُحفظ في السجل.",
+      "restrictedWarn": "سيفقد المديرون والمشرفون غير المضافين إلى العمل إمكانية رؤيته.",
+      "removeCreator": "إزالة المنشئ أيضاً",
+      "removeReason": "لماذا تُزال هؤلاء الأشخاص؟"
+    },
+    "close": {
+      "title": "إغلاق العمل",
+      "confirm": "إغلاق",
+      "request": "إرسال للاعتماد",
+      "outcomeTitle": "النتيجة",
+      "outcomeHint": "ما النتيجة؟ ستُحفظ في العمل.",
+      "exception": "لماذا يُغلق مع وجود عمل مفتوح؟",
+      "needsApproval": "الإغلاق يحتاج اعتماداً. اختر من يعتمده.",
+      "closed": "تم إغلاق العمل.",
+      "requested": "أُرسل للاعتماد.",
+      "closedBy": "أغلقه {name} في {date}",
+      "approver": "المعتمد"
+    },
+    "closure": {
+      "waitingYou": "بانتظار اعتمادك للإغلاق",
+      "requestedBy": "طلبه {name}، {when}",
+      "waitingFor": "بانتظار اعتماد {name} للإغلاق"
+    },
+    "transfer": {
+      "title": "نقل المسؤولية",
+      "confirm": "نقل",
+      "body": "سيُبلَّغ المسؤول الجديد، وتبقى في العمل عضواً.",
+      "newOwner": "المسؤول الجديد"
+    },
+    "archive": {
+      "chip": "مؤرشف",
+      "banner": "هذا العمل مؤرشف وللقراءة فقط.",
+      "by": "أُرشف في {date} بواسطة {name}",
+      "deleteFrom": "يمكن حذفه ابتداءً من {date}."
+    },
+    "delete": {
+      "title": "حذف العمل نهائياً؟",
+      "cannotUndo": "لا يمكن التراجع عن هذا.",
+      "willRemove": "سيُحذف ما يلي:",
+      "peopleUpdatesComments": "{people} أشخاص، {updates} تحديثات، {comments} تعليقات",
+      "files": "{count} ملفات ({size})",
+      "history": "سجل نشاطه",
+      "tombstone": "يُحفظ سجل مختصر للحذف لأغراض التدقيق.",
+      "typeReference": "اكتب {reference} للتأكيد",
+      "password": "كلمة المرور",
+      "passwordHint": "مطلوبة للتأكد من هويتك.",
+      "confirm": "حذف نهائي",
+      "done": "تم حذف {reference}."
+    },
+    "updates": {
+      "title": "التحديثات",
+      "new": "تحديث جديد",
+      "kind": "النوع",
+      "placeholder": "ما الجديد منذ آخر تحديث؟",
+      "post": "نشر",
+      "empty": "لا توجد تحديثات بعد.",
+      "requested": "طلب {name} تحديثاً",
+      "answer": "إضافة تحديث"
+    },
+    "comments": {
+      "new": "تعليق جديد",
+      "placeholder": "اكتب تعليقاً",
+      "send": "إرسال",
+      "empty": "لا توجد تعليقات بعد.",
+      "edited": "معدّل",
+      "deleted": "حُذف التعليق.",
+      "mentionHint": "اكتب @ للإشارة إلى شخص في العمل."
+    },
+    "activity": {
+      "empty": "لا يوجد نشاط بعد.",
+      "system": "النظام",
+      "someone": "شخص ما",
+      "fieldChanged": "تغيّر {field}",
+      "reason": "السبب",
+      "outcome": "النتيجة",
+      "exceptionReason": "سبب الإغلاق مع عمل مفتوح",
+      "note": "ملاحظة",
+      "kind": {
+        "created": "أنشأ {actor} العمل",
+        "details_changed": "عدّل {actor} البيانات",
+        "status_changed": "غيّر {actor} الحالة إلى {to}",
+        "closure_requested": "طلب {actor} الإغلاق",
+        "closure_approved": "اعتمد {actor} الإغلاق",
+        "closure_rejected": "أعاده {actor} للعمل",
+        "closure_withdrawn": "سحب {actor} طلب الإغلاق",
+        "ownership_transferred": "جعل {actor} {to} المسؤول",
+        "people_added": "أضاف {actor} {names}",
+        "people_removed": "أزال {actor} {names}",
+        "confidentiality_changed": "غيّر {actor} من يراه إلى {to}",
+        "update_posted": "أضاف {actor}: {kind}",
+        "update_requested": "طلب {actor} تحديثاً",
+        "attachment_added": "أرفق {actor} {names}",
+        "attachment_renamed": "أعاد {actor} تسمية {names}",
+        "attachment_removed": "أزال {actor} الملف {names}",
+        "attachment_restored": "استعاد {actor} الملف {names}",
+        "archived": "أرشف {actor} العمل",
+        "unarchived": "استعاد {actor} العمل من الأرشيف"
+      }
+    },
+    "files": {
+      "title": "الملفات",
+      "drop": "أفلت الملفات هنا",
+      "choose": "أو اختر ملفات",
+      "limits": "حتى {size} للملف، و{count} ملفات في المرة",
+      "quota": "استُخدم {used} من {total} · {count} ملفات",
+      "checking": "جارٍ الفحص…",
+      "uploaded": "تم الرفع",
+      "refused": "مرفوض",
+      "cancelled": "أُلغي",
+      "dismiss": "إخفاء",
+      "scanPending": "قيد الفحص",
+      "name": "الاسم",
+      "type": "النوع",
+      "size": "الحجم",
+      "by": "أضافه",
+      "date": "التاريخ",
+      "preview": "معاينة",
+      "download": "تنزيل",
+      "rename": "إعادة تسمية",
+      "newName": "الاسم الجديد",
+      "remove": "إزالة",
+      "restore": "استعادة",
+      "removeTitle": "إزالة هذا الملف؟",
+      "removeBody": "يمكن استعادته لفترة، ثم يُحذف نهائياً.",
+      "removedNote": "أُزيل",
+      "showRemoved": "عرض الملفات المزالة",
+      "empty": "لا توجد ملفات بعد.",
+      "check": {
+        "type": "نوع هذا الملف غير مسموح.",
+        "empty": "الملف فارغ.",
+        "size": "الملف أكبر من {size}.",
+        "count": "يمكن إرسال {count} ملفات فقط في المرة."
+      },
+      "kind": {
+        "pdf": "PDF",
+        "word": "Word",
+        "excel": "Excel",
+        "powerpoint": "PowerPoint",
+        "markdown": "Markdown",
+        "text": "نص",
+        "csv": "CSV",
+        "image": "صور"
+      }
+    },
+    "settings": {
+      "lifecycle": "الأعمال",
+      "closureApproval": "الإغلاق",
+      "approvalOne": "يحتاج اعتماداً (معتمد واحد)",
+      "approvalNone": "لا يحتاج اعتماداً",
+      "defaultDueDays": "الأيام الافتراضية حتى الاستحقاق",
+      "restrictedViewAuditMinutes": "تسجيل مشاهدات الأعمال المقيّدة (دقائق بين كل تسجيل)",
+      "restrictedViewAuditHint": "0 يسجّل كل مشاهدة.",
+      "deleteAfterArchiveDays": "أيام الأرشيف قبل الحذف",
+      "deleteAfterArchiveHint": "لا يُحذف العمل المؤرشف إلا بعد هذا العدد من الأيام.",
+      "files": "الملفات",
+      "attachmentsEnabled": "السماح بإرفاق الملفات",
+      "maxFileMb": "أكبر حجم للملف (MB)",
+      "maxFilesPerUpload": "عدد الملفات في الرفعة",
+      "itemQuotaMb": "المساحة لكل عمل (MB)",
+      "keepRemovedDays": "حفظ الملفات المزالة (أيام)",
+      "allowedKinds": "أنواع الملفات المسموحة",
+      "saved": "تم حفظ إعدادات الأعمال.",
+      "updated": "آخر تعديل بواسطة {name}"
+    }
+  },
+  "deleted": {
+    "title": "السجلات المحذوفة",
+    "subtitle": "سجل مختصر لكل ما حُذف نهائياً، يُحفظ لأغراض التدقيق.",
+    "search": "ابحث بالرقم أو العنوان",
+    "empty": "لم يُحذف شيء.",
+    "panelTitle": "سجل محذوف",
+    "noTitle": "العنوان مخفي",
+    "kind": {
+      "work_item": "عمل"
+    },
+    "created": "الإنشاء",
+    "archived": "الأرشفة",
+    "deleted": "الحذف",
+    "deletedAt": "تاريخ الحذف",
+    "deletedBy": "حذفه",
+    "summary": "ما حُذف",
+    "counts": "{people} أشخاص، {updates} تحديثات، {comments} تعليقات، {files} ملفات ({size})",
+    "files": "الملفات المخزنة",
+    "purged": "مُسحت من القرص في {date}",
+    "purgePending": "بانتظار المسح من القرص"
   }
 }

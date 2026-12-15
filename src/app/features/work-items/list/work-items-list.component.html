@@ -1,0 +1,150 @@
+<div class="lawms-page-head">
+  <div><h1>{{ 'workItems.title' | t }}</h1><p>{{ 'workItems.subtitle' | t }}</p></div>
+  @if (canCreate() && !viewport.phone()) {
+    <button mat-flat-button class="lawms-cta" type="button" (click)="create()" data-testid="new-work-item">
+      <lawms-icon name="plus" [size]="18" class="gap" />{{ 'workItems.new' | t }}
+    </button>
+  }
+</div>
+
+<div class="layout" [class.two]="twoPanes()">
+  <section class="lawms-card list-card">
+    <nav class="tabs" role="tablist" [attr.aria-label]="'workItems.title' | t">
+      @for (t of TABS; track t) {
+        <button type="button" role="tab" class="tab" [class.on]="query().tab === t" [attr.aria-selected]="query().tab === t" (click)="setTab(t)" [attr.data-testid]="'tab-' + t">
+          {{ 'workItems.tabs.' + t | t }}
+          @if (count(t) !== null) { <span class="n" [attr.data-testid]="'count-' + t">{{ count(t) }}</span> }
+        </button>
+      }
+    </nav>
+
+    <div class="toolbar">
+      <label class="search">
+        <lawms-icon name="search" [size]="18" />
+        <span class="visually-hidden">{{ 'common.search' | t }}</span>
+        <input type="search" [placeholder]="'workItems.searchPlaceholder' | t" [ngModel]="searchText()" (ngModelChange)="onSearch($event)" data-testid="wi-search" maxlength="100" />
+      </label>
+      <button type="button" class="fbtn" [class.on]="showFilters() || filters() > 0" (click)="showFilters.set(!showFilters())" [attr.aria-expanded]="showFilters()" data-testid="wi-filters">
+        <lawms-icon name="filter" [size]="16" />{{ 'workItems.filters.title' | t }}@if (filters()) { <span class="n">{{ filters() }}</span> }
+      </button>
+      <button type="button" class="fbtn" [class.on]="query().overdue" (click)="setFilter('overdue', query().overdue ? undefined : true)" [attr.aria-pressed]="!!query().overdue" data-testid="wi-overdue">
+        <lawms-icon name="clock" [size]="16" />{{ 'workItems.filters.overdue' | t }}
+      </button>
+      <button type="button" class="fbtn" [matMenuTriggerFor]="sortMenu" data-testid="wi-sort"><lawms-icon name="down" [size]="16" />{{ 'workItems.sort.' + (query().sort ?? 'due') | t }}</button>
+      <mat-menu #sortMenu="matMenu">
+        @for (s of ['due', '-due', 'priority', '-updated', 'reference']; track s) {
+          <button mat-menu-item type="button" (click)="setSort($any(s))">{{ 'workItems.sort.' + s | t }}</button>
+        }
+      </mat-menu>
+    </div>
+
+    @if (showFilters()) {
+      <div class="filters" data-testid="wi-filter-panel">
+        <mat-form-field appearance="outline" subscriptSizing="dynamic">
+          <mat-label>{{ 'workItems.fields.category' | t }}</mat-label>
+          <mat-select multiple [value]="query().categoryId" (selectionChange)="setFilter('categoryId', $event.value)" data-testid="filter-category">
+            @for (c of categories(); track c.id) { <mat-option [value]="c.id">{{ language.pick(c.nameAr, c.nameEn) }}</mat-option> }
+          </mat-select>
+        </mat-form-field>
+        <mat-form-field appearance="outline" subscriptSizing="dynamic">
+          <mat-label>{{ 'workItems.fields.priority' | t }}</mat-label>
+          <mat-select multiple [value]="query().priority" (selectionChange)="setFilter('priority', $event.value)" data-testid="filter-priority">
+            @for (p of PRIORITIES; track p) { <mat-option [value]="p">{{ optionLabel('priority', p) }}</mat-option> }
+          </mat-select>
+        </mat-form-field>
+        <mat-form-field appearance="outline" subscriptSizing="dynamic">
+          <mat-label>{{ 'workItems.fields.status' | t }}</mat-label>
+          <mat-select multiple [value]="query().status" (selectionChange)="setFilter('status', $event.value)" data-testid="filter-status">
+            @for (s of STATUSES; track s) { <mat-option [value]="s">{{ optionLabel('status', s) }}</mat-option> }
+          </mat-select>
+        </mat-form-field>
+        <mat-form-field appearance="outline" subscriptSizing="dynamic">
+          <mat-label>{{ 'workItems.fields.confidentiality' | t }}</mat-label>
+          <mat-select multiple [value]="query().confidentiality" (selectionChange)="setFilter('confidentiality', $event.value)" data-testid="filter-level">
+            @for (l of LEVELS; track l) { <mat-option [value]="l">{{ optionLabel('level', l) }}</mat-option> }
+          </mat-select>
+        </mat-form-field>
+        <div class="owner">
+          <lawms-wi-person-picker [max]="1" label="workItems.fields.owner" [selected]="owner()" (selectedChange)="setOwner($event)" testId="filter-owner" />
+        </div>
+        <label class="date"><span>{{ 'workItems.filters.dueFrom' | t }}</span><input type="date" [value]="query().dueFrom ?? ''" (change)="setFilter('dueFrom', $any($event.target).value || undefined)" /></label>
+        <label class="date"><span>{{ 'workItems.filters.dueTo' | t }}</span><input type="date" [value]="query().dueTo ?? ''" (change)="setFilter('dueTo', $any($event.target).value || undefined)" /></label>
+        @if (filters()) { <button mat-button type="button" (click)="clearFilters()" data-testid="clear-filters">{{ 'workItems.filters.clear' | t }}</button> }
+      </div>
+    }
+
+    @if (error()) { <div class="lawms-alert error pad" role="alert"><span>{{ error() }}</span></div> }
+
+    @if (viewport.phone() || twoPanes()) {
+      <ul class="cards" [attr.aria-busy]="loading()">
+        @for (i of result()?.items ?? []; track i.id) {
+          <li>
+            <a class="wcard" [class.selected]="isOpen(i.reference)" [href]="'/work-items/' + i.reference" (click)="openFromLink($event, i)" data-testid="wi-row">
+              <span class="top"><span class="ref ltr">{{ i.reference }}</span><lawms-wi-status [status]="i.status" /></span>
+              <strong class="ttl">{{ i.title }}</strong>
+              <span class="meta"><lawms-wi-person [user]="i.owner" [size]="24" /><lawms-wi-due [date]="i.dueDate" [overdue]="i.isOverdue" /></span>
+              <span class="wi-chips"><lawms-wi-priority [priority]="i.priority" /><lawms-wi-level [level]="i.confidentiality" [quiet]="true" />
+                @if (i.isArchived) { <span class="wi-chip"><lawms-icon name="archive" [size]="13" />{{ 'workItems.archive.chip' | t }}</span> }</span>
+            </a>
+          </li>
+        } @empty {
+          @if (!loading()) { <li class="empty" data-testid="wi-empty">{{ (filters() || query().q ? 'workItems.emptyFiltered' : 'workItems.empty.' + query().tab) | t }}</li> }
+        }
+      </ul>
+    } @else {
+      <div class="scroll">
+        <table [attr.aria-busy]="loading()">
+          <thead><tr>
+            <th scope="col">{{ 'workItems.fields.reference' | t }}</th>
+            <th scope="col">{{ 'workItems.fields.title' | t }}</th>
+            <th scope="col">{{ 'workItems.fields.status' | t }}</th>
+            <th scope="col">{{ 'workItems.fields.priority' | t }}</th>
+            <th scope="col">{{ 'workItems.fields.owner' | t }}</th>
+            <th scope="col">{{ 'workItems.fields.dueDate' | t }}</th>
+            <th scope="col">{{ 'workItems.fields.updatedAt' | t }}</th>
+          </tr></thead>
+          <tbody>
+            @for (i of result()?.items ?? []; track i.id) {
+              <tr data-testid="wi-row" [class.selected]="isOpen(i.reference)">
+                <td class="ref ltr">{{ i.reference }}</td>
+                <td class="ttl-cell">
+                  <a class="ttl" [href]="'/work-items/' + i.reference" (click)="openFromLink($event, i)">{{ i.title }}</a>
+                  <span class="sub">
+                    <lawms-wi-level [level]="i.confidentiality" [quiet]="true" />
+                    @if (i.isArchived) { <span class="wi-chip"><lawms-icon name="archive" [size]="13" />{{ 'workItems.archive.chip' | t }}</span> }
+                    <span class="cat">@if (i.category.color) {<span class="cdot" [style.background]="i.category.color"></span>}{{ category(i) }}</span>
+                  </span>
+                </td>
+                <td><lawms-wi-status [status]="i.status" /></td>
+                <td><lawms-wi-priority [priority]="i.priority" /></td>
+                <td><lawms-wi-person [user]="i.owner" [size]="30" /></td>
+                <td><lawms-wi-due [date]="i.dueDate" [overdue]="i.isOverdue" /></td>
+                <td class="muted small">{{ updated(i) }}</td>
+              </tr>
+            } @empty {
+              @if (!loading()) { <tr><td colspan="7" class="empty" data-testid="wi-empty">{{ (filters() || query().q ? 'workItems.emptyFiltered' : 'workItems.empty.' + query().tab) | t }}</td></tr> }
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+    <mat-paginator [length]="result()?.totalCount ?? 0" [pageIndex]="query().page - 1" [pageSize]="query().pageSize" [pageSizeOptions]="[10, 25, 50, 100]" (page)="onPage($event)" [hidePageSize]="viewport.phone()" />
+  </section>
+
+  @if (twoPanes()) {
+    <section class="lawms-card pane" [attr.aria-label]="'workItems.detail.panelTitle' | t" data-testid="wi-pane">
+      @if (selected(); as ref) {
+        <div class="pane-head">
+          <a class="full" [href]="'/work-items/' + ref" [attr.aria-label]="'panel.fullPage' | t"><lawms-icon name="maximize" [size]="16" />{{ 'panel.fullPage' | t }}</a>
+        </div>
+        <lawms-work-item-detail [reference]="ref" [inPanel]="true" />
+      } @else {
+        <p class="empty">{{ 'workItems.pickOne' | t }}</p>
+      }
+    </section>
+  }
+</div>
+
+@if (canCreate() && viewport.phone()) {
+  <button mat-fab class="fab" type="button" (click)="create()" [attr.aria-label]="'workItems.new' | t" data-testid="new-work-item"><lawms-icon name="plus" [size]="24" /></button>
+}

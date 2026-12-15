@@ -1,0 +1,198 @@
+@if (item(); as i) {
+  <header class="head">
+    @if (!inPanel()) {
+      <a class="back" routerLink="/work-items"><lawms-icon name="arrow" [size]="15" class="flip" />{{ 'workItems.title' | t }}</a>
+    }
+    <div class="title-row">
+      <div class="tt">
+        <span class="ref ltr" data-testid="wi-reference">{{ i.reference }}</span>
+        @if (inPanel()) { <h3 class="h" data-testid="wi-heading">{{ i.title }}</h3> } @else { <h1 class="h" data-testid="wi-heading">{{ i.title }}</h1> }
+        <div class="wi-chips">
+          <lawms-wi-status [status]="i.status" /><lawms-wi-priority [priority]="i.priority" /><lawms-wi-level [level]="i.confidentiality" /><lawms-wi-category [category]="i.category" />
+          @if (i.archive) { <span class="wi-chip"><lawms-icon name="archive" [size]="13" />{{ 'workItems.archive.chip' | t }}</span> }
+        </div>
+      </div>
+      @if (!inPanel()) { <ng-container *ngTemplateOutlet="actionsTpl" /> }
+    </div>
+    @if (inPanel()) { <ng-container *ngTemplateOutlet="actionsTpl" /> }
+  </header>
+
+  <ng-template #actionsTpl>
+    <div class="actions" data-testid="wi-actions">
+      @if (primary(); as p) {
+        <button mat-flat-button class="lawms-cta" type="button" [disabled]="busy()" (click)="run(p.action)" [attr.data-testid]="'action-' + p.action">
+          <lawms-icon [name]="p.icon" [size]="16" class="gap" />{{ p.label | t }}
+        </button>
+      }
+      @for (b of secondary(); track b.action) {
+        <button mat-stroked-button type="button" [disabled]="busy()" (click)="run(b.action)" [attr.data-testid]="'action-' + b.action"><lawms-icon [name]="b.icon" [size]="16" class="gap" />{{ b.label | t }}</button>
+      }
+      @if (more().length) {
+        <button mat-stroked-button type="button" [matMenuTriggerFor]="moreMenu" data-testid="action-more"><lawms-icon name="more" [size]="16" class="gap" />{{ 'common.more' | t }}</button>
+        <mat-menu #moreMenu="matMenu">
+          @for (b of more(); track b.action) {
+            <button mat-menu-item type="button" (click)="run(b.action)" [class.danger]="b.action === 'delete' || b.action === 'cancel'" [disabled]="b.action === 'delete' && !canDeleteNow()" [attr.data-testid]="'action-' + b.action">
+              <lawms-icon [name]="b.icon" [size]="16" class="gap" />{{ b.label | t }}
+            </button>
+          }
+        </mat-menu>
+      }
+    </div>
+  </ng-template>
+
+  <div class="banners">
+    @if (stale()) {
+      <div class="lawms-alert warn" role="alert" data-testid="wi-stale"><lawms-icon name="refresh" [size]="16" /><span class="grow">{{ 'errors.WorkItem.Concurrency' | t }}</span>
+        <button mat-button type="button" (click)="load()">{{ 'workItems.reload' | t }}</button></div>
+    }
+    @if (i.archive; as a) {
+      <div class="banner arch" data-testid="wi-archived">
+        <lawms-icon name="archive" [size]="20" />
+        <div class="grow"><strong>{{ 'workItems.archive.banner' | t }}</strong>
+          <small>{{ 'workItems.archive.by' | t: { date: date(a.archivedAt), name: name(a.archivedBy) } }}@if (a.reason) { · {{ a.reason }}}</small>
+          @if (allowed().has('delete') && !canDeleteNow()) { <small>{{ 'workItems.archive.deleteFrom' | t: { date: date(a.deleteAvailableFrom) } }}</small> }
+        </div>
+        @if (allowed().has('unarchive')) { <button mat-stroked-button type="button" (click)="run('unarchive')" data-testid="banner-unarchive">{{ 'workItems.actions.unarchive' | t }}</button> }
+        @if (allowed().has('delete')) {
+          <button mat-stroked-button type="button" class="danger" [disabled]="!canDeleteNow()" (click)="run('delete')" data-testid="banner-delete"><lawms-icon name="trash" [size]="15" class="gap" />{{ 'workItems.actions.delete' | t }}</button>
+        }
+      </div>
+    }
+    @if ((i.status === 'on_hold' || i.status === 'cancelled') && i.statusReason) {
+      <div class="banner" [class.hold]="i.status === 'on_hold'"><lawms-icon [name]="i.status === 'on_hold' ? 'pause' : 'ban'" [size]="18" />
+        <div class="grow"><strong>{{ 'workItems.status.' + i.status | t }}</strong><small>{{ i.statusReason }}</small></div></div>
+    }
+    @if (i.closureRequest; as c) {
+      @if (c.status === 'pending') {
+        @if (isApprover()) {
+          <div class="banner approve" data-testid="closure-card">
+            <lawms-icon name="flag" [size]="18" />
+            <div class="grow"><strong>{{ 'workItems.closure.waitingYou' | t }}</strong>
+              <small>{{ 'workItems.closure.requestedBy' | t: { name: name(c.requestedBy), when: when(c.requestedAt) } }}</small>
+              <p class="quote">«{{ c.outcome }}»</p>
+              @if (c.exceptionReason) { <small>{{ 'workItems.close.exception' | t }}: {{ c.exceptionReason }}</small> }
+            </div>
+            <div class="col">
+              <button mat-flat-button class="lawms-cta" type="button" (click)="run('approve_closure')" data-testid="closure-approve"><lawms-icon name="check" [size]="16" class="gap" />{{ 'workItems.actions.approve_closure' | t }}</button>
+              <button mat-stroked-button type="button" (click)="run('reject_closure')" data-testid="closure-reject"><lawms-icon name="x" [size]="16" class="gap" />{{ 'workItems.actions.reject_closure' | t }}</button>
+            </div>
+          </div>
+        } @else {
+          <div class="banner review" data-testid="closure-waiting">
+            <lawms-avatar [userId]="c.approver.id" [name]="name(c.approver)" [gender]="c.approver.gender" [photoVersion]="c.approver.photoVersion" [size]="34" [decorative]="true" />
+            <div class="grow"><strong>{{ 'workItems.closure.waitingFor' | t: { name: name(c.approver) } }}</strong><small>{{ when(c.requestedAt) }} · «{{ c.outcome }}»</small></div>
+            @if (allowed().has('withdraw_closure')) { <button mat-stroked-button type="button" (click)="run('withdraw_closure')" data-testid="closure-withdraw">{{ 'workItems.actions.withdraw_closure' | t }}</button> }
+          </div>
+        }
+      }
+    }
+    @for (r of i.openUpdateRequests; track r.id) {
+      <div class="banner ask" data-testid="update-request">
+        <lawms-icon name="bell" [size]="18" />
+        <div class="grow"><strong>{{ 'workItems.updates.requested' | t: { name: name(r.requestedBy) } }}</strong>@if (r.message) { <small>{{ r.message }}</small> }</div>
+        @if (allowed().has('post_update')) { <button mat-stroked-button type="button" (click)="run('post_update')">{{ 'workItems.updates.answer' | t }}</button> }
+      </div>
+    }
+    @if (i.status === 'closed' && i.outcome) {
+      <div class="banner done"><lawms-icon name="check" [size]="18" /><div class="grow"><strong>{{ 'workItems.close.outcomeTitle' | t }}</strong><small>{{ i.outcome }}</small>
+        @if (i.closedBy) { <small>{{ 'workItems.close.closedBy' | t: { name: name(i.closedBy), date: date(i.closedAt) } }}</small> }</div></div>
+    }
+    @for (w of i.warnings; track w) { <div class="lawms-alert info" role="note"><lawms-icon name="info" [size]="16" />{{ 'workItems.warnings.' + w | t }}</div> }
+  </div>
+
+  @if (inPanel()) {
+    <!-- Design row 2 B: owner and creator on top, then sections. -->
+    <div class="sections">
+      <div class="who box">
+        <div class="kv"><span class="k">{{ 'workItems.fields.owner' | t }}</span><span class="pp" data-testid="wi-owner"><lawms-avatar [userId]="i.owner.id" [name]="name(i.owner)" [gender]="i.owner.gender" [photoVersion]="i.owner.photoVersion" [size]="30" [decorative]="true" />{{ name(i.owner) }}</span></div>
+        <div class="kv"><span class="k">{{ 'workItems.fields.createdBy' | t }}</span><span class="pp" data-testid="wi-creator"><lawms-avatar [userId]="i.createdBy.id" [name]="name(i.createdBy)" [gender]="i.createdBy.gender" [photoVersion]="i.createdBy.photoVersion" [size]="30" [decorative]="true" />{{ name(i.createdBy) }}</span></div>
+        <div class="kv"><span class="k">{{ 'workItems.fields.dueDate' | t }}</span><lawms-wi-due [date]="i.dueDate" [overdue]="i.isOverdue" /></div>
+      </div>
+      <section class="box">
+        <div class="sh"><h4>{{ 'workItems.sections.progress' | t }}</h4><a [routerLink]="full()" [queryParams]="fullQuery('updates')">{{ 'workItems.sections.allUpdates' | t }}</a></div>
+        @if (latest(); as u) {
+          <p class="latest"><strong>{{ name(u.author) }}</strong> · {{ 'workItems.updateKind.' + u.kind | t }} · {{ when(u.createdAt) }}</p>
+          <p class="body-text">{{ u.body }}</p>
+        } @else { <p class="muted">{{ 'workItems.updates.empty' | t }}</p> }
+      </section>
+      <section class="box">
+        <div class="sh"><h4>{{ 'workItems.people.title' | t }} ({{ people().length }})</h4>
+          @if (allowed().has('manage_people') || allowed().has('change_confidentiality')) { <button type="button" class="lnk" (click)="run('manage_people')" data-testid="manage-people">{{ 'workItems.people.manage' | t }}</button> }</div>
+        <div class="faces">
+          @for (p of people(); track p.user.id) {
+            <span class="face" [matTooltip]="name(p.user) + ' · ' + personRole(p)"><lawms-avatar [userId]="p.user.id" [name]="name(p.user)" [gender]="p.user.gender" [photoVersion]="p.user.photoVersion" [size]="34" /></span>
+          }
+        </div>
+      </section>
+      <section class="box">
+        <div class="sh"><h4>{{ 'workItems.files.title' | t }} ({{ counts().files }})</h4><a [routerLink]="full()" [queryParams]="fullQuery('files')">{{ 'workItems.sections.showAll' | t }}</a></div>
+        <lawms-wi-attachments [itemId]="i.id" [compact]="true" />
+      </section>
+      <section class="box">
+        <div class="sh"><h4>{{ 'workItems.sections.activity' | t }}</h4><a [routerLink]="full()" [queryParams]="fullQuery('history')">{{ 'workItems.sections.showAll' | t }}</a></div>
+        <lawms-wi-activity [itemId]="i.id" [compact]="true" [people]="knownPeople()" [reloadKey]="reloadKey()" />
+      </section>
+      <section class="box">
+        <div class="sh"><h4>{{ 'workItems.tabs2.comments' | t }} ({{ counts().comments }})</h4><a [routerLink]="full()" [queryParams]="fullQuery('comments')">{{ 'workItems.sections.openComments' | t }}</a></div>
+      </section>
+    </div>
+  } @else {
+    <!-- Design row 3 A: tabs. -->
+    <section class="lawms-card page-card">
+      <nav class="tabs" role="tablist">
+        @for (t of TABS; track t) {
+          <button type="button" role="tab" class="tab" [class.on]="tab() === t" [attr.aria-selected]="tab() === t" (click)="setTab(t)" [attr.data-testid]="'detail-tab-' + t">
+            {{ 'workItems.tabs2.' + t | t }}
+            @if (t === 'updates' && counts().updates) { <span class="n">{{ counts().updates }}</span> }
+            @if (t === 'comments' && counts().comments) { <span class="n">{{ counts().comments }}</span> }
+            @if (t === 'files' && counts().files) { <span class="n">{{ counts().files }}</span> }
+            @if (t === 'people') { <span class="n">{{ people().length }}</span> }
+          </button>
+        }
+      </nav>
+      <div class="tab-body" role="tabpanel">
+        @switch (tab()) {
+          @case ('summary') {
+            <div class="grid">
+              <div class="kv"><span class="k">{{ 'workItems.fields.owner' | t }}</span><span class="pp"><lawms-avatar [userId]="i.owner.id" [name]="name(i.owner)" [gender]="i.owner.gender" [photoVersion]="i.owner.photoVersion" [size]="28" [decorative]="true" />{{ name(i.owner) }}</span></div>
+              <div class="kv"><span class="k">{{ 'workItems.fields.createdBy' | t }}</span><span class="pp"><lawms-avatar [userId]="i.createdBy.id" [name]="name(i.createdBy)" [gender]="i.createdBy.gender" [photoVersion]="i.createdBy.photoVersion" [size]="28" [decorative]="true" />{{ name(i.createdBy) }}</span></div>
+              <div class="kv"><span class="k">{{ 'workItems.fields.startDate' | t }}</span><span>{{ date(i.startDate) }}</span></div>
+              <div class="kv"><span class="k">{{ 'workItems.fields.dueDate' | t }}</span><lawms-wi-due [date]="i.dueDate" [overdue]="i.isOverdue" /></div>
+              <div class="kv"><span class="k">{{ 'workItems.fields.updatedAt' | t }}</span><span>{{ when(i.updatedAt ?? i.createdAt) }}</span></div>
+            </div>
+            <ol class="stepper" [attr.aria-label]="'workItems.fields.status' | t">
+              @for (s of ['open', 'in_progress', 'in_review', 'closed']; track s; let idx = $index) {
+                <li [class.done]="stepIndex(i.status) > idx" [class.on]="stepIndex(i.status) === idx"><span class="dot"></span>{{ 'workItems.status.' + s | t }}</li>
+              }
+            </ol>
+            <h3 class="sub">{{ 'workItems.fields.description' | t }}</h3>
+            <p class="body-text">{{ i.description || ('workItems.noDescription' | t) }}</p>
+          }
+          @case ('updates') { <lawms-wi-updates [itemId]="i.id" [canPost]="allowed().has('post_update')" [reloadKey]="reloadKey()" (posted)="updatePosted()" /> }
+          @case ('comments') { <lawms-wi-comments [itemId]="i.id" [canComment]="allowed().has('comment')" /> }
+          @case ('files') { <lawms-wi-attachments [itemId]="i.id" (changed)="filesChanged($event)" /> }
+          @case ('people') {
+            <div class="sh"><span class="muted">{{ 'workItems.access.who.' + i.confidentiality | t: { count: people().length } }}</span>
+              @if (allowed().has('manage_people') || allowed().has('change_confidentiality')) { <button mat-stroked-button type="button" (click)="run('manage_people')" data-testid="manage-people"><lawms-icon name="users" [size]="16" class="gap" />{{ 'workItems.people.manage' | t }}</button> }</div>
+            <ul class="plist">
+              @for (p of people(); track p.user.id) {
+                <li data-testid="person-row"><span class="pp"><lawms-avatar [userId]="p.user.id" [name]="name(p.user)" [gender]="p.user.gender" [photoVersion]="p.user.photoVersion" [size]="36" [decorative]="true" />
+                  <span class="pn"><span>{{ name(p.user) }}</span><small>{{ personRole(p) }}</small></span></span>
+                  @if (!p.isAvailable) { <span class="lawms-badge away"><span class="dot"></span>{{ 'availability.away' | t }}</span> }</li>
+              }
+            </ul>
+          }
+          @case ('history') { <lawms-wi-activity [itemId]="i.id" [people]="knownPeople()" [reloadKey]="reloadKey()" /> }
+        }
+      </div>
+    </section>
+  }
+} @else if (error()) {
+  <div class="missing" data-testid="wi-missing">
+    <lawms-icon name="briefcase" [size]="36" />
+    <p>{{ error() }}</p>
+    @if (!inPanel()) { <a mat-stroked-button routerLink="/work-items">{{ 'workItems.title' | t }}</a> }
+  </div>
+} @else {
+  <p class="muted loading">{{ 'common.loading' | t }}</p>
+}
