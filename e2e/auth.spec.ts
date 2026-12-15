@@ -163,7 +163,23 @@ test.describe('identity & access', () => {
     await expect(page).toHaveURL(/\/auth\/change-password/);
     await page.locator('input[formcontrolname="current"]').fill(PASSWORD);
     await page.locator('input[formcontrolname="password"]').fill('Fresh#Password2027');
-    await page.locator('input[formcontrolname="confirm"]').fill('Fresh#Password2027');
+    // SF-01: the confirmation is checked live while typing.
+    const confirm = page.locator('input[formcontrolname="confirm"]');
+    const match = page.getByTestId('password-match');
+    await confirm.fill('Fresh#Pass');
+    await expect(match).toHaveAttribute('data-state', 'typing');
+    await confirm.fill('Fresh#Password2028');
+    await expect(match).toHaveAttribute('data-state', 'mismatch');
+    await expect(match).toContainText('كلمتا المرور غير متطابقتين');
+    await page.locator('button[type="submit"]').click();
+    await expect(page).toHaveURL(/\/auth\/change-password/);
+    await expect(confirm).toBeFocused();
+    await confirm.fill('Fresh#Password2027');
+    await expect(match).toHaveAttribute('data-state', 'match');
+    await expect(match).toContainText('كلمتا المرور متطابقتان');
+    // The eye button shows what was typed.
+    await page.getByTestId('password-toggle').last().click();
+    await expect(confirm).toHaveAttribute('type', 'text');
     await page.locator('button[type="submit"]').click();
     await expect(page).toHaveURL(/\/overview/);
     await page.goto('/tasks');

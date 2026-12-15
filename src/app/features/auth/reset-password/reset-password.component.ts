@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, ElementRef, computed, inject, signal, viewChild } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
@@ -14,12 +14,15 @@ import { IconComponent } from '../../../core/ui/icon.component';
 import { AuthFrameComponent } from '../shared/auth-frame.component';
 import { PasswordChecklistComponent } from '../shared/password-checklist.component';
 import { passwordOk } from '../shared/password-policy';
+import { matchState } from '../shared/password-match';
+import { PasswordMatchComponent } from '../shared/password-match.component';
+import { PasswordToggleComponent } from '../shared/password-toggle.component';
 
 /** From the emailed link `/auth/reset-password?email=&token=` (also the welcome email's "choose your password"). */
 @Component({
   selector: 'lawms-reset-password',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [ReactiveFormsModule, RouterLink, MatFormFieldModule, MatInputModule, MatButtonModule, TranslatePipe, IconComponent, AuthFrameComponent, PasswordChecklistComponent],
+  imports: [ReactiveFormsModule, RouterLink, MatFormFieldModule, MatInputModule, MatButtonModule, TranslatePipe, IconComponent, AuthFrameComponent, PasswordChecklistComponent, PasswordMatchComponent, PasswordToggleComponent],
   template: `
     <lawms-auth-frame>
       <section class="panel">
@@ -37,17 +40,26 @@ import { passwordOk } from '../shared/password-policy';
             @if (error()) {
               <div class="lawms-alert error" role="alert"><lawms-icon name="alert" [size]="20" /><span>{{ error() }}</span></div>
             }
-            <mat-form-field appearance="outline">
-              <mat-label>{{ 'auth.change.new' | t }}</mat-label>
-              <input matInput type="password" formControlName="password" autocomplete="new-password" required />
-              @if (serverField()) { <mat-hint class="server">{{ serverField() }}</mat-hint> }
-            </mat-form-field>
-            <lawms-password-checklist [value]="password() ?? ''" />
-            <mat-form-field appearance="outline">
+            <div class="new-block">
+              <mat-form-field appearance="outline" subscriptSizing="dynamic">
+                <mat-label>{{ 'auth.change.new' | t }}</mat-label>
+                <input matInput #newInput type="password" formControlName="password" autocomplete="new-password" required />
+                <lawms-password-toggle matIconSuffix [input]="newInput" />
+                @if (serverField()) { <mat-hint class="server">{{ serverField() }}</mat-hint> }
+              </mat-form-field>
+              <lawms-password-checklist [value]="password()" />
+            </div>
+            <mat-form-field appearance="outline" subscriptSizing="dynamic" class="confirm" [attr.data-match]="match()">
               <mat-label>{{ 'auth.change.confirm' | t }}</mat-label>
-              <input matInput type="password" formControlName="confirm" autocomplete="new-password" required />
-              @if (form.hasError('mismatch') && form.controls.confirm.touched) { <mat-hint class="server">{{ 'auth.change.mismatch' | t }}</mat-hint> }
+              <input matInput #confirmInput type="password" formControlName="confirm" autocomplete="new-password" required
+                [attr.aria-invalid]="match() === 'mismatch'" />
+              <span matIconSuffix class="suffix">
+                @if (match() === 'match') { <span class="badge ok" data-testid="match-badge"><lawms-icon name="check" [size]="14" [stroke]="2.8" /></span> }
+                @if (match() === 'mismatch') { <span class="badge bad-badge" data-testid="match-badge"><lawms-icon name="x" [size]="13" [stroke]="2.8" /></span> }
+                <lawms-password-toggle [input]="confirmInput" />
+              </span>
             </mat-form-field>
+            <lawms-password-match [state]="match()" />
             <div class="actions">
               <a routerLink="/auth/login"><lawms-icon name="arrow" [size]="18" />{{ 'auth.forgot.back' | t }}</a>
               <button mat-flat-button class="lawms-cta primary" type="submit" [disabled]="busy()">{{ 'auth.reset.submit' | t }}</button>
@@ -75,14 +87,21 @@ export class ResetPasswordComponent {
     },
     { validators: (g) => (g.value.password === g.value.confirm ? null : { mismatch: true }) },
   );
-  protected readonly password = toSignal(this.form.controls.password.valueChanges);
+  protected readonly password = toSignal(this.form.controls.password.valueChanges, { initialValue: '' });
+  protected readonly confirm = toSignal(this.form.controls.confirm.valueChanges, { initialValue: '' });
+  protected readonly match = computed(() => matchState(this.password(), this.confirm()));
+  private readonly confirmInput = viewChild<ElementRef<HTMLInputElement>>('confirmInput');
   protected readonly busy = signal(false);
   protected readonly error = signal('');
   protected readonly serverField = signal('');
 
   protected async submit(): Promise<void> {
     const { password } = this.form.getRawValue();
-    if (this.form.invalid || !passwordOk(password)) { this.form.markAllAsTouched(); return; }
+    if (this.form.invalid || !passwordOk(password)) {
+      this.form.markAllAsTouched();
+      if (this.form.hasError('mismatch') && passwordOk(password)) this.confirmInput()?.nativeElement.focus();
+      return;
+    }
     this.busy.set(true);
     this.error.set('');
     this.serverField.set('');
