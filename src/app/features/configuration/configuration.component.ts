@@ -7,12 +7,13 @@ import { TranslatePipe } from '../../core/i18n/translate.pipe';
 import { LookupsStore } from '../../core/lookups/lookups.store';
 import { LookupListCardComponent } from './lookup-list-card.component';
 import { WorkItemSettingsComponent } from './work-item-settings.component';
+import { InboxSettingsComponent } from './inbox-settings.component';
 
 /** Configuration lists (06-frontend §3.4): a card per list, and the fixed system values read-only. */
 @Component({
   selector: 'lawms-configuration',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [MatTabsModule, MatSlideToggleModule, TranslatePipe, LookupListCardComponent, WorkItemSettingsComponent],
+  imports: [MatTabsModule, MatSlideToggleModule, TranslatePipe, LookupListCardComponent, WorkItemSettingsComponent, InboxSettingsComponent],
   template: `
     <div class="lawms-page-head">
       <div><h1>{{ 'configuration.title' | t }}</h1><p>{{ 'configuration.subtitle' | t }}</p></div>
@@ -48,6 +49,9 @@ import { WorkItemSettingsComponent } from './work-item-settings.component';
       </mat-tab>
       <mat-tab [label]="'configuration.tabWorkItems' | t">
         <ng-template matTabContent><lawms-work-item-settings /></ng-template>
+      </mat-tab>
+      <mat-tab [label]="'configuration.tabInbox' | t">
+        <ng-template matTabContent><lawms-inbox-settings /></ng-template>
       </mat-tab>
     </mat-tab-group>
   `,

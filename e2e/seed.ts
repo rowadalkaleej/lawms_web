@@ -55,6 +55,16 @@ export const USERS = {
   tkOutsider: { email: 'tk.outsider@e2e.test', en: ['Test', 'Stranger'], ar: ['اختبار', 'الغريب'], gender: 2 },
   /** Feature 06: screenshots (every permission). */
   tkShots: { email: 'tk.shots@e2e.test', en: ['Test', 'Camera'], ar: ['اختبار', 'المصوّر'], gender: 1 },
+  /** Feature 07: sends routings (work items + tasks + inbox, no manage). */
+  inboxA: { email: 'inbox.a@e2e.test', en: ['Test', 'Sender'], ar: ['اختبار', 'المُحيل'], gender: 1 },
+  /** Feature 07: receives routings. */
+  inboxB: { email: 'inbox.b@e2e.test', en: ['Test', 'Recipient'], ar: ['اختبار', 'المُحال'], gender: 2 },
+  /** Feature 07: second recipient. */
+  inboxC: { email: 'inbox.c@e2e.test', en: ['Test', 'Helper'], ar: ['اختبار', 'المساعد'], gender: 1 },
+  /** Feature 07: every permission (adds members to confidential items, settings, screenshots). */
+  inboxMgr: { email: 'inbox.mgr@e2e.test', en: ['Test', 'Director'], ar: ['اختبار', 'المدير العام'], gender: 2 },
+  /** Feature 07: has inbox access but is on no item. */
+  inboxOut: { email: 'inbox.out@e2e.test', en: ['Test', 'Visitor'], ar: ['اختبار', 'الزائر'], gender: 1 },
 } as const;
 
 /** Feature 05 categories (configuration list values; the app ships none). */
@@ -133,6 +143,8 @@ export function seed(): void {
   const tkLead = role('e2e_tk_lead', 'E2E task lead', 'قائد مهام الاختبار',
     ['work_items.read', 'work_items.create', 'tasks.read', 'tasks.create', 'tasks.assign', 'reviews.perform', 'records.view_confidential']);
   const tkReviewer = role('e2e_tk_reviewer', 'E2E task reviewer', 'مراجع مهام الاختبار', ['work_items.read', 'tasks.read', 'tasks.create', 'reviews.perform']);
+  const inboxWorker = role('e2e_inbox', 'E2E inbox', 'وارد الاختبار',
+    ['work_items.read', 'work_items.create', 'tasks.read', 'tasks.create', 'tasks.assign', 'inbox.read']);
   const tkReader = role('e2e_tk_reader', 'E2E task reader', 'قارئ مهام الاختبار', ['work_items.read', 'tasks.read']);
   const sql = [
     'BEGIN;',
@@ -152,9 +164,12 @@ export function seed(): void {
     ...CATEGORIES.map((c, i) => category(c, i)),
     ...TASK_TYPES.map((c, i) => category(c, i, 'task_types')),
     'TRUNCATE lawms.user_permission_overrides, lawms.user_sessions, lawms.refresh_tokens, lawms.user_roles, lawms.role_claims, lawms.user_claims, lawms.user_tokens, lawms.user_logins, lawms.audit_logs, lawms.users, lawms.roles CASCADE;',
+    // Feature 07: routings and the inbox settings.
+    'TRUNCATE lawms.routings, lawms.routing_sends, lawms.routing_counters CASCADE;',
     // After the users truncate (it cascades to the settings row through updated_by_id): back to the defaults.
     'DELETE FROM lawms.work_item_settings; INSERT INTO lawms.work_item_settings (id) VALUES (1);',
     'DELETE FROM lawms.task_settings; INSERT INTO lawms.task_settings (id) VALUES (1);',
+    'DELETE FROM lawms.inbox_settings; INSERT INTO lawms.inbox_settings (id) VALUES (1);',
     admin.sql,
     viewer.sql,
     reports.sql,
@@ -164,6 +179,7 @@ export function seed(): void {
     tkLead.sql,
     tkReviewer.sql,
     tkReader.sql,
+    inboxWorker.sql,
     user(USERS.admin, [admin.id], false),
     user(USERS.manager, [admin.id], false),
     user(USERS.viewer, [viewer.id], false),
@@ -191,6 +207,11 @@ export function seed(): void {
     user(USERS.tkReviewer, [tkReviewer.id], false),
     user(USERS.tkOutsider, [tkReader.id], false),
     user(USERS.tkShots, [admin.id], false),
+    user(USERS.inboxA, [inboxWorker.id], false),
+    user(USERS.inboxB, [inboxWorker.id], false),
+    user(USERS.inboxC, [inboxWorker.id], false),
+    user(USERS.inboxMgr, [admin.id], false),
+    user(USERS.inboxOut, [inboxWorker.id], false),
     pendingAction(USERS.notified.email, 'TSK-118', 'Review the supply contract', 'مراجعة عقد التوريد', 'urgent', '/profile', 30, 1),
     pendingAction(USERS.notified.email, 'WI-2026-041', 'Reply to the ministry letter', 'الرد على مراسلة الوزارة', 'high', '/overview', 20, 0),
     'COMMIT;',

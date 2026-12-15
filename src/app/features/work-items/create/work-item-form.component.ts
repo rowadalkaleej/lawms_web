@@ -10,7 +10,7 @@ import { TranslatePipe } from '../../../core/i18n/translate.pipe';
 import { IconComponent } from '../../../core/ui/icon.component';
 import { WorkItemsStore } from '../data/work-items.store';
 import { Confidentiality, LEVELS, PRIORITIES, PersonOption, WorkItemDetail, WorkItemPriority } from '../data/work-item.models';
-import { PersonPickerComponent } from '../shared/person-picker.component';
+import { PersonPickerComponent } from '../../../shared/person-picker/person-picker.component';
 
 export interface WorkItemFormValue {
   title: string; description: string | null; categoryId: string; priority: WorkItemPriority; startDate: string; dueDate: string;

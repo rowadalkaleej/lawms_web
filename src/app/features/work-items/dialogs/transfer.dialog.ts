@@ -10,7 +10,7 @@ import { LanguageService } from '../../../core/i18n/language.service';
 import { TranslatePipe } from '../../../core/i18n/translate.pipe';
 import { WorkItemsApi } from '../data/work-items.api';
 import { PersonOption, VersionResponse, WorkItemDetail } from '../data/work-item.models';
-import { PersonPickerComponent } from '../shared/person-picker.component';
+import { PersonPickerComponent } from '../../../shared/person-picker/person-picker.component';
 
 /** Transfer ownership: the old owner stays as a member (03-design §8). */
 @Component({

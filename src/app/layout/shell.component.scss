@@ -86,3 +86,5 @@ main { max-width: 1296px; margin: 0 auto; padding: 16px 28px 40px; outline: none
 .me, .rail-me, .me-round { position: relative; }
 .away-dot { position: absolute; inset-block-start: 2px; inset-inline-start: 2px; width: 11px; height: 11px; border-radius: 50%; background: var(--lawms-orange); border: 2px solid #fff; pointer-events: none; }
 .escalated { align-items: center; margin-bottom: 14px; } .escalated .grow { flex: 1; }
+
+.rail-item, .tab { position: relative; }

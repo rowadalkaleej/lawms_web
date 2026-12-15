@@ -38,9 +38,11 @@ import { AttachmentsComponent } from './sections/attachments.component';
 import { CommentsComponent } from './sections/comments.component';
 import { UpdatesComponent } from './sections/updates.component';
 import { WorkItemTasksComponent } from '../../tasks/work-item/work-item-tasks.component';
+import { DelegationBannerComponent, RouteButtonComponent } from '../../inbox/record/record-routing.component';
+import { RoutingHistoryComponent } from '../../inbox/record/routing-history.component';
 
-export type DetailTab = 'summary' | 'tasks' | 'updates' | 'comments' | 'files' | 'people' | 'history';
-const DETAIL_TABS: readonly DetailTab[] = ['summary', 'tasks', 'updates', 'comments', 'files', 'people', 'history'];
+export type DetailTab = 'summary' | 'tasks' | 'updates' | 'comments' | 'files' | 'people' | 'routings' | 'history';
+const DETAIL_TABS: readonly DetailTab[] = ['summary', 'tasks', 'updates', 'comments', 'files', 'people', 'routings', 'history'];
 
 interface ActionButton { action: WorkItemAction; label: string; icon: IconName; }
 
@@ -62,6 +64,7 @@ const ICON: Partial<Record<WorkItemAction, IconName>> = {
   imports: [
     NgTemplateOutlet, MatButtonModule, MatMenuModule, MatTooltipModule, RouterLink, TranslatePipe, IconComponent, AvatarComponent, ...CHIPS,
     UpdatesComponent, CommentsComponent, ActivityComponent, AttachmentsComponent, WorkItemTasksComponent,
+    RouteButtonComponent, DelegationBannerComponent, RoutingHistoryComponent,
   ],
   templateUrl: './work-item-detail.component.html',
   styleUrl: './work-item-detail.component.scss',
@@ -70,6 +73,7 @@ export class WorkItemDetailComponent {
   /** Route param (full page) or panel input. */
   readonly reference = input.required<string>();
   readonly inPanel = input(false);
+  protected readonly canRoute = inject(AuthStore).has(P.inbox.read);
 
   private readonly api = inject(WorkItemsApi);
   private readonly store = inject(WorkItemsStore);
@@ -89,7 +93,7 @@ export class WorkItemDetailComponent {
   protected readonly stale = signal(false);
   protected readonly busy = signal(false);
   protected readonly tab = signal<DetailTab>('summary');
-  protected readonly TABS = DETAIL_TABS.filter((t) => t !== 'tasks' || this.auth.has(P.tasks.read));
+  protected readonly TABS = DETAIL_TABS.filter((t) => (t !== 'tasks' || this.auth.has(P.tasks.read)) && (t !== 'routings' || this.auth.has(P.inbox.read)));
   protected readonly canReadTasks = this.auth.has(P.tasks.read);
   /** "Task for this item": the item is open and not archived, and the person may create tasks. */
   protected readonly canAddTask = computed(() => {

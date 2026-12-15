@@ -11,6 +11,8 @@ export interface NavItem {
   anyPermission?: readonly Permission[];
   /** Shown only to audit supervisors (me.supervisesCount > 0, feature 03 Q13). */
   supervisorOnly?: boolean;
+  /** Shows a count next to the label (feature 07 W2): 'inbox' = open routings and reviews waiting for me. */
+  badgeKey?: 'inbox';
 }
 
 export interface NavGroup {
@@ -26,7 +28,7 @@ export const NAV: NavGroup[] = [
     icon: 'home',
     items: [
       { route: '/overview', icon: 'home', label: 'nav.overview' },
-      { route: '/inbox', icon: 'inbox', label: 'nav.inbox', permission: P.inbox.read },
+      { route: '/inbox', icon: 'inbox', label: 'nav.inbox', permission: P.inbox.read, badgeKey: 'inbox' },
       { route: '/tasks', icon: 'tasks', label: 'nav.tasks', permission: P.tasks.read },
       { route: '/work-items', icon: 'briefcase', label: 'nav.workItems', permission: P.workItems.read },
       { route: '/reports', icon: 'report', label: 'nav.reports', permission: P.reports.read },

@@ -1,0 +1,167 @@
+<div class="lawms-page-head">
+  <div><h1>{{ 'inbox.title' | t }}</h1><p>{{ 'inbox.subtitle' | t }}</p></div>
+</div>
+
+<section class="lawms-card list-card">
+  <nav class="tabs" role="tablist" [attr.aria-label]="'inbox.title' | t">
+    @for (t of TABS; track t) {
+      <button type="button" role="tab" class="tab" [class.on]="query().tab === t" [attr.aria-selected]="query().tab === t" (click)="setTab(t)" [attr.data-testid]="'tab-' + t">
+        {{ 'inbox.tabs.' + t | t }}@if (count(t); as n) { <span class="n" [attr.data-testid]="'count-' + t">{{ n }}</span> }
+      </button>
+    }
+  </nav>
+
+  @if (query().tab !== 'reviews') {
+    <div class="toolbar">
+      <label class="search">
+        <lawms-icon name="search" [size]="18" /><span class="visually-hidden">{{ 'common.search' | t }}</span>
+        <input type="search" [placeholder]="'inbox.searchPlaceholder' | t" [ngModel]="searchText()" (ngModelChange)="onSearch($event)" maxlength="100" data-testid="inbox-search" />
+      </label>
+      <button type="button" class="fbtn" [class.on]="showFilters() || filters() > 0" (click)="showFilters.set(!showFilters())" [attr.aria-expanded]="showFilters()" data-testid="inbox-filters">
+        <lawms-icon name="filter" [size]="16" />{{ 'tasks.filters.title' | t }}@if (filters()) { <span class="n">{{ filters() }}</span> }
+      </button>
+      @if (query().tab !== 'sent') {
+        <button type="button" class="fbtn" [matMenuTriggerFor]="sortMenu"><lawms-icon name="down" [size]="16" />{{ 'inbox.sort.' + (query().sort ?? (query().tab === 'pending' ? 'due' : 'newest')) | t }}</button>
+        <mat-menu #sortMenu="matMenu">
+          @for (s of ['due', 'newest', 'oldest', 'priority']; track s) { <button mat-menu-item type="button" (click)="setFilter('sort', $any(s))">{{ 'inbox.sort.' + s | t }}</button> }
+        </mat-menu>
+      }
+    </div>
+    @if (showFilters()) {
+      <div class="filters" data-testid="inbox-filter-panel">
+        @if (query().tab === 'sent') {
+          <mat-form-field appearance="outline" subscriptSizing="dynamic">
+            <mat-label>{{ 'inbox.fields.purpose' | t }}</mat-label>
+            <mat-select [value]="query().purpose?.[0] ?? null" (selectionChange)="onPurpose($event.value)" data-testid="filter-purpose">
+              <mat-option [value]="null">{{ 'inbox.all' | t }}</mat-option>
+              @for (p of PURPOSES; track p) { <mat-option [value]="p">{{ 'inbox.purpose.' + p | t }}</mat-option> }
+            </mat-select>
+          </mat-form-field>
+        } @else {
+          <mat-form-field appearance="outline" subscriptSizing="dynamic">
+            <mat-label>{{ 'inbox.fields.purpose' | t }}</mat-label>
+            <mat-select multiple [value]="query().purpose ?? []" (selectionChange)="onPurpose($event.value)" data-testid="filter-purpose">
+              @for (p of PURPOSES; track p) { <mat-option [value]="p">{{ 'inbox.purpose.' + p | t }}</mat-option> }
+            </mat-select>
+          </mat-form-field>
+        }
+        <mat-form-field appearance="outline" subscriptSizing="dynamic">
+          <mat-label>{{ 'inbox.fields.kind' | t }}</mat-label>
+          <mat-select [value]="query().kind ?? null" (selectionChange)="setFilter('kind', $event.value ?? undefined)">
+            <mat-option [value]="null">{{ 'inbox.all' | t }}</mat-option>
+            <mat-option value="work_item">{{ 'inbox.kind.work_item' | t }}</mat-option>
+            <mat-option value="task">{{ 'inbox.kind.task' | t }}</mat-option>
+          </mat-select>
+        </mat-form-field>
+        @if (query().tab !== 'sent') {
+          <label class="check"><input type="checkbox" [checked]="!!query().overdue" (change)="setFilter('overdue', $any($event.target).checked || undefined)" data-testid="filter-overdue" />{{ 'inbox.filters.overdue' | t }}</label>
+        }
+        @if (filters()) { <button mat-button type="button" (click)="clearFilters()">{{ 'tasks.filters.clear' | t }}</button> }
+      </div>
+    }
+  }
+
+  @if (error()) { <div class="lawms-alert error pad" role="alert"><span>{{ error() }}</span></div> }
+
+  @switch (query().tab) {
+    @case ('reviews') {
+      <ul class="rows" [attr.aria-busy]="loading()">
+        @for (a of reviews() ?? []; track a.id) {
+          <li>
+            <a class="rcard" [href]="a.link" (click)="$event.preventDefault(); openReview(a)" data-testid="review-row">
+              <span class="top"><span class="ref ltr">{{ a.reference }}</span><span class="wi-chip">{{ 'inbox.reviewKind.' + a.kind.replace('.', '_') | t }}</span><lawms-wi-priority [priority]="$any(a.priority)" /></span>
+              <strong class="ttl">{{ a.title }}</strong>
+              <span class="meta">@if (a.assignedBy) { <lawms-wi-person [user]="a.assignedBy" [size]="24" /> }<span class="muted">{{ ago(a.openedAtUtc) }}</span>
+                @if (a.dueDate) { <lawms-wi-due [date]="a.dueDate" /> }</span>
+            </a>
+          </li>
+        } @empty {
+          @if (!loading()) { <li class="empty" data-testid="inbox-empty">{{ 'inbox.empty.reviews' | t }}</li> }
+        }
+      </ul>
+    }
+    @case ('sent') {
+      <ul class="rows" [attr.aria-busy]="loading()">
+        @for (s of sent()?.items ?? []; track s.sendId) {
+          <li class="scard" data-testid="sent-row">
+            <span class="top"><lawms-rt-purpose [purpose]="s.purpose" />
+              <a class="rec" [href]="s.subject.link" (click)="openRecord($event, s.subject.link)"><span class="ltr ref">{{ s.subject.reference }}</span> {{ s.subject.title ?? ('inbox.confidential' | t) }}</a>
+              <span class="muted when">{{ ago(s.createdAt) }}</span></span>
+            <span class="people">
+              @for (p of s.recipients; track p.routingId) {
+                <a class="rcp" [href]="'/inbox/' + p.reference" (click)="openFromLink($event, p.reference)" [title]="name(p.person)" data-testid="sent-recipient">
+                  <lawms-avatar [userId]="p.person?.id" [name]="name(p.person)" [gender]="p.person?.gender" [photoVersion]="p.person?.photoVersion" [size]="28" [decorative]="true" />
+                  <span class="nm">{{ name(p.person) }}</span><lawms-rt-status [status]="p.status" />
+                </a>
+              }
+            </span>
+            <span class="progress" [attr.aria-label]="'inbox.sentProgress' | t: { done: s.completedCount, total: s.recipients.length }">
+              <span class="bar"><span class="fill" [style.width.%]="(s.completedCount / s.recipients.length) * 100"></span></span>
+              <small>{{ 'inbox.sentProgress' | t: { done: s.completedCount, total: s.recipients.length } }}@if (s.returnedCount) { · {{ 'inbox.sentReturned' | t: { n: s.returnedCount } }} }</small>
+            </span>
+          </li>
+        } @empty {
+          @if (!loading()) { <li class="empty" data-testid="inbox-empty">{{ (query().q || filters() ? 'inbox.emptyFiltered' : 'inbox.empty.sent') | t }}</li> }
+        }
+      </ul>
+    }
+    @default {
+      @if (viewport.phone()) {
+        <ul class="rows" [attr.aria-busy]="loading()">
+          @for (r of rows()?.items ?? []; track r.id) {
+            <li>
+              <a class="rcard" [class.selected]="isOpen(r.reference)" [class.unread]="unread(r)" [class.overdue]="r.overdue" [href]="'/inbox/' + r.reference" (click)="openFromLink($event, r.reference)" data-testid="inbox-row">
+                <span class="top"><lawms-rt-purpose [purpose]="r.purpose" /><lawms-rt-status [status]="r.status" /><span class="ref ltr">{{ r.reference }}</span></span>
+                <strong class="ttl">{{ r.subject.title ?? ('inbox.confidential' | t) }}</strong>
+                @if (r.instructionsPreview) { <span class="prev">{{ r.instructionsPreview }}</span> }
+                <span class="meta"><lawms-wi-person [user]="r.otherParty" [size]="24" />@if (r.dueDate) { <lawms-wi-due [date]="r.dueDate" [overdue]="r.overdue" /> } @else { <span class="muted">{{ ago(r.createdAt) }}</span> }</span>
+              </a>
+            </li>
+          } @empty {
+            @if (!loading()) { <li class="empty" data-testid="inbox-empty">{{ (query().q || filters() ? 'inbox.emptyFiltered' : 'inbox.empty.' + query().tab) | t }}</li> }
+          }
+        </ul>
+      } @else {
+        <div class="scroll">
+          <table [attr.aria-busy]="loading()">
+            <thead><tr>
+              <th scope="col">{{ 'inbox.fields.reference' | t }}</th><th scope="col">{{ 'inbox.fields.purpose' | t }}</th>
+              <th scope="col">{{ 'inbox.fields.record' | t }}</th>
+              <th scope="col">{{ (query().tab === 'awaiting' || query().tab === 'returned' ? 'inbox.fields.to' : 'inbox.fields.from') | t }}</th>
+              <th scope="col">{{ 'inbox.fields.dueDate' | t }}</th><th scope="col">{{ 'inbox.fields.status' | t }}</th><th scope="col"><span class="visually-hidden">{{ 'inbox.fields.actions' | t }}</span></th>
+            </tr></thead>
+            <tbody>
+              @for (r of rows()?.items ?? []; track r.id) {
+                <tr data-testid="inbox-row" [class.selected]="isOpen(r.reference)" [class.unread]="unread(r)" [class.overdue]="r.overdue" (click)="open(r.reference)">
+                  <td class="ref ltr"><a [href]="'/inbox/' + r.reference" (click)="$event.stopPropagation(); openFromLink($event, r.reference)" data-testid="inbox-row-link">{{ r.reference }}</a></td>
+                  <td><lawms-rt-purpose [purpose]="r.purpose" /></td>
+                  <td class="ttl-cell">
+                    <a class="ttl" [href]="r.subject.link" (click)="openRecord($event, r.subject.link)">{{ r.subject.title ?? ('inbox.confidential' | t) }}</a>
+                    <span class="sub"><span class="ltr">{{ r.subject.reference }}</span><lawms-wi-level [level]="$any(r.subject.confidentiality)" [quiet]="true" />
+                      @if (r.hasParent) { <span class="muted">{{ 'inbox.forwarded' | t }}</span> }
+                      @if (r.childCount) { <span class="muted">{{ 'inbox.forwardedCount' | t: { n: r.childCount } }}</span> }
+                      @if (r.instructionsPreview) { <span class="prev">{{ r.instructionsPreview }}</span> }</span>
+                  </td>
+                  <td><lawms-wi-person [user]="r.otherParty" [size]="28" [sub]="ago(r.createdAt)" /></td>
+                  <td>@if (r.dueDate) { <lawms-wi-due [date]="r.dueDate" [overdue]="r.overdue" /> } @else { <span class="muted">—</span> }</td>
+                  <td><lawms-rt-status [status]="r.status" /><lawms-wi-priority [priority]="$any(r.priority)" /></td>
+                  <td class="act">
+                    @if (quick(r); as a) {
+                      <button mat-stroked-button type="button" [disabled]="busyId() === r.id" (click)="$event.stopPropagation(); act(r, a)" [attr.data-testid]="'row-' + a">{{ 'inbox.actions.' + a | t }}</button>
+                    }
+                  </td>
+                </tr>
+              } @empty {
+                @if (!loading()) { <tr><td colspan="7" class="empty" data-testid="inbox-empty">{{ (query().q || filters() ? 'inbox.emptyFiltered' : 'inbox.empty.' + query().tab) | t }}</td></tr> }
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+    }
+  }
+
+  @if (query().tab !== 'reviews' && total() > query().pageSize) {
+    <mat-paginator [length]="total()" [pageIndex]="query().page - 1" [pageSize]="query().pageSize" [pageSizeOptions]="[10, 25, 50]" (page)="onPage($event)" />
+  }
+</section>

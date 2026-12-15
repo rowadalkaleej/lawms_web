@@ -18,7 +18,7 @@ import { SidePanel } from '../../../layout/side-panel/side-panel.service';
 import { Viewport } from '../../../layout/viewport';
 import { WorkItemsApi } from '../../work-items/data/work-items.api';
 import { WorkItemListItem } from '../../work-items/data/work-item.models';
-import { PersonPickerComponent } from '../../work-items/shared/person-picker.component';
+import { PersonPickerComponent } from '../../../shared/person-picker/person-picker.component';
 import { addDays } from '../data/task-query';
 import { COMPLEXITIES, PRIORITIES, PersonOption, TaskComplexity, TaskDetail, TaskPriority } from '../data/task.models';
 import { TasksApi } from '../data/tasks.api';
