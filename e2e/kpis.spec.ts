@@ -178,6 +178,16 @@ test('lead evaluates a finished task and the worker assesses themself', async ({
   await expect(sd).toBeHidden();
   await wp.getByTestId('eval-tab-evaluator').click();
   await expect(wp.getByTestId('eval-avg')).toContainText('4');
+
+  // Removal asks for a reason.
+  await lp.reload();
+  await lp.getByTestId('task-tab-evaluation').click();
+  await lp.getByTestId('eval-remove').click();
+  await expect(lp.getByTestId('eval-remove-confirm')).toBeDisabled();
+  await lp.getByTestId('eval-remove-reason').fill('Scored the wrong task.');
+  await lp.getByTestId('eval-remove-confirm').click();
+  await expect(lp.getByTestId('eval-avg')).toHaveCount(0);
+  await expect(lp.getByTestId('eval-open')).toBeVisible();
 });
 
 test('worker runs the timer and adds time by hand', async ({ browser }) => {

@@ -1,3 +1,4 @@
+import { FormsModule } from '@angular/forms';
 import { ChangeDetectionStrategy, Component, computed, effect, inject, input, signal } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatDialog } from '@angular/material/dialog';
@@ -21,7 +22,7 @@ import { ScoresInputComponent } from './scores-input.component';
 @Component({
   selector: 'lawms-task-evaluation',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [MatButtonModule, IconComponent, ScoresInputComponent],
+  imports: [FormsModule, MatButtonModule, IconComponent, ScoresInputComponent],
   template: `
     @if (ev(); as e) {
       <nav class="tabs" role="tablist">
@@ -37,8 +38,15 @@ import { ScoresInputComponent } from './scores-input.component';
         @else { <p class="muted">{{ t('evaluation.none') }}</p> }
         <div class="acts">
           @if (e.canEvaluate || e.canEdit) { <button mat-stroked-button type="button" (click)="open(false)" data-testid="eval-open"><lawms-icon name="edit" [size]="15" class="gap" />{{ t(e.evaluation ? 'evaluation.edit' : 'evaluation.evaluate') }}</button> }
-          @if (e.canRemove) { <button mat-button type="button" (click)="remove()">{{ t('evaluation.remove') }}</button> }
+          @if (e.canRemove && !removing()) { <button mat-button type="button" (click)="removing.set(true)" data-testid="eval-remove">{{ t('evaluation.remove') }}</button> }
         </div>
+        @if (removing()) {
+          <div class="rm" data-testid="eval-remove-form">
+            <input class="in" maxlength="1000" [placeholder]="t('evaluation.removeReason')" [ngModel]="removeReason()" (ngModelChange)="removeReason.set($event)" data-testid="eval-remove-reason" />
+            <button mat-button type="button" (click)="removing.set(false)">{{ t('common.cancel') }}</button>
+            <button mat-flat-button type="button" [disabled]="busy() || removeReason().trim().length < 3" (click)="remove()" data-testid="eval-remove-confirm">{{ t('evaluation.remove') }}</button>
+          </div>
+        }
       } @else {
         @if (e.self; as s) {
           <p class="meta">{{ t('evaluation.selfAt', { date: day(s.atUtc) }) }} · {{ t('evaluation.average') }} <strong>{{ avg(s.average) }}</strong></p>
@@ -52,6 +60,8 @@ import { ScoresInputComponent } from './scores-input.component';
   `,
   styles: `
     :host { display: flex; flex-direction: column; gap: 10px; }
+    .rm { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+    .rm .in { flex: 1; min-width: 200px; border: 1px solid var(--lawms-line); border-radius: 10px; padding: 8px 10px; font: inherit; }
     .tabs { display: flex; gap: 18px; border-bottom: 1px solid var(--lawms-line); }
     .tabs button { border: 0; background: none; font: inherit; padding: 6px 2px; color: var(--lawms-muted); cursor: pointer; border-bottom: 3px solid transparent; }
     .tabs button.on { color: var(--lawms-navy); font-weight: 700; border-color: var(--lawms-orange); }
@@ -92,12 +102,22 @@ export class TaskEvaluationComponent {
     if (r) { this.ev.set(r); this.tab.set(self ? 'self' : 'evaluator'); }
   }
 
+  protected readonly removing = signal(false);
+  protected readonly removeReason = signal('');
+  protected readonly busy = signal(false);
+
+  /** Removal needs a reason (audited; the API asks for one unless it is the evaluator's own recent evaluation). */
   protected async remove(): Promise<void> {
+    this.busy.set(true);
     try {
-      await firstValueFrom(this.api.removeEvaluation(this.taskId(), null));
+      await firstValueFrom(this.api.removeEvaluation(this.taskId(), this.removeReason().trim()));
+      this.removing.set(false);
+      this.removeReason.set('');
       await this.load(this.taskId());
     } catch (e) {
       this.snack.open(errorMessage(this.language, e), undefined, { duration: 5000 });
+    } finally {
+      this.busy.set(false);
     }
   }
 

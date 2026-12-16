@@ -2487,6 +2487,7 @@
       "timeliness": "الالتزام بالوقت",
       "professionalism": "الاحترافية",
       "responsiveness": "الاستجابة"
-    }
+    },
+    "removeReason": "سبب الحذف"
   }
 }
