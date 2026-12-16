@@ -18,6 +18,7 @@ import { SidePanel } from '../../../layout/side-panel/side-panel.service';
 import { Viewport } from '../../../layout/viewport';
 import { WorkItemsApi } from '../../work-items/data/work-items.api';
 import { WorkItemListItem } from '../../work-items/data/work-item.models';
+import { candidateLoads } from '../../kpis/data/candidate-loads';
 import { PersonPickerComponent } from '../../../shared/person-picker/person-picker.component';
 import { addDays } from '../data/task-query';
 import { COMPLEXITIES, PRIORITIES, PersonOption, TaskComplexity, TaskDetail, TaskPriority } from '../data/task.models';
@@ -70,6 +71,8 @@ export class CreateTaskComponent {
   protected readonly itemQuery = signal('');
   protected readonly itemOptions = signal<WorkItemListItem[]>([]);
   protected readonly assignee = signal<PersonOption[]>([]);
+  /** X9: load chips in the assignee picker (workload.view only), for the chosen work item. */
+  protected readonly loads = candidateLoads(computed(() => (this.item() ? { workItemId: this.item()!.id } : {})));
   protected readonly priority = signal<TaskPriority>('medium');
   protected readonly complexity = signal<TaskComplexity>('moderate');
   protected readonly startDate = signal('');

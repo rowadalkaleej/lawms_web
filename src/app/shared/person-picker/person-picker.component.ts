@@ -17,10 +17,12 @@ export interface PickedState { state: 'ok' | 'will_be_added' | 'refused'; label:
  * Picks people from /api/people (active users who can open work items), with photo, job title and a
  * "not available" badge. `max` 1 = a single pick. `source` replaces the search (closure approvers, mentions).
  */
+import { PersonLoad } from '../../features/kpis/data/candidate-loads';
+import { LoadChipComponent } from '../../features/kpis/shared/kpi-chips';
 @Component({
   selector: 'lawms-wi-person-picker',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [FormsModule, MatAutocompleteModule, MatFormFieldModule, MatInputModule, TranslatePipe, IconComponent, AvatarComponent],
+  imports: [FormsModule, MatAutocompleteModule, MatFormFieldModule, MatInputModule, TranslatePipe, IconComponent, AvatarComponent, LoadChipComponent],
   template: `
     @if (selected().length >= max()) { <span class="lbl">{{ label() | t }}</span> }
     @if (selected().length) {
@@ -29,6 +31,7 @@ export interface PickedState { state: 'ok' | 'will_be_added' | 'refused'; label:
           <li class="lawms-chip lawms-person" data-testid="picked-person">
             <lawms-avatar [userId]="p.user.id" [name]="name(p)" [gender]="p.user.gender" [photoVersion]="p.user.photoVersion" [size]="22" [decorative]="true" />
             <span>{{ name(p) }}</span>
+            @if (loads()[p.user.id]; as l) { <lawms-load-chip [level]="l.level" [percent]="l.percent" /> }
             @if (!p.isAvailable) { <span class="away">{{ 'availability.away' | t }}</span> }
             @if (states()[p.user.id]; as st) {
               <span [class]="'st st-' + st.state" data-testid="picked-state" [attr.data-state]="st.state">{{ st.label }}</span>
@@ -50,6 +53,7 @@ export interface PickedState { state: 'ok' | 'will_be_added' | 'refused'; label:
               <span class="opt">
                 <lawms-avatar [userId]="p.user.id" [name]="name(p)" [gender]="p.user.gender" [photoVersion]="p.user.photoVersion" [size]="30" [decorative]="true" />
                 <span class="txt"><span>{{ name(p) }}</span>@if (title(p)) {<small>{{ title(p) }}</small>}</span>
+                @if (loads()[p.user.id]; as l) { <lawms-load-chip [level]="l.level" [percent]="l.percent" /> }
                 @if (!p.isAvailable) { <span class="away">{{ 'availability.away' | t }}</span> }
               </span>
             </mat-option>
@@ -86,6 +90,8 @@ export class PersonPickerComponent {
   readonly states = input<Record<string, PickedState>>({});
   /** Who may be picked: people holding this permission (tasks use tasks.read, reviewers reviews.perform). */
   readonly permission = input('work_items.read');
+  /** X9: current load per person id (only given to workload.view holders), shown as a chip next to the name. */
+  readonly loads = input<Record<string, PersonLoad>>({});
   /** Replaces /api/people: the list to choose from (filtered locally by name). */
   readonly source = input<(() => Observable<PersonOption[]>) | null>(null);
 

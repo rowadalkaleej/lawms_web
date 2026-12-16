@@ -121,6 +121,11 @@ test('lead sees the workload and moves a task to another person in the side pane
   await expect(panel).toBeHidden();
   await expect.poll(() => psql(`SELECT assignee_id FROM lawms.tasks WHERE id = '${a.id}'`)).toBe(id.helper);
   await noRawKeys(page);
+
+  // X9: load chips next to names in the task assignee picker (workload.view holder).
+  await page.goto('/tasks/new');
+  await page.getByTestId('task-assignee').fill('Backup');
+  await expect(page.getByTestId('person-option').filter({ hasText: 'Backup' }).getByTestId('load-chip')).toBeVisible();
 });
 
 test('worker asks to excuse a late task and the lead approves it', async ({ browser }) => {
@@ -217,6 +222,13 @@ test('own and team performance, dashboard and overview show the numbers', async 
   const page = await asUser(browser, USERS.kpiHelper.email);
   await page.goto('/performance');
   await expect(page.getByTestId('perf-rings')).toBeVisible();
+  // Translations load per language: switching fetches Arabic and the page follows without raw keys.
+  await page.getByRole('button', { name: 'العربية' }).first().click();
+  await expect(page.locator('html')).toHaveAttribute('lang', 'ar');
+  await expect(page.getByRole('heading', { name: 'أدائي' }).first()).toBeVisible();
+  await noRawKeys(page);
+  await page.getByRole('button', { name: 'English' }).first().click();
+  await expect(page.locator('html')).toHaveAttribute('lang', 'en');
   await expect(page.getByTestId('perf-tab-team')).toHaveCount(0);
   await noRawKeys(page);
   await page.goto('/dashboard');

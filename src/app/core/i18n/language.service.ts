@@ -1,11 +1,23 @@
 import { DOCUMENT } from '@angular/common';
 import { Injectable, computed, inject, signal } from '@angular/core';
-import ar from './ar.json';
-import en from './en.json';
 
 export type Lang = 'ar' | 'en';
 type Dict = Record<string, unknown>;
-const DICTS: Record<Lang, Dict> = { ar, en };
+
+/**
+ * Each language is its own lazy chunk (owner decision 2026-12-16, keeps the initial bundle small): only the active
+ * language is downloaded at start; the other one when the user switches.
+ */
+const LOADERS: Record<Lang, () => Promise<Dict>> = {
+  ar: () => import('./ar.json').then((m) => m.default as Dict),
+  en: () => import('./en.json').then((m) => m.default as Dict),
+};
+const LOADED: Partial<Record<Lang, Dict>> = {};
+
+/** Makes a dictionary available without loading it (unit tests). */
+export function registerDictionary(lang: Lang, dict: Dict): void {
+  LOADED[lang] = dict;
+}
 /** UI language only; nothing auth-related is ever stored in the browser (R5). */
 const STORAGE_KEY = 'lawms.lang';
 
@@ -13,6 +25,8 @@ const STORAGE_KEY = 'lawms.lang';
 export class LanguageService {
   private readonly document = inject(DOCUMENT);
   private readonly _lang = signal<Lang>(this.initial());
+  private readonly dicts = signal<Partial<Record<Lang, Dict>>>({ ...LOADED });
+  private readonly pending = new Map<Lang, Promise<void>>();
   readonly lang = this._lang.asReadonly();
   readonly dir = computed(() => (this._lang() === 'ar' ? 'rtl' : 'ltr'));
   readonly isRtl = computed(() => this._lang() === 'ar');
@@ -21,7 +35,32 @@ export class LanguageService {
     this.apply(this._lang());
   }
 
+  /** Loads the starting language (app initializer), so the first screen never shows raw keys. */
+  ready(): Promise<void> {
+    return this.load(this._lang());
+  }
+
+  /** Switches language once its texts are loaded (instantly when they already are). */
   set(lang: Lang): void {
+    if (this.dicts()[lang]) this.switchTo(lang);
+    else void this.load(lang).then(() => this.switchTo(lang), () => undefined);
+  }
+
+  private load(lang: Lang): Promise<void> {
+    if (this.dicts()[lang]) return Promise.resolve();
+    let p = this.pending.get(lang);
+    if (!p) {
+      p = LOADERS[lang]().then((dict) => {
+        LOADED[lang] = dict;
+        this.dicts.update((d) => ({ ...d, [lang]: dict }));
+      });
+      p.catch(() => this.pending.delete(lang));
+      this.pending.set(lang, p);
+    }
+    return p;
+  }
+
+  private switchTo(lang: Lang): void {
     this._lang.set(lang);
     this.apply(lang);
     try {
@@ -37,13 +76,16 @@ export class LanguageService {
 
   /** Translates a dotted key; `{name}` placeholders are filled from params. Missing keys return the key. */
   t(key: string, params?: Record<string, string | number>): string {
-    const value = lookup(DICTS[this._lang()], key) ?? lookup(DICTS.ar, key);
+    const dicts = this.dicts();
+    const own = dicts[this._lang()];
+    const value = (own ? lookup(own, key) : undefined) ?? (dicts.ar ? lookup(dicts.ar, key) : undefined);
     if (typeof value !== 'string') return key;
     return params ? value.replace(/\{(\w+)\}/g, (_, name: string) => String(params[name] ?? '')) : value;
   }
 
   has(key: string): boolean {
-    return typeof lookup(DICTS[this._lang()], key) === 'string';
+    const own = this.dicts()[this._lang()];
+    return !!own && typeof lookup(own, key) === 'string';
   }
 
   /** Picks the Arabic or English variant of a bilingual API field. */

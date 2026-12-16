@@ -64,6 +64,7 @@ abstract class TaskDialogBase {
 }
 
 /** Edit the details (title, Markdown description, type, priority, complexity, start). */
+import { candidateLoads } from '../../kpis/data/candidate-loads';
 @Component({
   selector: 'lawms-task-edit-dialog',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -168,7 +169,7 @@ export interface PersonDialogData { task: TaskDetail; mode: PersonDialogMode; }
         @if (automatic().length) { <p class="hint"><strong>{{ 'tasks.review.automatic' | t }}:</strong> {{ automatic() }}</p> }
       }
       @if (data.mode !== 'reviewer' || requiresReview) {
-        <lawms-wi-person-picker [max]="data.mode === 'participants' ? 20 : 1" [label]="pickLabel()" [selected]="picked()" (selectedChange)="picked.set($event)"
+        <lawms-wi-person-picker [max]="data.mode === 'participants' ? 20 : 1" [label]="pickLabel()" [selected]="picked()" (selectedChange)="picked.set($event)" [loads]="loads()"
           [source]="source()" permission="tasks.read" testId="task-person" />
       }
       @if (data.mode === 'assign' || data.mode === 'submit_review') {
@@ -192,6 +193,8 @@ export class TaskPersonDialogComponent extends TaskDialogBase {
   protected requiresReview = this.data.task.requiresReview;
   protected note = '';
   protected readonly picked = signal<PersonOption[]>(this.initial());
+  /** X9: load chips when reassigning (workload.view only). */
+  protected readonly loads = this.data.mode === 'assign' ? candidateLoads(signal({ taskId: this.data.task.id })) : signal({}).asReadonly();
   private readonly reviewers = signal<{ automatic: PersonOption[]; candidates: PersonOption[] } | null>(null);
   protected readonly automatic = computed(() => (this.reviewers()?.automatic ?? []).map((p) => this.language.pick(p.user.fullNameAr, p.user.fullNameEn)).join('، '));
   protected readonly pickLabel = computed(() => ({
