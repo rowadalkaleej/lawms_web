@@ -16,18 +16,23 @@ export interface Series { key: string; label: string; values: (number | null)[];
       @for (s of series(); track s.key) { <span><i [class]="'k-' + s.tone"></i>{{ s.label }}</span> }
       @if (target() !== null) { <span><i class="k-target"></i>{{ language.t('kpi.target') }}</span> }
     </div>
+    <div class="wrap">
+    @for (g of grid(); track g.y) { <span class="tick" aria-hidden="true" [class.end]="rtl()" [style.top.%]="(g.y / H) * 100">{{ g.label }}</span> }
     <svg [attr.viewBox]="'0 0 ' + W + ' ' + H" preserveAspectRatio="none" class="plot" aria-hidden="true">
       @for (g of grid(); track g.y) {
-        <line [attr.x1]="PAD" [attr.x2]="W - 8" [attr.y1]="g.y" [attr.y2]="g.y" class="grid" />
-        <text [attr.x]="rtl() ? W - 2 : 2" [attr.y]="g.y + 4" [attr.text-anchor]="rtl() ? 'end' : 'start'" class="tick">{{ g.label }}</text>
+        <line [attr.x1]="rtl() ? 8 : PAD" [attr.x2]="rtl() ? W - PAD : W - 8" [attr.y1]="g.y" [attr.y2]="g.y" class="grid" />
       }
-      @if (targetY() !== null) { <line [attr.x1]="PAD" [attr.x2]="W - 8" [attr.y1]="targetY()" [attr.y2]="targetY()" class="target" /> }
+      @if (targetY() !== null) { <line [attr.x1]="rtl() ? 8 : PAD" [attr.x2]="rtl() ? W - PAD : W - 8" [attr.y1]="targetY()" [attr.y2]="targetY()" class="target" /> }
       @for (s of paths(); track s.key) {
         <path [attr.d]="s.d" [class]="'line l-' + s.tone" />
-        @for (p of s.points; track $index) { <circle [attr.cx]="p.x" [attr.cy]="p.y" r="4" [class]="'dot l-' + s.tone" /> }
+        @for (p of s.points; track $index) {
+          <path [attr.d]="'M' + p.x + ' ' + p.y + 'l0 0'" [class]="'dot l-' + s.tone" />
+          <path [attr.d]="'M' + p.x + ' ' + p.y + 'l0 0'" class="dot-in" />
+        }
       }
     </svg>
-    <div class="axis" aria-hidden="true" [style.flex-direction]="rtl() ? 'row-reverse' : 'row'">
+    </div>
+    <div class="axis" aria-hidden="true">
       @for (l of labels(); track $index) { <span>{{ l }}</span> }
     </div>
     <table class="visually-hidden">
@@ -46,9 +51,12 @@ export interface Series { key: string; label: string; values: (number | null)[];
     .plot { width: 100%; height: 200px; overflow: visible; }
     .grid { stroke: #e9edf4; stroke-width: 1; }
     .target { stroke: var(--lawms-orange); stroke-width: 1.5; stroke-dasharray: 5 4; }
-    .tick { font-size: 11px; fill: var(--lawms-muted); }
+    .wrap { position: relative; }
+    .tick.end { left: auto; right: 0; }
+    .tick { position: absolute; left: 0; transform: translateY(-50%); font-size: 11px; color: var(--lawms-muted); direction: ltr; line-height: 1; }
     .line { fill: none; stroke-width: 2.5; vector-effect: non-scaling-stroke; }
-    .dot { fill: #fff; stroke-width: 2; vector-effect: non-scaling-stroke; }
+    .dot { fill: none; stroke-width: 10; stroke-linecap: round; vector-effect: non-scaling-stroke; }
+    .dot-in { fill: none; stroke: #fff; stroke-width: 5; stroke-linecap: round; vector-effect: non-scaling-stroke; }
     .l-navy { stroke: var(--lawms-navy); } .l-light { stroke: #8fb4e8; } .l-orange { stroke: var(--lawms-orange); }
     .axis { display: flex; justify-content: space-between; font-size: 12px; color: var(--lawms-muted); padding-inline: 34px 4px; }
   `,
@@ -83,7 +91,7 @@ export class TrendChartComponent {
     const right = this.W - 16;
     const t = n <= 1 ? 0.5 : i / (n - 1);
     const v = left + (right - left) * t;
-    return this.rtl() ? this.W - v + (this.PAD - 8) : v;
+    return this.rtl() ? this.W - v : v;
   }
   private y(v: number): number { return this.H - 14 - (v / this.max()) * (this.H - 28); }
   protected fmt(v: number | null): string { return num(v, this.language.lang()); }

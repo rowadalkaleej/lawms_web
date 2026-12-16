@@ -160,7 +160,7 @@ const TILE_ICON: Record<string, IconName> = {
     .ref { color: var(--lawms-muted); white-space: nowrap; }
     .late { color: var(--lawms-red-text); font-weight: 700; white-space: nowrap; }
     .muted { color: var(--lawms-muted); }
-    @media (max-width: 900px) { .two { grid-template-columns: 1fr; } .tiles { grid-template-columns: 1fr 1fr; } .tx strong { font-size: 22px; } }
+    @media (max-width: 900px) { .filters > *:not(.grow) { flex: 1 1 100%; } .filters .grow { display: none; } .filters .person, .filters .sel { width: 100%; } .two { grid-template-columns: 1fr; } .tiles { grid-template-columns: 1fr 1fr; } .tx strong { font-size: 22px; } }
   `,
 })
 export class DashboardPageComponent {

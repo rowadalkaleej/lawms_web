@@ -76,6 +76,8 @@ and raised `RateLimits__WorkItemWritesPerUserPerMinute` / `RateLimits__Attachmen
 (`e2e/work-item-screens.spec.ts`) make their data through the API at `E2E_API` (default http://localhost:5180).
 Inbox (feature 07): also raise `RateLimits__RoutingWritesPerUserPerMinute`; screenshots `e2e/inbox-screens.spec.ts` (run `-g "screens ar"`,
 wait a minute, then `-g "screens en"`: the per-account sign-in limit).
+Workload & KPIs (feature 08): also raise `RateLimits__KpiWritesPerUserPerMinute` and set `Kpi__CacheEnabled=false` so numbers update at once;
+screenshots `e2e/kpi-screens.spec.ts` (same `-g "screens ar"` / `-g "screens en"` split).
 
 ## Project layout
 
