@@ -2024,7 +2024,8 @@
       "record_closed": "The record was closed",
       "record_cancelled": "The record was cancelled",
       "access_removed": "The recipient lost access to the record",
-      "record_reassigned": "The record was reassigned"
+      "record_reassigned": "The record was reassigned",
+      "record_archived": "The record was archived"
     },
     "timeline": {
       "sent": "Sent",

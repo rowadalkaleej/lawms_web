@@ -2024,7 +2024,8 @@
       "record_closed": "أُغلق السجل",
       "record_cancelled": "أُلغي السجل",
       "access_removed": "لم يعد للمستلم وصول إلى السجل",
-      "record_reassigned": "أُسند السجل لشخص آخر"
+      "record_reassigned": "أُسند السجل لشخص آخر",
+      "record_archived": "أُرشف السجل"
     },
     "timeline": {
       "sent": "أُرسلت",
