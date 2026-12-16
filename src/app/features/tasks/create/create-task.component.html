@@ -45,7 +45,7 @@
   </div>
 
   @if (canAssign()) {
-    <lawms-wi-person-picker [max]="1" label="tasks.fields.assignee" permission="tasks.read" [(selected)]="assignee" testId="task-assignee" />
+    <lawms-wi-person-picker [max]="1" label="tasks.fields.assignee" permission="tasks.read" [(selected)]="assignee" [loads]="loads()" testId="task-assignee" />
     <p class="hint">{{ 'tasks.create.assigneeHint' | t }}</p>
   }
 
