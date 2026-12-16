@@ -16,6 +16,8 @@ import { PersonPickerComponent } from '../../../shared/person-picker/person-pick
 import { COMPLEXITIES, PRIORITIES, PersonOption, TaskComplexity, TaskDetail, TaskPriority, TaskVersionResponse } from '../data/task.models';
 import { TasksApi } from '../data/tasks.api';
 import { TasksStore } from '../data/tasks.store';
+import { KpiHistoryChoiceComponent } from '../../kpis/shared/kpi-history-choice.component';
+import { KpiHistoryChoice } from '../../kpis/data/kpi.models';
 import { MarkdownEditorComponent } from '../shared/markdown-editor.component';
 
 const COMMON = [FormsModule, MatButtonModule, MatDialogModule, MatFormFieldModule, MatInputModule, MatSelectModule, MatSlideToggleModule, TranslatePipe];
@@ -300,11 +302,12 @@ export class TaskSeriesDialogComponent extends TaskDialogBase {
 @Component({
   selector: 'lawms-task-delete-dialog',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [...COMMON],
+  imports: [...COMMON, KpiHistoryChoiceComponent],
   template: `
     <h2 mat-dialog-title>{{ 'tasks.dialog.delete.title' | t }}</h2>
     <mat-dialog-content><div class="col">
       <p class="hint">{{ 'tasks.dialog.delete.body' | t }}</p>
+      <lawms-kpi-history-choice [taskId]="task.id" [(choice)]="kpiHistory" />
       <mat-form-field appearance="outline"><mat-label>{{ 'workItems.fields.reason' | t }}</mat-label><textarea matInput rows="2" maxlength="1000" [(ngModel)]="reason"></textarea></mat-form-field>
       <mat-form-field appearance="outline"><mat-label>{{ 'tasks.dialog.delete.typeReference' | t: { reference: task.reference } }}</mat-label><input matInput [(ngModel)]="confirm" autocomplete="off" /></mat-form-field>
       <mat-form-field appearance="outline"><mat-label>{{ 'tasks.dialog.delete.password' | t }}</mat-label><input matInput type="password" [(ngModel)]="password" autocomplete="current-password" /></mat-form-field>
@@ -323,5 +326,6 @@ export class TaskDeleteDialogComponent extends TaskDialogBase {
   protected reason = '';
   protected confirm = '';
   protected password = '';
-  protected ok(): void { void this.save(() => this.api.delete(this.task.id, this.reason.trim(), this.confirm, this.password)); }
+  protected readonly kpiHistory = signal<KpiHistoryChoice>('keep');
+  protected ok(): void { void this.save(() => this.api.delete(this.task.id, this.reason.trim(), this.confirm, this.password, this.kpiHistory())); }
 }

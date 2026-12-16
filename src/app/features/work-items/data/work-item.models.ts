@@ -124,7 +124,7 @@ export interface UploadRejection { fileName: string; code: string; message: stri
 export interface UploadResult { accepted: AttachmentItem[]; rejected: UploadRejection[]; }
 
 // ── archive and delete (11) ──
-export interface DeleteWorkItemRequest { reason: string; confirmReference: string; password: string; }
+export interface DeleteWorkItemRequest { reason: string; confirmReference: string; password: string; kpiHistory?: 'keep' | 'remove'; }
 export interface DeletedRecordItem {
   id: string; recordKind: string; reference: string; title: string | null; confidentiality: Confidentiality; deletedAt: string;
   deletedBy: UserReference | null; deleteReason: string; filesPurged: boolean;
