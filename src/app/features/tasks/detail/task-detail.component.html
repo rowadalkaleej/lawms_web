@@ -90,6 +90,7 @@
       <div class="kv"><span class="k">{{ 'tasks.fields.dueDate' | t }}</span>
         @if (t.dueDate) { <lawms-wi-due [date]="t.dueDate" [overdue]="t.overdue" /> } @else { <span class="muted">{{ 'tasks.noDueDate' | t }}</span> }
         @if (t.originalDueDate && t.originalDueDate !== t.dueDate) { <small class="muted">{{ 'tasks.originalDue' | t: { date: date(t.originalDueDate) } }}</small> }</div>
+      @if (late(t)) { <lawms-delay-excuse [taskId]="t.id" [reasons]="kpiDefs()?.delayReasons ?? []" /> }
       <div class="kv"><span class="k">{{ 'tasks.fields.review' | t }}</span>
         @if (t.requiresReview) { <span>{{ 'tasks.review.required' | t }}@if (t.reviewer) { · {{ name(t.reviewer) }}}</span> } @else { <span class="muted">{{ 'tasks.review.notRequired' | t }}</span> }</div>
       <div class="kv"><span class="k">{{ 'tasks.fields.effort' | t }}</span><span>{{ 'tasks.hours' | t: { est: t.estimatedHours ?? '—', act: t.actualHours ?? '—' } }}</span></div>
@@ -152,6 +153,11 @@
         <section class="box" data-testid="task-routings-section"><div class="sh"><h4>{{ 'inbox.history.title' | t }}</h4></div>
           <lawms-routing-history kind="task" [recordId]="t.id" [reloadKey]="reloadKey()" /></section>
       }
+      <section class="box" data-testid="task-time-section"><div class="sh"><h4>{{ 'time.title' | t }}</h4></div><lawms-task-time [taskId]="t.id" /></section>
+      @if (t.status === 'done') {
+        <section class="box" data-testid="task-evaluation-section"><div class="sh"><h4>{{ 'evaluation.section' | t }}</h4></div>
+          <lawms-task-evaluation [taskId]="t.id" [reference]="t.reference" [criteria]="kpiDefs()?.evaluationCriteria ?? []" /></section>
+      }
       <section class="box"><div class="sh"><h4>{{ 'tasks.sections.activity' | t }}</h4><a [routerLink]="['/tasks', t.reference]" [queryParams]="{ tab: 'activity' }">{{ 'tasks.showAll' | t }}</a></div>
         <lawms-task-activity [taskId]="t.id" [people]="people()" [compact]="true" [reloadKey]="reloadKey()" /></section>
     </div>
@@ -159,6 +165,7 @@
     <section class="lawms-card page-card">
       <nav class="tabs" role="tablist">
         @for (x of TABS; track x) {
+          @if (tabShown(x, t)) {
           <button type="button" role="tab" class="tab" [class.on]="tab() === x" [attr.aria-selected]="tab() === x" (click)="setTab(x)" [attr.data-testid]="'task-tab-' + x">
             {{ 'tasks.tabs.' + x | t }}
             @if (x === 'checklist' && t.checklist.length) { <span class="n ltr">{{ progress(t).done }}/{{ t.checklist.length }}</span> }
@@ -166,6 +173,7 @@
             @if (x === 'discussion' && t.commentCount) { <span class="n">{{ t.commentCount }}</span> }
             @if (x === 'files' && t.attachmentCount) { <span class="n">{{ t.attachmentCount }}</span> }
           </button>
+          }
         }
       </nav>
       <div class="tab-body">
@@ -180,6 +188,8 @@
           @case ('routings') { <lawms-routing-history kind="task" [recordId]="t.id" [reloadKey]="reloadKey()" /> }
           @case ('discussion') { <lawms-wi-comments [itemId]="t.id" [source]="api" [canComment]="allowed().has('comment')" /> }
           @case ('files') { <lawms-wi-attachments [itemId]="t.id" [source]="api" /> }
+          @case ('time') { <lawms-task-time [taskId]="t.id" /> }
+          @case ('evaluation') { <lawms-task-evaluation [taskId]="t.id" [reference]="t.reference" [criteria]="kpiDefs()?.evaluationCriteria ?? []" /> }
           @case ('activity') { <lawms-task-activity [taskId]="t.id" [people]="people()" [reloadKey]="reloadKey()" /> }
         }
       </div>

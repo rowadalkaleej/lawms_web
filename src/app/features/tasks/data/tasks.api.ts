@@ -81,8 +81,8 @@ export class TasksApi implements SectionSource {
   unarchive(id: string, reason: string | null, version: number): Observable<TaskVersionResponse> {
     return this.http.post<TaskVersionResponse>(this.url(`/${id}/unarchive`), { reason, version });
   }
-  delete(id: string, reason: string, confirmReference: string, password: string): Observable<void> {
-    return this.http.post<void>(this.url(`/${id}/delete`), { reason, confirmReference, password });
+  delete(id: string, reason: string, confirmReference: string, password: string, kpiHistory: 'keep' | 'remove' = 'keep'): Observable<void> {
+    return this.http.post<void>(this.url(`/${id}/delete`), { reason, confirmReference, password, kpiHistory });
   }
   forWorkItem(workItemId: string, status?: string[]): Observable<TaskListItem[]> {
     const params: Record<string, string> = status?.length ? { status: status.join(',') } : {};

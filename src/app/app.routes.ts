@@ -3,7 +3,7 @@ import { authGuard, guestGuard, passwordChangeGuard, permissionGuard } from './c
 import { P } from './core/auth/permissions';
 import { NAV } from './layout/nav';
 
-const BUILT = new Set(['/work-items', '/admin/deleted-records', '/overview', '/admin/users', '/admin/roles', '/admin/job-titles', '/admin/configuration', '/admin/audit', '/audit/supervised', '/admin/notifications', '/tasks', '/inbox']);
+const BUILT = new Set(['/work-items', '/admin/deleted-records', '/overview', '/admin/users', '/admin/roles', '/admin/job-titles', '/admin/configuration', '/admin/audit', '/audit/supervised', '/admin/notifications', '/tasks', '/inbox', '/dashboard', '/workload', '/performance']);
 
 /** Screens of later features: same route and permission as the menu, showing a "coming soon" page (06-frontend §5). */
 const placeholders: Route[] = NAV.flatMap((g) => g.items)
@@ -32,7 +32,29 @@ export const routes: Routes = [
     loadComponent: () => import('./layout/shell.component').then((m) => m.ShellComponent),
     children: [
       { path: '', pathMatch: 'full', redirectTo: 'overview' },
-      { path: 'overview', data: { title: 'nav.overview', kind: 'overview' }, loadComponent: () => import('./shared/status-page.component').then((m) => m.StatusPageComponent) },
+      { path: 'overview', data: { title: 'nav.overview' }, loadComponent: () => import('./features/kpis/overview/overview-kpis.component').then((m) => m.OverviewKpisComponent) },
+      {
+        path: 'dashboard', canMatch: [permissionGuard], data: { title: 'nav.dashboard', permissions: [P.dashboard.view] },
+        loadComponent: () => import('./features/kpis/dashboard/dashboard-page.component').then((m) => m.DashboardPageComponent),
+      },
+      {
+        path: 'workload', canMatch: [permissionGuard], data: { title: 'nav.workload', permissions: [P.workload.view] },
+        loadComponent: () => import('./features/kpis/workload/workload-page.component').then((m) => m.WorkloadPageComponent),
+      },
+      {
+        // workload.view or the person themself: the API answers 403 otherwise (06-frontend §2).
+        path: 'workload/:userId', data: { title: 'nav.workload' },
+        loadComponent: () => import('./features/kpis/workload/person-workload.component').then((m) => m.PersonWorkloadComponent),
+      },
+      { path: 'performance', data: { title: 'nav.performance' }, loadComponent: () => import('./features/kpis/performance/my-performance.component').then((m) => m.MyPerformanceComponent) },
+      {
+        path: 'performance/team', canMatch: [permissionGuard], data: { title: 'performance.teamTitle', permissions: [P.performance.viewTeam] },
+        loadComponent: () => import('./features/kpis/performance/team-performance.component').then((m) => m.TeamPerformanceComponent),
+      },
+      {
+        path: 'performance/:userId', data: { title: 'nav.performance' },
+        loadComponent: () => import('./features/kpis/performance/person-performance.component').then((m) => m.PersonPerformanceComponent),
+      },
       { path: 'profile', data: { title: 'userMenu.account' }, loadComponent: () => import('./features/profile/profile.component').then((m) => m.ProfileComponent) },
       {
         path: 'admin/users', canMatch: [permissionGuard], data: { title: 'nav.users', permissions: [P.users.read] },

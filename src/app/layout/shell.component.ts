@@ -1,3 +1,4 @@
+import { FloatingTimerComponent } from '../features/kpis/task/floating-timer.component';
 import { AvatarComponent } from '../shared/avatar/avatar.component';
 import { ChangeDetectionStrategy, Component, ElementRef, computed, inject, signal, viewChild } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
@@ -30,7 +31,7 @@ import { NavItem } from './nav';
 @Component({
   selector: 'lawms-shell',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RouterOutlet, RouterLink, RouterLinkActive, MatMenuModule, MatButtonModule, TranslatePipe, IconComponent, LogoComponent, SidePanelComponent, AvatarComponent, NotificationBellComponent],
+  imports: [RouterOutlet, RouterLink, RouterLinkActive, MatMenuModule, MatButtonModule, TranslatePipe, IconComponent, LogoComponent, SidePanelComponent, AvatarComponent, NotificationBellComponent, FloatingTimerComponent],
   templateUrl: './shell.component.html',
   styleUrl: './shell.component.scss',
 })

@@ -8,12 +8,13 @@ import { LookupsStore } from '../../core/lookups/lookups.store';
 import { LookupListCardComponent } from './lookup-list-card.component';
 import { WorkItemSettingsComponent } from './work-item-settings.component';
 import { InboxSettingsComponent } from './inbox-settings.component';
+import { KpiSettingsComponent } from '../kpis/settings/kpi-settings.component';
 
 /** Configuration lists (06-frontend §3.4): a card per list, and the fixed system values read-only. */
 @Component({
   selector: 'lawms-configuration',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [MatTabsModule, MatSlideToggleModule, TranslatePipe, LookupListCardComponent, WorkItemSettingsComponent, InboxSettingsComponent],
+  imports: [MatTabsModule, MatSlideToggleModule, TranslatePipe, LookupListCardComponent, WorkItemSettingsComponent, InboxSettingsComponent, KpiSettingsComponent],
   template: `
     <div class="lawms-page-head">
       <div><h1>{{ 'configuration.title' | t }}</h1><p>{{ 'configuration.subtitle' | t }}</p></div>
@@ -52,6 +53,9 @@ import { InboxSettingsComponent } from './inbox-settings.component';
       </mat-tab>
       <mat-tab [label]="'configuration.tabInbox' | t">
         <ng-template matTabContent><lawms-inbox-settings /></ng-template>
+      </mat-tab>
+      <mat-tab [label]="'configuration.tabKpis' | t">
+        <ng-template matTabContent><lawms-kpi-settings /></ng-template>
       </mat-tab>
     </mat-tab-group>
   `,

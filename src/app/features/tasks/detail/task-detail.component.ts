@@ -39,9 +39,14 @@ import { AuthStore } from '../../../core/auth/auth.store';
 import { P } from '../../../core/auth/permissions';
 import { DelegationBannerComponent, RouteButtonComponent } from '../../inbox/record/record-routing.component';
 import { RoutingHistoryComponent } from '../../inbox/record/routing-history.component';
+import { KpiApi } from '../../kpis/data/kpi.api';
+import { KpiDefinitions } from '../../kpis/data/kpi.models';
+import { DelayExcuseComponent } from '../../kpis/task/delay-excuse.component';
+import { TaskEvaluationComponent } from '../../kpis/task/task-evaluation.component';
+import { TaskTimeComponent } from '../../kpis/task/task-time.component';
 
-export type TaskTab = 'details' | 'checklist' | 'subtasks' | 'updates' | 'discussion' | 'files' | 'routings' | 'activity';
-const ALL_TABS: readonly TaskTab[] = ['details', 'checklist', 'subtasks', 'updates', 'discussion', 'files', 'routings', 'activity'];
+export type TaskTab = 'details' | 'checklist' | 'subtasks' | 'updates' | 'discussion' | 'files' | 'routings' | 'time' | 'evaluation' | 'activity';
+const ALL_TABS: readonly TaskTab[] = ['details', 'checklist', 'subtasks', 'updates', 'discussion', 'files', 'routings', 'time', 'evaluation', 'activity'];
 
 /** The one big button, in this order of preference; the rest sit next to it or in "More". */
 const PRIMARY: readonly TaskAction[] = ['release', 'start', 'complete', 'submit_review', 'resume', 'reopen'];
@@ -69,7 +74,7 @@ const STATUS_ROUTE: Partial<Record<TaskAction, TaskStatusRoute>> = {
   imports: [
     NgTemplateOutlet, FormsModule, CdkDropList, CdkDrag, CdkDragHandle, MatButtonModule, MatMenuModule, RouterLink, TranslatePipe, IconComponent,
     ...CHIPS, ...TASK_CHIPS, MarkdownViewComponent, UpdatesComponent, CommentsComponent, AttachmentsComponent, TaskActivityComponent,
-    RouteButtonComponent, DelegationBannerComponent, RoutingHistoryComponent,
+    RouteButtonComponent, DelegationBannerComponent, RoutingHistoryComponent, DelayExcuseComponent, TaskTimeComponent, TaskEvaluationComponent,
   ],
   templateUrl: './task-detail.component.html',
   styleUrl: './task-detail.component.scss',
@@ -98,6 +103,8 @@ export class TaskDetailComponent {
   protected readonly canRoute = inject(AuthStore).has(P.inbox.read);
   protected readonly TABS = ALL_TABS.filter((x) => x !== 'routings' || this.canRoute);
   protected readonly reloadKey = signal(0);
+  /** Feature 08: delay reasons and evaluation criteria for the KPI sections. */
+  protected readonly kpiDefs = signal<KpiDefinitions | null>(null);
   protected readonly newLine = signal('');
   protected readonly editing = signal<string | null>(null);
   protected readonly editText = signal('');
@@ -122,6 +129,7 @@ export class TaskDetailComponent {
   constructor() {
     const destroy = inject(DestroyRef);
     void this.store.ensureMeta().catch(() => undefined);
+    firstValueFrom(inject(KpiApi).definitions()).then((d) => this.kpiDefs.set(d)).catch(() => undefined);
     effect(() => {
       const ref = this.reference();
       untracked(() => {
@@ -138,6 +146,13 @@ export class TaskDetailComponent {
   }
 
   protected name(u: UserReference | null | undefined): string { return personName(this.language, u); }
+  /** Late now, or finished after its due date: the delay-excuse box applies (X11). */
+  protected late(t: TaskDetail): boolean {
+    if (!t.dueDate) return false;
+    if (t.overdue) return true;
+    return t.status === 'done' && !!t.completedAt && t.completedAt.slice(0, 10) > t.dueDate;
+  }
+  protected tabShown(x: TaskTab, t: TaskDetail): boolean { return x !== 'evaluation' || t.status === 'done'; }
   protected date(d: string | null | undefined): string { return d ? formatDate(d.length === 10 ? `${d}T00:00:00` : d, this.language.lang()) : ''; }
   protected dateTime(d: string | null | undefined): string { return d ? formatDateTime(d, this.language.lang()) : ''; }
   protected when(d: string | null | undefined): string { return d ? formatRelative(d, this.language.lang()) : ''; }

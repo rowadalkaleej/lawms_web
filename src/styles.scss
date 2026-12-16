@@ -162,3 +162,15 @@ a:hover { color: var(--lawms-navy-dark); }
 .nav-badge { margin-inline-start: auto; min-width: 20px; height: 20px; padding: 0 6px; border-radius: 999px; background: var(--lawms-orange); color: var(--lawms-navy-dark); font-size: 11.5px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; line-height: 1; }
 .rail-item .nav-badge, .tab .nav-badge { position: absolute; top: 4px; inset-inline-end: calc(50% - 22px); margin: 0; min-width: 18px; height: 18px; font-size: 10.5px; }
 .rail-item.on .nav-badge, .tab.on .nav-badge { background: #fff; }
+
+/* Feature 08 X6: "PDF" is the browser's print of the page; the app frame is left out. */
+@media print {
+  aside.rail, aside.side, header.top, header.ptop, nav.tabbar, .lawms-fab, lawms-kpi-export, lawms-period-picker button:not(.on), .no-print { display: none !important; }
+  body, .layout, main { background: #fff !important; }
+  .lawms-card { box-shadow: none !important; border: 1px solid #dfe5ef; break-inside: avoid; }
+  /* X14: while the performance summary prints, only it is printed. */
+  body.kpi-printing * { visibility: hidden; }
+  body.kpi-printing .kpi-print, body.kpi-printing .kpi-print * { visibility: visible; }
+  body.kpi-printing .kpi-print { position: absolute; inset: 0; display: block !important; }
+}
+.kpi-print { display: none; }

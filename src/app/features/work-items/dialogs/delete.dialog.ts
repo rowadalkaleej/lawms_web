@@ -12,6 +12,8 @@ import { IconComponent } from '../../../core/ui/icon.component';
 import { WorkItemsApi } from '../data/work-items.api';
 import { WorkItemDetail } from '../data/work-item.models';
 import { formatBytes } from '../shared/files';
+import { KpiHistoryChoiceComponent } from '../../kpis/shared/kpi-history-choice.component';
+import { KpiHistoryChoice } from '../../kpis/data/kpi.models';
 
 export interface DeleteDialogData {
   item: WorkItemDetail;
@@ -25,7 +27,7 @@ export interface DeleteDialogData {
 @Component({
   selector: 'lawms-wi-delete-dialog',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [FormsModule, MatButtonModule, MatDialogModule, MatFormFieldModule, MatInputModule, TranslatePipe, IconComponent],
+  imports: [FormsModule, MatButtonModule, MatDialogModule, MatFormFieldModule, MatInputModule, TranslatePipe, IconComponent, KpiHistoryChoiceComponent],
   template: `
     <h2 mat-dialog-title>{{ 'workItems.delete.title' | t }}</h2>
     <mat-dialog-content>
@@ -39,6 +41,7 @@ export interface DeleteDialogData {
         </ul>
         <small>{{ 'workItems.delete.tombstone' | t }}</small>
       </div>
+      <lawms-kpi-history-choice [workItemId]="data.item.id" [(choice)]="kpiHistory" />
       <mat-form-field appearance="outline">
         <mat-label>{{ 'workItems.fields.reason' | t }}</mat-label>
         <input matInput maxlength="1000" [ngModel]="reason()" (ngModelChange)="reason.set($event)" cdkFocusInitial data-testid="delete-reason" />
@@ -78,6 +81,7 @@ export class DeleteDialogComponent {
   protected readonly reason = signal('');
   protected readonly confirm = signal('');
   protected readonly password = signal('');
+  protected readonly kpiHistory = signal<KpiHistoryChoice>('keep');
   protected readonly busy = signal(false);
   protected readonly error = signal('');
   protected readonly size = computed(() => formatBytes(this.data.counts.bytes, this.language.lang()));
@@ -88,7 +92,7 @@ export class DeleteDialogComponent {
     this.busy.set(true);
     this.error.set('');
     try {
-      await firstValueFrom(this.api.delete(this.data.item.id, { reason: this.reason().trim(), confirmReference: this.confirm().trim(), password: this.password() }));
+      await firstValueFrom(this.api.delete(this.data.item.id, { reason: this.reason().trim(), confirmReference: this.confirm().trim(), password: this.password(), kpiHistory: this.kpiHistory() }));
       this.ref.close(true);
     } catch (e) {
       this.password.set('');

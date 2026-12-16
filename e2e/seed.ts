@@ -65,6 +65,14 @@ export const USERS = {
   inboxMgr: { email: 'inbox.mgr@e2e.test', en: ['Test', 'Director'], ar: ['اختبار', 'المدير العام'], gender: 2 },
   /** Feature 07: has inbox access but is on no item. */
   inboxOut: { email: 'inbox.out@e2e.test', en: ['Test', 'Visitor'], ar: ['اختبار', 'الزائر'], gender: 1 },
+  /** Feature 08: sees workload and team performance, assigns, evaluates and decides delay excuses. */
+  kpiLead: { email: 'kpi.lead@e2e.test', en: ['Test', 'Planner'], ar: ['اختبار', 'المخطط'], gender: 2 },
+  /** Feature 08: works on tasks (own performance, timer, delay excuse, self-assessment). */
+  kpiWorker: { email: 'kpi.worker@e2e.test', en: ['Test', 'Doer'], ar: ['اختبار', 'المنجز'], gender: 1 },
+  /** Feature 08: receives redistributed tasks. */
+  kpiHelper: { email: 'kpi.helper@e2e.test', en: ['Test', 'Backup'], ar: ['اختبار', 'البديل'], gender: 2 },
+  /** Feature 08: every permission (KPI settings, deletes, screenshots). */
+  kpiMgr: { email: 'kpi.mgr@e2e.test', en: ['Test', 'Head'], ar: ['اختبار', 'الرئيس الأعلى'], gender: 1 },
 } as const;
 
 /** Feature 05 categories (configuration list values; the app ships none). */
@@ -145,6 +153,9 @@ export function seed(): void {
   const tkReviewer = role('e2e_tk_reviewer', 'E2E task reviewer', 'مراجع مهام الاختبار', ['work_items.read', 'tasks.read', 'tasks.create', 'reviews.perform']);
   const inboxWorker = role('e2e_inbox', 'E2E inbox', 'وارد الاختبار',
     ['work_items.read', 'work_items.create', 'tasks.read', 'tasks.create', 'tasks.assign', 'inbox.read']);
+  const kpiLead = role('e2e_kpi_lead', 'E2E KPI lead', 'قائد مؤشرات الاختبار',
+    ['work_items.read', 'work_items.create', 'tasks.read', 'tasks.create', 'tasks.assign', 'tasks.evaluate', 'reviews.perform', 'records.view_confidential',
+      'workload.view', 'performance.view_team', 'dashboard.view']);
   const tkReader = role('e2e_tk_reader', 'E2E task reader', 'قارئ مهام الاختبار', ['work_items.read', 'tasks.read']);
   const sql = [
     'BEGIN;',
@@ -166,10 +177,15 @@ export function seed(): void {
     'TRUNCATE lawms.user_permission_overrides, lawms.user_sessions, lawms.refresh_tokens, lawms.user_roles, lawms.role_claims, lawms.user_claims, lawms.user_tokens, lawms.user_logins, lawms.audit_logs, lawms.users, lawms.roles CASCADE;',
     // Feature 07: routings and the inbox settings.
     'TRUNCATE lawms.routings, lawms.routing_sends, lawms.routing_counters CASCADE;',
+    // Feature 08: KPI facts, evaluations, excuses, time, capacity and targets.
+    'TRUNCATE lawms.kpi_facts, lawms.task_evaluations, lawms.task_delay_excuses, lawms.task_time_entries, lawms.kpi_person_capacity, lawms.kpi_targets CASCADE;',
     // After the users truncate (it cascades to the settings row through updated_by_id): back to the defaults.
     'DELETE FROM lawms.work_item_settings; INSERT INTO lawms.work_item_settings (id) VALUES (1);',
     'DELETE FROM lawms.task_settings; INSERT INTO lawms.task_settings (id) VALUES (1);',
     'DELETE FROM lawms.inbox_settings; INSERT INTO lawms.inbox_settings (id) VALUES (1);',
+    `DELETE FROM lawms.kpi_settings; INSERT INTO lawms.kpi_settings (id, capacity_points, weight_simple, weight_moderate, weight_complex, light_below_percent,
+      high_above_percent, due_soon_days, min_records, good_rate_percent, warn_rate_percent, default_period, evaluation_edit_days, overdue_alert_count, digest_enabled)
+      VALUES (1, 20, 1, 2, 3, 60, 100, 7, 5, 85, 70, 'last_90', 7, 5, true);`,
     admin.sql,
     viewer.sql,
     reports.sql,
@@ -180,6 +196,7 @@ export function seed(): void {
     tkReviewer.sql,
     tkReader.sql,
     inboxWorker.sql,
+    kpiLead.sql,
     user(USERS.admin, [admin.id], false),
     user(USERS.manager, [admin.id], false),
     user(USERS.viewer, [viewer.id], false),
@@ -212,6 +229,10 @@ export function seed(): void {
     user(USERS.inboxC, [inboxWorker.id], false),
     user(USERS.inboxMgr, [admin.id], false),
     user(USERS.inboxOut, [inboxWorker.id], false),
+    user(USERS.kpiLead, [kpiLead.id], false),
+    user(USERS.kpiWorker, [tkWorker.id], false),
+    user(USERS.kpiHelper, [tkWorker.id], false),
+    user(USERS.kpiMgr, [admin.id], false),
     pendingAction(USERS.notified.email, 'TSK-118', 'Review the supply contract', 'مراجعة عقد التوريد', 'urgent', '/profile', 30, 1),
     pendingAction(USERS.notified.email, 'WI-2026-041', 'Reply to the ministry letter', 'الرد على مراسلة الوزارة', 'high', '/overview', 20, 0),
     'COMMIT;',
