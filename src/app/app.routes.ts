@@ -3,7 +3,7 @@ import { authGuard, guestGuard, passwordChangeGuard, permissionGuard } from './c
 import { P } from './core/auth/permissions';
 import { NAV } from './layout/nav';
 
-const BUILT = new Set(['/work-items', '/admin/deleted-records', '/overview', '/admin/users', '/admin/roles', '/admin/job-titles', '/admin/configuration', '/admin/audit', '/audit/supervised', '/admin/notifications', '/tasks']);
+const BUILT = new Set(['/work-items', '/admin/deleted-records', '/overview', '/admin/users', '/admin/roles', '/admin/job-titles', '/admin/configuration', '/admin/audit', '/audit/supervised', '/admin/notifications', '/tasks', '/inbox']);
 
 /** Screens of later features: same route and permission as the menu, showing a "coming soon" page (06-frontend §5). */
 const placeholders: Route[] = NAV.flatMap((g) => g.items)
@@ -99,6 +99,14 @@ export const routes: Routes = [
       {
         path: 'work-items/:reference', canMatch: [permissionGuard], data: { title: 'nav.workItems', permissions: [P.workItems.read] },
         loadComponent: () => import('./features/work-items/detail/work-item-detail.component').then((m) => m.WorkItemDetailComponent),
+      },
+      {
+        path: 'inbox', canMatch: [permissionGuard], data: { title: 'nav.inbox', permissions: [P.inbox.read] },
+        loadComponent: () => import('./features/inbox/inbox-page/inbox-page.component').then((m) => m.InboxPageComponent),
+      },
+      {
+        path: 'inbox/:reference', canMatch: [permissionGuard], data: { title: 'nav.inbox', permissions: [P.inbox.read] },
+        loadComponent: () => import('./features/inbox/routing-detail/routing-detail.component').then((m) => m.RoutingDetailComponent),
       },
       {
         path: 'tasks', canMatch: [permissionGuard], data: { title: 'nav.tasks', permissions: [P.tasks.read] },

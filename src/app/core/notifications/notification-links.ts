@@ -22,6 +22,7 @@ export const CATEGORY_ICONS: Record<string, IconName> = {
   access: 'key',
   availability: 'calendar',
   audit: 'history',
+  inbox: 'inbox',
 };
 
 export function categoryIcon(category: string): IconName {

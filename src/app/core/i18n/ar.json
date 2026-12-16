@@ -617,6 +617,31 @@
       "TooManyInvitees": "عدد المدعوين كبير جدًا.",
       "TypeInvalid": "اختر نوع الحدث.",
       "VerifierInvalid": "اختر متحققًا يملك صلاحية المراجعة وليس أنت."
+    },
+    "Routing": {
+      "ChainTooDeep": "أُحيلت هذه الإحالة مرات كثيرة.",
+      "Concurrency": "عدّل شخص آخر هذه الإحالة. أعد التحميل وحاول مجددًا.",
+      "DelegationActive": "لهذا السجل تفويض نشط بالفعل.",
+      "DueNotAllowed": "هذا الموعد غير مسموح هنا (لا موعد للعلم أو النقل، ولا تاريخ ماضٍ).",
+      "ForwardDisabled": "الإحالة لغيرك متوقفة.",
+      "ForwardPurposeInvalid": "يمكن إحالة الإحالة للإجراء أو الرد أو التنسيق أو العلم فقط.",
+      "InstructionsRequired": "اكتب التعليمات (3 أحرف على الأقل).",
+      "InstructionsTooLong": "التعليمات 2000 حرف كحد أقصى.",
+      "InvalidTransition": "هذا الإجراء غير مسموح في حالة الإحالة الحالية.",
+      "NotAllowed": "لا يمكنك القيام بهذا على هذه الإحالة أو السجل.",
+      "NotFound": "الإحالة غير موجودة أو ليس لديك وصول إليها.",
+      "PriorityInvalid": "اختر منخفضة أو متوسطة أو عالية أو عاجلة.",
+      "PurposeInvalid": "اختر الغرض.",
+      "ReasonRequired": "اكتب السبب (من 3 إلى 1000 حرف).",
+      "RecipientInvalid": "بعض المستلمين لا يمكنهم استلام الإحالات.",
+      "RecipientNoAccess": "بعض المستلمين لا يمكنهم فتح هذا السجل.",
+      "RecipientRequired": "اختر مستلمًا واحدًا على الأقل.",
+      "ResponseRequired": "اكتب ردك (من 3 إلى 4000 حرف).",
+      "SettingsInvalid": "بعض الإعدادات خارج المدى المسموح.",
+      "SubjectKindInvalid": "اختر عملًا أو مهمة.",
+      "SubjectNotFound": "العمل أو المهمة غير موجود أو ليس لديك وصول إليه.",
+      "SubjectNotOpen": "هذا السجل مغلق أو ملغى أو مؤرشف أو لم يبدأ بعد.",
+      "TooManyRecipients": "عدد المستلمين أكبر من المسموح لهذا الغرض."
     }
   },
   "paginator": {
@@ -735,7 +760,8 @@
       "routingPurposes": "أغراض الإحالة",
       "correspondenceTypes": "أنواع المراسلات"
     },
-    "tabWorkItems": "الأعمال"
+    "tabWorkItems": "الأعمال",
+    "tabInbox": "الوارد"
   },
   "audit": {
     "title": "سجل التدقيق",
@@ -875,7 +901,8 @@
       "availability": "التوفر",
       "audit": "التدقيق",
       "work_items": "الأعمال",
-      "tasks": "المهام والتقويم"
+      "tasks": "المهام والتقويم",
+      "inbox": "الوارد"
     },
     "priority": {
       "urgent": "عاجل",
@@ -1022,7 +1049,8 @@
       "files": "الملفات",
       "people": "الأشخاص",
       "history": "السجل",
-      "tasks": "المهام"
+      "tasks": "المهام",
+      "routings": "الإحالات"
     },
     "empty": {
       "active": "لا توجد أعمال نشطة.",
@@ -1565,7 +1593,8 @@
       "updates": "التحديثات",
       "discussion": "النقاش",
       "files": "الملفات",
-      "activity": "السجل"
+      "activity": "السجل",
+      "routings": "الإحالات"
     },
     "sections": {
       "subtasks": "المهام الفرعية",
@@ -1887,6 +1916,192 @@
       "reject": "رفض",
       "done": "تم التحقق من الموعد القانوني.",
       "rejected": "رُفض، وأُبلغ من أدخله."
+    }
+  },
+  "inbox": {
+    "title": "الوارد",
+    "subtitle": "ما أُحيل إليك وما أحلته: نفّذه أو أجب عنه أو أحِله لغيرك.",
+    "route": "إحالة",
+    "all": "الكل",
+    "confidential": "سجل سري",
+    "needsAck": "إقرار بالاستلام",
+    "forwarded": "محالة إليك",
+    "forwardedCount": "أُحيلت {n}",
+    "searchPlaceholder": "ابحث بالرقم أو السجل أو التعليمات",
+    "returnHint": "أخبر المرسل لماذا تعيدها.",
+    "sentProgress": "اكتمل {done} من {total}",
+    "sentReturned": "أُعيد {n}",
+    "tabs": {
+      "pending": "بانتظار الإجراء",
+      "information": "للعلم",
+      "reviews": "المراجعات والاعتمادات",
+      "awaiting": "بانتظار الآخرين",
+      "returned": "المُعادة",
+      "sent": "المُرسلة",
+      "completed": "المكتملة",
+      "received": "كل الوارد"
+    },
+    "purpose": {
+      "action": "للإجراء",
+      "response": "للرد",
+      "coordination": "للتنسيق",
+      "information": "للعلم",
+      "delegation": "تفويض",
+      "transfer": "نقل"
+    },
+    "purposeHint": {
+      "action": "اطلب من شخص القيام بعمل على السجل.",
+      "response": "اطلب ردًا مكتوبًا.",
+      "coordination": "للعمل عليه معًا.",
+      "information": "للاطلاع فقط، لا شيء مطلوب.",
+      "delegation": "ينوب عنك أثناء غيابك.",
+      "transfer": "سلّم السجل: يصبح هو المسؤول."
+    },
+    "status": {
+      "received": "مستلمة",
+      "in_action": "قيد الإجراء",
+      "completed": "مكتملة",
+      "returned": "مُعادة",
+      "cancelled": "ملغاة"
+    },
+    "actions": {
+      "acknowledge": "إقرار بالاستلام",
+      "start": "بدء",
+      "complete": "إنجاز",
+      "mark_read": "تمت القراءة",
+      "return": "إعادة",
+      "forward": "إحالة لغيري",
+      "cancel": "إلغاء الإحالة",
+      "resend": "إرسال مجددًا",
+      "open_record": "فتح السجل"
+    },
+    "fields": {
+      "reference": "الرقم",
+      "purpose": "الغرض",
+      "record": "السجل",
+      "from": "من",
+      "to": "إلى",
+      "dueDate": "الموعد النهائي",
+      "status": "الحالة",
+      "actions": "الإجراءات",
+      "kind": "نوع السجل",
+      "instructions": "التعليمات",
+      "response": "الرد",
+      "priority": "الأولوية",
+      "recipient": "المستلم",
+      "recipients": "المستلمون"
+    },
+    "filters": {
+      "overdue": "المتأخرة فقط"
+    },
+    "sort": {
+      "due": "الموعد النهائي",
+      "newest": "الأحدث",
+      "oldest": "الأقدم",
+      "priority": "الأولوية"
+    },
+    "kind": {
+      "work_item": "عمل",
+      "task": "مهمة"
+    },
+    "empty": {
+      "pending": "لا شيء بانتظار إجرائك.",
+      "information": "لا إحالات للعلم.",
+      "reviews": "لا مراجعات أو اعتمادات بانتظارك.",
+      "awaiting": "لست بانتظار أحد.",
+      "returned": "لم يُعد إليك شيء.",
+      "sent": "لم تُحِل شيئًا بعد.",
+      "completed": "لا إحالات مكتملة في هذه الفترة.",
+      "received": "لم يصلك شيء بعد."
+    },
+    "emptyFiltered": "لا إحالات تطابق البحث أو التصفية.",
+    "reviewKind": {
+      "task_review": "مراجعة مهمة",
+      "work_item_closure_approval": "اعتماد إغلاق"
+    },
+    "cancelCause": {
+      "sender": "ألغاها المرسل",
+      "record_closed": "أُغلق السجل",
+      "record_cancelled": "أُلغي السجل",
+      "access_removed": "لم يعد للمستلم وصول إلى السجل",
+      "record_reassigned": "أُسند السجل لشخص آخر",
+      "record_archived": "أُرشف السجل"
+    },
+    "timeline": {
+      "sent": "أُرسلت",
+      "acknowledged": "تم الإقرار",
+      "started": "بدأ العمل",
+      "completed": "اكتملت",
+      "returned": "أُعيدت",
+      "cancelled": "أُلغيت",
+      "received": "استُلمت",
+      "in_action": "قيد الإجراء"
+    },
+    "detail": {
+      "panelTitle": "إحالة",
+      "timeline": "المراحل",
+      "chain": "سلسلة الإحالة",
+      "parent": "محالة من",
+      "forwardedTo": "أُحيلت إلى",
+      "resentFrom": "أُعيد إرسالها من"
+    },
+    "access": {
+      "ok": "لديه وصول",
+      "will_be_added": "سيُضاف",
+      "refused": "لا يمكنه الاستلام"
+    },
+    "refusal": {
+      "not_found": "غير موجود",
+      "inactive": "حساب غير نشط",
+      "no_inbox_access": "ليس لديه صلاحية الوارد",
+      "self": "هذا أنت",
+      "no_record_access": "لا يمكنه فتح السجل ولا يمكنك إضافته",
+      "cannot_add": "لا يمكن إضافته إلى السجل",
+      "already_responsible": "هو المسؤول عن السجل حاليًا"
+    },
+    "warnings": {
+      "away": "{name} غير متاح الآن.",
+      "awayUntil": "{name} غائب حتى {date}.",
+      "due_after_record_due": "الموعد النهائي بعد موعد السجل نفسه."
+    },
+    "send": {
+      "title": "إحالة هذا السجل",
+      "title_transfer": "نقل",
+      "title_delegation": "تفويض",
+      "forwardTitle": "إحالة لغيري",
+      "resendTitle": "إرسال مجددًا",
+      "forwardOf": "إحالة {ref}",
+      "send": "إرسال",
+      "sent": "تم الإرسال: {refs}",
+      "pickPurpose": "اختر الغرض.",
+      "pickRecipient": "اختر المستلم.",
+      "tooMany": "عدد المستلمين أكبر من المسموح لهذا الغرض.",
+      "instructionsRequired": "اكتب التعليمات (3 أحرف على الأقل).",
+      "instructionsTooLong": "التعليمات طويلة جدًا.",
+      "removeRefused": "احذف من لا يمكنه الاستلام.",
+      "confirmAdd": "أكّد إضافتهم إلى السجل أو احذفهم.",
+      "addAsMembers": "إضافة {n} شخص إلى السجل ليتمكنوا من فتحه",
+      "requiresAck": "اطلب منهم الإقرار بالاستلام"
+    },
+    "delegation": {
+      "to": "مفوّض إلى {name}",
+      "youAct": "تعمل على هذا نيابة عن {name}",
+      "until": "حتى {date}"
+    },
+    "history": {
+      "title": "الإحالات",
+      "includeTasks": "تضمين مهامه",
+      "showAll": "عرض الكل ({n})",
+      "empty": "لا إحالات بعد.",
+      "hidden": "هذا النص يراه أطراف الإحالة فقط."
+    },
+    "settings": {
+      "title": "الوارد والإحالة",
+      "defaultResponseWorkingDays": "تعبئة الموعد تلقائيًا (أيام عمل، 0 = بدون)",
+      "defaultResponseHint": "يملأ الموعد النهائي عند الإحالة للإجراء أو الرد. 0 يتركه فارغًا.",
+      "maxRecipients": "أقصى عدد مستلمين في الإرسال الواحد",
+      "completedTabDays": "تبويب المكتملة يعرض آخر (أيام)",
+      "allowForward": "السماح بالإحالة لغيري"
     }
   }
 }

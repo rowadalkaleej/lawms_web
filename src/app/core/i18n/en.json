@@ -617,6 +617,31 @@
       "TooManyInvitees": "Too many invitees.",
       "TypeInvalid": "Choose an event type.",
       "VerifierInvalid": "Choose a verifier who reviews and is not you."
+    },
+    "Routing": {
+      "ChainTooDeep": "This routing has been forwarded too many times.",
+      "Concurrency": "Someone else changed this routing. Reload and try again.",
+      "DelegationActive": "This record already has an active delegation.",
+      "DueNotAllowed": "This deadline isn't allowed here (none for information or transfer, and not in the past).",
+      "ForwardDisabled": "Forwarding is turned off.",
+      "ForwardPurposeInvalid": "A routing can be forwarded for action, response, coordination or information only.",
+      "InstructionsRequired": "Write the instructions (at least 3 characters).",
+      "InstructionsTooLong": "Instructions can be at most 2,000 characters.",
+      "InvalidTransition": "This action is not allowed in the routing's current status.",
+      "NotAllowed": "You can't do this on this routing or record.",
+      "NotFound": "This routing doesn't exist or you don't have access to it.",
+      "PriorityInvalid": "Choose low, medium, high or urgent.",
+      "PurposeInvalid": "Choose a purpose.",
+      "ReasonRequired": "Give a reason (3 to 1,000 characters).",
+      "RecipientInvalid": "Some recipients can't receive routings.",
+      "RecipientNoAccess": "Some recipients can't open this record.",
+      "RecipientRequired": "Choose at least one recipient.",
+      "ResponseRequired": "Write your response (3 to 4,000 characters).",
+      "SettingsInvalid": "One or more settings are out of range.",
+      "SubjectKindInvalid": "Choose a work item or a task.",
+      "SubjectNotFound": "The work item or task doesn't exist or you don't have access to it.",
+      "SubjectNotOpen": "This record is closed, cancelled, archived or not started yet.",
+      "TooManyRecipients": "Too many recipients for this purpose."
     }
   },
   "paginator": {
@@ -735,7 +760,8 @@
       "routingPurposes": "Routing purposes",
       "correspondenceTypes": "Correspondence types"
     },
-    "tabWorkItems": "Work items"
+    "tabWorkItems": "Work items",
+    "tabInbox": "Inbox"
   },
   "audit": {
     "title": "Audit log",
@@ -875,7 +901,8 @@
       "availability": "Availability",
       "audit": "Audit",
       "work_items": "Work items",
-      "tasks": "Tasks and calendar"
+      "tasks": "Tasks and calendar",
+      "inbox": "Inbox"
     },
     "priority": {
       "urgent": "Urgent",
@@ -1022,7 +1049,8 @@
       "files": "Files",
       "people": "People",
       "history": "History",
-      "tasks": "Tasks"
+      "tasks": "Tasks",
+      "routings": "Routings"
     },
     "empty": {
       "active": "No active work items.",
@@ -1565,7 +1593,8 @@
       "updates": "Updates",
       "discussion": "Discussion",
       "files": "Files",
-      "activity": "Activity"
+      "activity": "Activity",
+      "routings": "Routings"
     },
     "sections": {
       "subtasks": "Subtasks",
@@ -1887,6 +1916,192 @@
       "reject": "Reject",
       "done": "The legal date is verified.",
       "rejected": "Rejected. The author has been told."
+    }
+  },
+  "inbox": {
+    "title": "Inbox",
+    "subtitle": "Work routed to you and by you: act on it, answer it, or pass it on.",
+    "route": "Route",
+    "all": "All",
+    "confidential": "Confidential record",
+    "needsAck": "Acknowledgment",
+    "forwarded": "Forwarded to you",
+    "forwardedCount": "Forwarded {n}",
+    "searchPlaceholder": "Search by reference, record or instructions",
+    "returnHint": "Tell the sender why you are returning it.",
+    "sentProgress": "{done} of {total} completed",
+    "sentReturned": "{n} returned",
+    "tabs": {
+      "pending": "Pending action",
+      "information": "For information",
+      "reviews": "Reviews & approvals",
+      "awaiting": "Awaiting others",
+      "returned": "Returned",
+      "sent": "Sent",
+      "completed": "Completed",
+      "received": "All received"
+    },
+    "purpose": {
+      "action": "Action",
+      "response": "Response",
+      "coordination": "Coordination",
+      "information": "Information",
+      "delegation": "Delegation",
+      "transfer": "Transfer"
+    },
+    "purposeHint": {
+      "action": "Ask someone to do something on the record.",
+      "response": "Ask for a written answer.",
+      "coordination": "Work on it together.",
+      "information": "Let them know, nothing to do.",
+      "delegation": "They act for you while you are away.",
+      "transfer": "Hand the record over: they become responsible."
+    },
+    "status": {
+      "received": "Received",
+      "in_action": "In action",
+      "completed": "Completed",
+      "returned": "Returned",
+      "cancelled": "Cancelled"
+    },
+    "actions": {
+      "acknowledge": "Acknowledge",
+      "start": "Start",
+      "complete": "Complete",
+      "mark_read": "Mark as read",
+      "return": "Return",
+      "forward": "Forward",
+      "cancel": "Cancel routing",
+      "resend": "Send again",
+      "open_record": "Open record"
+    },
+    "fields": {
+      "reference": "Reference",
+      "purpose": "Purpose",
+      "record": "Record",
+      "from": "From",
+      "to": "To",
+      "dueDate": "Deadline",
+      "status": "Status",
+      "actions": "Actions",
+      "kind": "Record type",
+      "instructions": "Instructions",
+      "response": "Response",
+      "priority": "Priority",
+      "recipient": "Recipient",
+      "recipients": "Recipients"
+    },
+    "filters": {
+      "overdue": "Overdue only"
+    },
+    "sort": {
+      "due": "Deadline",
+      "newest": "Newest",
+      "oldest": "Oldest",
+      "priority": "Priority"
+    },
+    "kind": {
+      "work_item": "Work item",
+      "task": "Task"
+    },
+    "empty": {
+      "pending": "Nothing is waiting for your action.",
+      "information": "No routings for your information.",
+      "reviews": "No reviews or approvals are waiting for you.",
+      "awaiting": "You are not waiting on anyone.",
+      "returned": "Nothing was returned to you.",
+      "sent": "You haven't routed anything yet.",
+      "completed": "No completed routings in this period.",
+      "received": "Nothing received yet."
+    },
+    "emptyFiltered": "No routings match your search or filters.",
+    "reviewKind": {
+      "task_review": "Task review",
+      "work_item_closure_approval": "Closure approval"
+    },
+    "cancelCause": {
+      "sender": "Cancelled by the sender",
+      "record_closed": "The record was closed",
+      "record_cancelled": "The record was cancelled",
+      "access_removed": "The recipient lost access to the record",
+      "record_reassigned": "The record was reassigned",
+      "record_archived": "The record was archived"
+    },
+    "timeline": {
+      "sent": "Sent",
+      "acknowledged": "Acknowledged",
+      "started": "Started",
+      "completed": "Completed",
+      "returned": "Returned",
+      "cancelled": "Cancelled",
+      "received": "Received",
+      "in_action": "In action"
+    },
+    "detail": {
+      "panelTitle": "Routing",
+      "timeline": "Timeline",
+      "chain": "Chain",
+      "parent": "Forwarded from",
+      "forwardedTo": "Forwarded",
+      "resentFrom": "Sent again from"
+    },
+    "access": {
+      "ok": "Has access",
+      "will_be_added": "Will be added",
+      "refused": "Can't receive"
+    },
+    "refusal": {
+      "not_found": "not found",
+      "inactive": "inactive account",
+      "no_inbox_access": "has no inbox access",
+      "self": "that is you",
+      "no_record_access": "can't open this record and you can't add them",
+      "cannot_add": "can't be added to this record",
+      "already_responsible": "already responsible for this record"
+    },
+    "warnings": {
+      "away": "{name} is not available now.",
+      "awayUntil": "{name} is away until {date}.",
+      "due_after_record_due": "The deadline is after the record's own deadline."
+    },
+    "send": {
+      "title": "Route this record",
+      "title_transfer": "Transfer",
+      "title_delegation": "Delegate",
+      "forwardTitle": "Forward",
+      "resendTitle": "Send again",
+      "forwardOf": "forwarding {ref}",
+      "send": "Send",
+      "sent": "Sent: {refs}",
+      "pickPurpose": "Choose a purpose.",
+      "pickRecipient": "Choose who receives it.",
+      "tooMany": "Too many recipients for this purpose.",
+      "instructionsRequired": "Write the instructions (at least 3 characters).",
+      "instructionsTooLong": "Instructions are too long.",
+      "removeRefused": "Remove the people who can't receive it.",
+      "confirmAdd": "Confirm adding them to the record, or remove them.",
+      "addAsMembers": "Add {n} person(s) to the record so they can open it",
+      "requiresAck": "Ask them to acknowledge receipt"
+    },
+    "delegation": {
+      "to": "Delegated to {name}",
+      "youAct": "You are working on this for {name}",
+      "until": "until {date}"
+    },
+    "history": {
+      "title": "Routings",
+      "includeTasks": "Include its tasks",
+      "showAll": "Show all ({n})",
+      "empty": "No routings yet.",
+      "hidden": "Only the people involved can read this text."
+    },
+    "settings": {
+      "title": "Inbox and routing",
+      "defaultResponseWorkingDays": "Prefill deadline (working days, 0 = none)",
+      "defaultResponseHint": "Fills the deadline when someone routes for action or response. 0 leaves it empty.",
+      "maxRecipients": "Most recipients in one send",
+      "completedTabDays": "Completed tab shows the last (days)",
+      "allowForward": "Allow forwarding"
     }
   }
 }

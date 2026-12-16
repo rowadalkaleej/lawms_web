@@ -27,7 +27,7 @@ import {
 } from '../data/work-item.models';
 import { WorkItemDetailComponent } from '../detail/work-item-detail.component';
 import { CHIPS } from '../shared/chips';
-import { PersonPickerComponent } from '../shared/person-picker.component';
+import { PersonPickerComponent } from '../../../shared/person-picker/person-picker.component';
 
 const COUNT_KEY: Record<WorkItemTab, keyof WorkItemCounts> = {
   active: 'active', mine: 'mine', in_review: 'inReview', on_hold: 'onHold', closed: 'closed', all: 'all', archived: 'archived',

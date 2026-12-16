@@ -7,7 +7,7 @@
       <nav class="rail-menu" [attr.aria-label]="'nav.mainMenu' | t">
         @for (item of railItems(); track item.route) {
           <a class="rail-item" [routerLink]="item.route" routerLinkActive="on" ariaCurrentWhenActive="page" data-testid="nav-link" [attr.data-route]="item.route">
-            <lawms-icon [name]="item.icon" [size]="21" /><span>{{ item.label | t }}</span>
+            <lawms-icon [name]="item.icon" [size]="21" /><span>{{ item.label | t }}</span>@if (badge(item); as n) { <span class="nav-badge" data-testid="nav-badge">{{ n > 99 ? '99+' : n }}</span> }
           </a>
         }
         @if (railHasMore()) {
@@ -33,7 +33,7 @@
             <div class="group-label" [id]="'nav-group-' + $index">{{ group.label | t }}</div>
             @for (item of group.items; track item.route) {
               <a class="item" [routerLink]="item.route" routerLinkActive="on" ariaCurrentWhenActive="page" data-testid="nav-link" [attr.data-route]="item.route">
-                <lawms-icon [name]="item.icon" [size]="19" /><span>{{ item.label | t }}</span>
+                <lawms-icon [name]="item.icon" [size]="19" /><span>{{ item.label | t }}</span>@if (badge(item); as n) { <span class="nav-badge" data-testid="nav-badge">{{ n > 99 ? '99+' : n }}</span> }
               </a>
             }
           </div>
@@ -101,7 +101,7 @@
     <nav class="tabs" [attr.aria-label]="'nav.mainMenu' | t">
       @for (item of tabItems(); track item.route) {
         <a class="tab" [routerLink]="item.route" routerLinkActive="on" ariaCurrentWhenActive="page" data-testid="nav-link" [attr.data-route]="item.route">
-          <lawms-icon [name]="item.icon" [size]="21" /><span>{{ item.label | t }}</span>
+          <lawms-icon [name]="item.icon" [size]="21" /><span>{{ item.label | t }}</span>@if (badge(item); as n) { <span class="nav-badge" data-testid="nav-badge">{{ n > 99 ? '99+' : n }}</span> }
         </a>
       }
       <button type="button" class="tab" [class.on]="tabMoreActive()" (click)="openMore()" [attr.aria-label]="'nav.allSections' | t" data-testid="nav-more">

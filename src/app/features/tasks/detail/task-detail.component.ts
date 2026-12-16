@@ -35,9 +35,13 @@ import {
 import { MarkdownViewComponent } from '../shared/markdown-editor.component';
 import { TASK_CHIPS } from '../shared/task-chips';
 import { TaskActivityComponent } from './task-activity.component';
+import { AuthStore } from '../../../core/auth/auth.store';
+import { P } from '../../../core/auth/permissions';
+import { DelegationBannerComponent, RouteButtonComponent } from '../../inbox/record/record-routing.component';
+import { RoutingHistoryComponent } from '../../inbox/record/routing-history.component';
 
-export type TaskTab = 'details' | 'checklist' | 'subtasks' | 'updates' | 'discussion' | 'files' | 'activity';
-const TABS: readonly TaskTab[] = ['details', 'checklist', 'subtasks', 'updates', 'discussion', 'files', 'activity'];
+export type TaskTab = 'details' | 'checklist' | 'subtasks' | 'updates' | 'discussion' | 'files' | 'routings' | 'activity';
+const ALL_TABS: readonly TaskTab[] = ['details', 'checklist', 'subtasks', 'updates', 'discussion', 'files', 'routings', 'activity'];
 
 /** The one big button, in this order of preference; the rest sit next to it or in "More". */
 const PRIMARY: readonly TaskAction[] = ['release', 'start', 'complete', 'submit_review', 'resume', 'reopen'];
@@ -65,6 +69,7 @@ const STATUS_ROUTE: Partial<Record<TaskAction, TaskStatusRoute>> = {
   imports: [
     NgTemplateOutlet, FormsModule, CdkDropList, CdkDrag, CdkDragHandle, MatButtonModule, MatMenuModule, RouterLink, TranslatePipe, IconComponent,
     ...CHIPS, ...TASK_CHIPS, MarkdownViewComponent, UpdatesComponent, CommentsComponent, AttachmentsComponent, TaskActivityComponent,
+    RouteButtonComponent, DelegationBannerComponent, RoutingHistoryComponent,
   ],
   templateUrl: './task-detail.component.html',
   styleUrl: './task-detail.component.scss',
@@ -90,7 +95,8 @@ export class TaskDetailComponent {
   protected readonly stale = signal(false);
   protected readonly busy = signal(false);
   protected readonly tab = signal<TaskTab>('details');
-  protected readonly TABS = TABS;
+  protected readonly canRoute = inject(AuthStore).has(P.inbox.read);
+  protected readonly TABS = ALL_TABS.filter((x) => x !== 'routings' || this.canRoute);
   protected readonly reloadKey = signal(0);
   protected readonly newLine = signal('');
   protected readonly editing = signal<string | null>(null);
@@ -126,7 +132,7 @@ export class TaskDetailComponent {
     });
     effect(() => { const t = this.task(); if (!this.inPanel() && t) untracked(() => this.crumb.extra.set(t.reference)); });
     const tab = this.route.snapshot.queryParamMap.get('tab') as TaskTab | null;
-    if (tab && TABS.includes(tab)) this.tab.set(tab);
+    if (tab && this.TABS.includes(tab)) this.tab.set(tab);
     const sub = this.router.events.subscribe((e) => { const t = this.task(); if (e instanceof NavigationEnd && !this.inPanel() && t) this.crumb.extra.set(t.reference); });
     destroy.onDestroy(() => { sub.unsubscribe(); if (!this.inPanel()) this.crumb.extra.set(''); });
   }

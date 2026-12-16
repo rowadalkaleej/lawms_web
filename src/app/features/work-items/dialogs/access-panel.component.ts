@@ -13,7 +13,7 @@ import { IconComponent } from '../../../core/ui/icon.component';
 import { WorkItemsApi } from '../data/work-items.api';
 import { Confidentiality, LEVELS, PersonOption, WorkItemDetail, WorkItemPerson } from '../data/work-item.models';
 import { PersonComponent } from '../shared/chips';
-import { PersonPickerComponent } from '../shared/person-picker.component';
+import { PersonPickerComponent } from '../../../shared/person-picker/person-picker.component';
 
 const LEVEL_ICON = { internal: 'globe', confidential: 'eye', restricted: 'lock' } as const;
 const rank = (l: Confidentiality) => LEVELS.indexOf(l);

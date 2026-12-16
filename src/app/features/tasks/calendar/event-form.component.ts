@@ -20,7 +20,7 @@ import { ReasonDialogComponent, ReasonDialogData } from '../../work-items/dialog
 import { WorkItemsApi } from '../../work-items/data/work-items.api';
 import { WorkItemListItem } from '../../work-items/data/work-item.models';
 import { CHIPS } from '../../work-items/shared/chips';
-import { PersonPickerComponent } from '../../work-items/shared/person-picker.component';
+import { PersonPickerComponent } from '../../../shared/person-picker/person-picker.component';
 import { CalendarEventDetail, EventRequest, EventType, PersonOption } from '../data/task.models';
 import { TasksApi } from '../data/tasks.api';
 import { TasksStore } from '../data/tasks.store';

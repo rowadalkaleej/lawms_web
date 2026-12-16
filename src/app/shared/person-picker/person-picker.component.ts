@@ -4,12 +4,14 @@ import { MatAutocompleteModule } from '@angular/material/autocomplete';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { Observable, firstValueFrom } from 'rxjs';
-import { LanguageService } from '../../../core/i18n/language.service';
-import { TranslatePipe } from '../../../core/i18n/translate.pipe';
-import { IconComponent } from '../../../core/ui/icon.component';
-import { AvatarComponent } from '../../../shared/avatar/avatar.component';
-import { WorkItemsApi } from '../data/work-items.api';
-import { PersonOption } from '../data/work-item.models';
+import { LanguageService } from '../../core/i18n/language.service';
+import { TranslatePipe } from '../../core/i18n/translate.pipe';
+import { IconComponent } from '../../core/ui/icon.component';
+import { AvatarComponent } from '../avatar/avatar.component';
+import { WorkItemsApi } from '../../features/work-items/data/work-items.api';
+import { PersonOption } from '../../features/work-items/data/work-item.models';
+
+export interface PickedState { state: 'ok' | 'will_be_added' | 'refused'; label: string; }
 
 /**
  * Picks people from /api/people (active users who can open work items), with photo, job title and a
@@ -28,6 +30,9 @@ import { PersonOption } from '../data/work-item.models';
             <lawms-avatar [userId]="p.user.id" [name]="name(p)" [gender]="p.user.gender" [photoVersion]="p.user.photoVersion" [size]="22" [decorative]="true" />
             <span>{{ name(p) }}</span>
             @if (!p.isAvailable) { <span class="away">{{ 'availability.away' | t }}</span> }
+            @if (states()[p.user.id]; as st) {
+              <span [class]="'st st-' + st.state" data-testid="picked-state" [attr.data-state]="st.state">{{ st.label }}</span>
+            }
             @if (!locked().includes(p.user.id)) {
               <button type="button" (click)="remove(p)" [attr.aria-label]="('common.delete' | t) + ' ' + name(p)"><lawms-icon name="x" [size]="12" /></button>
             }
@@ -60,6 +65,10 @@ import { PersonOption } from '../data/work-item.models';
     .chips li { display: inline-flex; align-items: center; gap: 6px; }
     .chips button { border: 0; background: transparent; color: inherit; cursor: pointer; display: inline-flex; padding: 2px; border-radius: 6px; }
     .away { font-size: 11.5px; background: #feebdb; color: var(--lawms-orange-text); border-radius: 999px; padding: 1px 8px; }
+    .st { font-size: 11.5px; border-radius: 999px; padding: 1px 8px; }
+    .st-ok { background: #e3f4ea; color: var(--lawms-green-text, #0f7a3a); }
+    .st-will_be_added { background: #feebdb; color: var(--lawms-orange-text); }
+    .st-refused { background: #fde4e4; color: var(--lawms-red-text); }
     .opt { display: flex; align-items: center; gap: 10px; }
     .txt { display: flex; flex-direction: column; line-height: 1.3; }
     .txt small { color: var(--lawms-muted); font-size: 12px; }
@@ -73,6 +82,8 @@ export class PersonPickerComponent {
   readonly exclude = input<string[]>([]);
   readonly locked = input<string[]>([]);
   readonly testId = input('person-picker');
+  /** Optional state per picked person (inbox: has access / will be added / refused, 07 W1), with its translated label. */
+  readonly states = input<Record<string, PickedState>>({});
   /** Who may be picked: people holding this permission (tasks use tasks.read, reviewers reviews.perform). */
   readonly permission = input('work_items.read');
   /** Replaces /api/people: the list to choose from (filtered locally by name). */

@@ -74,6 +74,8 @@ Screenshots of the feature 03 screens (Arabic + English, desktop + phone):
 Work items (feature 05): the API also needs `Storage__AttachmentsPath` (a throwaway folder), `Storage__AttachmentsMinFreeGb=0`
 and raised `RateLimits__WorkItemWritesPerUserPerMinute` / `RateLimits__AttachmentUploadsPerUserPer10Minutes`; the screenshots
 (`e2e/work-item-screens.spec.ts`) make their data through the API at `E2E_API` (default http://localhost:5180).
+Inbox (feature 07): also raise `RateLimits__RoutingWritesPerUserPerMinute`; screenshots `e2e/inbox-screens.spec.ts` (run `-g "screens ar"`,
+wait a minute, then `-g "screens en"`: the per-account sign-in limit).
 
 ## Project layout
 

@@ -23,6 +23,8 @@ import { SidePanelComponent } from './side-panel/side-panel.component';
 import { Viewport } from './viewport';
 import { NotificationBellComponent } from './notification-bell.component';
 import { NotificationsStore } from '../core/notifications/notifications.store';
+import { InboxCountsService } from '../features/inbox/data/inbox-counts.service';
+import { NavItem } from './nav';
 
 
 @Component({
@@ -43,6 +45,7 @@ export class ShellComponent {
   private readonly dialog = inject(MatDialog);
 
   private readonly notifications = inject(NotificationsStore);
+  private readonly inboxCounts = inject(InboxCountsService);
   private readonly escalatedDismissed = signal(false);
   /** Shown once per sign-in when items escalated to or about this person wait (09 §9); hidden on the notifications page. */
   protected readonly escalatedBanner = computed(() => {
@@ -55,6 +58,8 @@ export class ShellComponent {
   protected readonly me = this.store.user;
   protected readonly nav = computed(() => visibleNav((p) => this.store.has(p), (this.store.user()?.supervisesCount ?? 0) > 0));
   protected readonly crumbExtra = inject(PageCrumb).extra;
+  /** Count on a nav entry (07 W2); 0 hides it. */
+  protected badge(item: NavItem): number { return this.inboxCounts.badge(item.badgeKey); }
   private readonly url = toSignal(
     this.router.events.pipe(
       filter((e) => e instanceof NavigationEnd),

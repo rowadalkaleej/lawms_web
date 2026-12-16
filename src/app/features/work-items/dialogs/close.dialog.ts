@@ -12,7 +12,7 @@ import { TranslatePipe } from '../../../core/i18n/translate.pipe';
 import { IconComponent } from '../../../core/ui/icon.component';
 import { WorkItemsApi } from '../data/work-items.api';
 import { CloseWorkItemResponse, PersonOption, WorkItemDetail } from '../data/work-item.models';
-import { PersonPickerComponent } from '../shared/person-picker.component';
+import { PersonPickerComponent } from '../../../shared/person-picker/person-picker.component';
 
 export interface CloseDialogData { item: WorkItemDetail; needsApproval: boolean; }
 

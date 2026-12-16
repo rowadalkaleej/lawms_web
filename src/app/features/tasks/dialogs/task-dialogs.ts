@@ -12,7 +12,7 @@ import { errorMessage } from '../../../core/i18n/error-message';
 import { LanguageService } from '../../../core/i18n/language.service';
 import { TranslatePipe } from '../../../core/i18n/translate.pipe';
 import { UserReference } from '../../admin/admin.models';
-import { PersonPickerComponent } from '../../work-items/shared/person-picker.component';
+import { PersonPickerComponent } from '../../../shared/person-picker/person-picker.component';
 import { COMPLEXITIES, PRIORITIES, PersonOption, TaskComplexity, TaskDetail, TaskPriority, TaskVersionResponse } from '../data/task.models';
 import { TasksApi } from '../data/tasks.api';
 import { TasksStore } from '../data/tasks.store';

@@ -144,3 +144,21 @@ a:hover { color: var(--lawms-navy-dark); }
 
 /* Phone "new" button above the bottom tab bar (tasks board, calendar). */
 .lawms-fab { position: fixed; inset-inline-end: 18px; bottom: calc(84px + env(safe-area-inset-bottom)); width: 56px; height: 56px; border-radius: 18px; border: 0; background: var(--lawms-navy); color: #fff; box-shadow: 0 8px 20px rgba(14, 35, 80, .3); display: inline-flex; align-items: center; justify-content: center; cursor: pointer; z-index: 5; }
+
+/* Inbox chips (feature 07): purpose and routing status. */
+.wi-chip.rp-action { background: #e8f0fd; color: var(--lawms-navy); }
+.wi-chip.rp-response { background: #efe8fe; color: #5b3bb8; }
+.wi-chip.rp-coordination { background: #e3f1fd; color: #135d9c; }
+.wi-chip.rp-information { background: #eef0f3; color: #4a4f5a; }
+.wi-chip.rp-delegation { background: #fde8f5; color: #9b1c6e; }
+.wi-chip.rp-transfer { background: #feebdb; color: var(--lawms-orange-text); }
+.wi-chip.rs-received { background: #e8f0fd; color: var(--lawms-navy); }
+.wi-chip.rs-in_action { background: #e3f1fd; color: #135d9c; }
+.wi-chip.rs-completed { background: #e3f5ea; color: var(--lawms-green-text); }
+.wi-chip.rs-returned { background: #feebdb; color: var(--lawms-orange-text); }
+.wi-chip.rs-cancelled { background: #eef0f3; color: #6b7280; text-decoration: line-through; }
+
+/* Count on a nav entry (feature 07 W2: inbox). */
+.nav-badge { margin-inline-start: auto; min-width: 20px; height: 20px; padding: 0 6px; border-radius: 999px; background: var(--lawms-orange); color: var(--lawms-navy-dark); font-size: 11.5px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; line-height: 1; }
+.rail-item .nav-badge, .tab .nav-badge { position: absolute; top: 4px; inset-inline-end: calc(50% - 22px); margin: 0; min-width: 18px; height: 18px; font-size: 10.5px; }
+.rail-item.on .nav-badge, .tab.on .nav-badge { background: #fff; }

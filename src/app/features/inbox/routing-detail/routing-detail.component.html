@@ -1,0 +1,102 @@
+@if (r(); as r) {
+  <header class="head">
+    @if (!inPanel()) { <a class="back" routerLink="/inbox"><lawms-icon name="arrow" [size]="15" class="flip" />{{ 'inbox.title' | t }}</a> }
+    <div class="title-row">
+      <div class="tt">
+        <span class="ref ltr" data-testid="rt-reference">{{ r.reference }}</span>
+        @if (inPanel()) { <h3 class="h" data-testid="rt-heading">{{ 'inbox.purpose.' + r.purpose | t }}</h3> } @else { <h1 class="h" data-testid="rt-heading">{{ 'inbox.purpose.' + r.purpose | t }}</h1> }
+        <div class="wi-chips">
+          <lawms-rt-status [status]="r.status" /><lawms-wi-priority [priority]="$any(r.priority)" />
+          @if (r.dueDate) { <span class="wi-chip"><lawms-wi-due [date]="r.dueDate" [overdue]="r.overdue" /></span> }
+          @if (r.requiresAck) { <span class="wi-chip">@if (r.acknowledgedAt) { <lawms-icon name="check" [size]="13" /> }{{ 'inbox.needsAck' | t }}</span> }
+        </div>
+      </div>
+      <div class="actions" data-testid="rt-actions">
+        @if (groups().primary; as p) {
+          <button mat-flat-button class="lawms-cta" type="button" [disabled]="busy()" (click)="run(p)" [attr.data-testid]="'rt-action-' + p"><lawms-icon [name]="icon(p)" [size]="16" class="gap" />{{ 'inbox.actions.' + p | t }}</button>
+        }
+        @for (a of groups().secondary; track a) {
+          <button mat-stroked-button type="button" [disabled]="busy()" (click)="run(a)" [attr.data-testid]="'rt-action-' + a"><lawms-icon [name]="icon(a)" [size]="16" class="gap" />{{ 'inbox.actions.' + a | t }}</button>
+        }
+        @if (groups().more.length) {
+          <button mat-stroked-button type="button" [matMenuTriggerFor]="moreMenu" data-testid="rt-action-more"><lawms-icon name="more" [size]="16" class="gap" />{{ 'common.more' | t }}</button>
+          <mat-menu #moreMenu="matMenu">
+            @for (a of groups().more; track a) {
+              <button mat-menu-item type="button" (click)="run(a)" [class.danger]="a === 'cancel'" [attr.data-testid]="'rt-action-' + a"><lawms-icon [name]="icon(a)" [size]="16" class="gap" />{{ 'inbox.actions.' + a | t }}</button>
+            }
+          </mat-menu>
+        }
+      </div>
+    </div>
+  </header>
+
+  @if (stale()) {
+    <div class="lawms-alert warn" role="alert"><lawms-icon name="refresh" [size]="16" /><span class="grow">{{ 'errors.Routing.Concurrency' | t }}</span><button mat-button type="button" (click)="load()">{{ 'workItems.reload' | t }}</button></div>
+  }
+  @if (r.status === 'returned' && r.returnReason) {
+    <div class="banner hold" data-testid="rt-returned"><lawms-icon name="undo" [size]="18" /><div class="grow"><strong>{{ 'inbox.status.returned' | t }}</strong><small>{{ r.returnReason }}</small></div></div>
+  }
+  @if (r.status === 'cancelled') {
+    <div class="banner arch" data-testid="rt-cancelled"><lawms-icon name="ban" [size]="18" /><div class="grow"><strong>{{ 'inbox.status.cancelled' | t }}</strong>
+      <small>@if (r.cancelCause) { {{ 'inbox.cancelCause.' + r.cancelCause | t }} }@if (r.cancelReason) { · {{ r.cancelReason }} }</small></div></div>
+  }
+
+  <div class="body" [class.page]="!inPanel()">
+    <section class="box record" data-testid="rt-record">
+      <span class="k">{{ (r.subject.kind === 'task' ? 'inbox.kind.task' : 'inbox.kind.work_item') | t }}</span>
+      @if (recordLink(r); as link) {
+        <a class="rec" href="#" (click)="$event.preventDefault(); openRecord(r)"><span class="ltr ref">{{ r.subject.reference }}</span>
+          <strong>{{ r.subject.title ?? ('inbox.confidential' | t) }}</strong></a>
+      } @else {
+        <span class="rec"><span class="ltr ref">{{ r.subject.reference }}</span><strong>{{ r.subject.title ?? ('inbox.confidential' | t) }}</strong></span>
+      }
+      <lawms-wi-level [level]="$any(r.subject.confidentiality)" [quiet]="true" />
+    </section>
+
+    <section class="box parties">
+      <div class="kv"><span class="k">{{ 'inbox.fields.from' | t }}</span><lawms-wi-person [user]="r.from" /></div>
+      <lawms-icon name="arrow" [size]="18" class="dir" />
+      <div class="kv"><span class="k">{{ 'inbox.fields.to' | t }}</span><lawms-wi-person [user]="r.to" /></div>
+    </section>
+
+    <section class="box">
+      <div class="sh"><h4>{{ 'inbox.fields.instructions' | t }}</h4></div>
+      @if (r.instructions) { <p class="text" data-testid="rt-instructions">{{ r.instructions }}</p> } @else { <p class="muted">—</p> }
+    </section>
+
+    @if (r.response) {
+      <section class="box answer" data-testid="rt-response">
+        <div class="sh"><h4>{{ 'inbox.fields.response' | t }}</h4>@if (r.finishedBy) { <lawms-wi-person [user]="r.finishedBy" [size]="22" /> }</div>
+        <p class="text">{{ r.response }}</p>
+      </section>
+    }
+
+    <section class="box">
+      <div class="sh"><h4>{{ 'inbox.detail.timeline' | t }}</h4></div>
+      <ol class="tl">
+        @for (s of timeline(); track s.key) { <li><span class="dot"></span><span>{{ 'inbox.timeline.' + s.key | t }}</span><small>{{ when(s.at) }}</small></li> }
+      </ol>
+    </section>
+
+    @if (r.parent || r.children.length || r.resentFrom) {
+      <section class="box" data-testid="rt-chain">
+        <div class="sh"><h4>{{ 'inbox.detail.chain' | t }}</h4></div>
+        <ul class="chain">
+          @if (r.resentFrom; as p) { <li><span class="k">{{ 'inbox.detail.resentFrom' | t }}</span><a href="#" class="ltr" (click)="$event.preventDefault(); openLink(p)">{{ p.reference }}</a><lawms-rt-status [status]="p.status" /></li> }
+          @if (r.parent; as p) {
+            <li><span class="k">{{ 'inbox.detail.parent' | t }}</span><a href="#" class="ltr" (click)="$event.preventDefault(); openLink(p)">{{ p.reference }}</a>
+              <lawms-wi-person [user]="p.from" [size]="22" /><lawms-rt-status [status]="p.status" /></li>
+          }
+          @for (c of r.children; track c.id) {
+            <li><span class="k">{{ 'inbox.detail.forwardedTo' | t }}</span><a href="#" class="ltr" (click)="$event.preventDefault(); openLink(c)">{{ c.reference }}</a>
+              <lawms-wi-person [user]="c.to" [size]="22" /><lawms-rt-purpose [purpose]="c.purpose" /><lawms-rt-status [status]="c.status" /></li>
+          }
+        </ul>
+      </section>
+    }
+  </div>
+} @else if (error()) {
+  <div class="lawms-alert error" role="alert" data-testid="rt-error"><span>{{ error() }}</span>@if (!notFound()) { <button mat-button type="button" (click)="load()">{{ 'workItems.reload' | t }}</button> }</div>
+} @else {
+  <p class="muted loading">{{ 'common.loading' | t }}</p>
+}
