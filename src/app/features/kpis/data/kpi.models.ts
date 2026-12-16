@@ -22,7 +22,7 @@ export interface WorkloadTask {
   workItemReference: string | null; estimatedHours: number | null; actualHours: number | null; version: number;
 }
 export interface WorkloadItem { id: string; reference: string; title: string; status: string; priority: string; dueDate: string | null; }
-export interface WorkloadReview { kind: string; reference: string; title: string; link: string; openedAtUtc: string; }
+export interface WorkloadReview { kind: string; reference: string; titleEn: string; titleAr: string; link: string; openedAtUtc: string; }
 export interface PersonWorkload {
   summary: WorkloadRow; openTasks: WorkloadTask[]; onHold: WorkloadTask[]; ownedItems: WorkloadItem[]; reviews: WorkloadReview[]; canRedistribute: boolean;
 }

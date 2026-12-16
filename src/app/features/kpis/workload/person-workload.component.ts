@@ -85,7 +85,7 @@ type Tab = 'tasks' | 'onHold' | 'items' | 'reviews';
           }
           @case ('reviews') {
             @for (r of d.reviews; track r.reference) {
-              <li><a class="row" [routerLink]="r.link"><span class="tt"><strong>{{ r.title }}</strong><small class="ltr">{{ r.reference }}</small></span><span class="due">{{ day(r.openedAtUtc) }}</span></a></li>
+              <li><a class="row" [routerLink]="r.link"><span class="tt"><strong>{{ language.pick(r.titleAr, r.titleEn) }}</strong><small class="ltr">{{ r.reference }}</small></span><span class="due">{{ day(r.openedAtUtc) }}</span></a></li>
             } @empty { <li class="muted">{{ t('workload.none') }}</li> }
           }
         }
