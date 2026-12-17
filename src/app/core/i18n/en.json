@@ -683,6 +683,74 @@
       "Concurrency": "Someone else changed this. Reload and try again.",
       "PeriodInvalid": "Choose a period of at most 366 days, from 2020-01-01, with the start before the end.",
       "HistoryChoiceInvalid": "Choose keep or remove for the KPI history."
+    },
+    "Report": {
+      "ApproverInvalid": "This person can't approve this step.",
+      "ApproverRequired": "Choose an approver for every step.",
+      "ArchiveNotAllowed": "Only issued or cancelled reports can be archived.",
+      "Archived": "This report is archived and read-only.",
+      "AuthorInvalid": "The author must be an active user who can create reports.",
+      "CommentNotEditable": "Only the author can change this comment.",
+      "CommentNotFound": "The comment was not found.",
+      "Concurrency": "Someone else changed this report. Reload and try again.",
+      "ConfirmMismatch": "Type the report's reference exactly to confirm.",
+      "CreateNotAllowed": "You can't add a report to this record.",
+      "DecisionInvalid": "Choose approve or return.",
+      "DeleteBlocked": "Something linked to this report prevents deleting it.",
+      "DeleteTooEarly": "This report can't be deleted yet.",
+      "DistributionInvalid": "Choose 1 to 20 people who can see this report.",
+      "DueInPast": "The due date can't be before today.",
+      "FollowUpExists": "This recommendation already has a follow-up task.",
+      "FollowUpNeedsItem": "Follow-up tasks of this report must be on its work item.",
+      "HasSteps": "This report needs approval. Submit it instead.",
+      "InvalidState": "This action is not allowed in the report's current status.",
+      "IssueDateInvalid": "The issue date can't be in the future or before the approval.",
+      "LevelInvalid": "Choose internal, confidential or restricted.",
+      "LevelLower": "The level can't go down, or below the work item's.",
+      "MentionInvalid": "You can only mention people who can see this report.",
+      "NoRecommendationsSection": "This report has no recommendations section.",
+      "NoSteps": "This report has no approval steps. Finalise it instead.",
+      "NotAllowed": "You can't do this on this report.",
+      "NotApprover": "Only the current step's approver can decide.",
+      "NotArchived": "Archive the report before deleting it.",
+      "NotFound": "This report doesn't exist or you don't have access to it.",
+      "NoteRequired": "Say what needs to change.",
+      "NoteTooLong": "The note can be at most 2,000 characters.",
+      "PasswordIncorrect": "The password is not correct.",
+      "PeopleInvalid": "Some of these people can't be added to the report.",
+      "PersonNotOnItem": "Some people are not on this confidential work item.",
+      "ReasonRequired": "Give a reason (3 to 1,000 characters).",
+      "RecommendationNotFound": "This recommendation was not found.",
+      "RecommendationsInvalid": "Check the recommendations: each one needs text.",
+      "ReportTooLong": "The report is too long.",
+      "RequiredSectionEmpty": "Fill in the required sections first.",
+      "SameApprover": "This person is already the approver.",
+      "SameAuthor": "This person is already the author.",
+      "SectionConflict": "Someone else saved this section. Choose which text to keep.",
+      "SectionNotFound": "This section was not found.",
+      "SectionTooLong": "This section is too long.",
+      "SelfDecision": "The author and contributors can't approve their own report.",
+      "SettingsInvalid": "One or more settings are out of range.",
+      "TaskNotFound": "The task doesn't exist or you don't have access to it.",
+      "TemplateInactive": "This template is no longer active. Choose another one.",
+      "TemplateNotFound": "Choose an active template.",
+      "TitleInvalid": "The title must be 3 to 200 characters.",
+      "TypeInactive": "Choose an active report type.",
+      "UseDiscardRevision": "This report has an approved version. Discard the revision instead.",
+      "VersionLocked": "An approved version can't be changed.",
+      "VersionNotFound": "This version doesn't exist.",
+      "WorkItemNotFound": "The work item doesn't exist or you don't have access to it.",
+      "WorkItemNotOpen": "Reports can only be added to an open work item."
+    },
+    "ReportTemplate": {
+      "AttachmentsInvalid": "Check the required attachments (one name per line).",
+      "Concurrency": "Someone else changed this template. Reload and try again.",
+      "NameInvalid": "The name must be 3 to 100 characters in each language.",
+      "NameTaken": "An active template already has this name.",
+      "NotFound": "This template doesn't exist.",
+      "SectionsInvalid": "Check the sections: each needs a title in both languages, and only one recommendations list.",
+      "StepsInvalid": "Check the approval steps: up to 3, each with names and a role or a person.",
+      "TypeInvalid": "Choose an active report type."
     }
   },
   "paginator": {
@@ -803,7 +871,8 @@
     },
     "tabWorkItems": "Work items",
     "tabInbox": "Inbox",
-    "tabKpis": "Workload & KPIs"
+    "tabKpis": "Workload & KPIs",
+    "tabReports": "Reports"
   },
   "audit": {
     "title": "Audit log",
@@ -2160,7 +2229,8 @@
     "team": "Team",
     "overloaded": "Overloaded people",
     "overdue": "Overdue tasks",
-    "teamReviews": "Reviews waiting"
+    "teamReviews": "Reviews waiting",
+    "reportsInPreparation": "My reports in preparation"
   },
   "dashboard": {
     "title": "Dashboard",
@@ -2489,5 +2559,336 @@
       "responsiveness": "Responsiveness"
     },
     "removeReason": "Reason for removing"
+  },
+  "reports": {
+    "title": "Reports",
+    "subtitle": "Reports, legal opinions and memos, from draft to issue.",
+    "new": "New report",
+    "searchPlaceholder": "Search by title or reference",
+    "panelTitle": "Report",
+    "archived": "Archived",
+    "archivedBanner": "This report is archived and read-only until someone restores it.",
+    "emptyFiltered": "No reports match these filters.",
+    "emptySection": "This section is not written yet.",
+    "editFull": "Edit on full page",
+    "openFull": "Open full page",
+    "versionN": "Version {n}",
+    "stepsCount": "{n} approval steps",
+    "noApproval": "No approval",
+    "comments": "Comments",
+    "files": "Attachments",
+    "requiredAttachments": "Reminder from the template: attach",
+    "returned": "Returned for changes",
+    "versionBanner": "You are reading version {n} as approved, read-only.",
+    "approvedOn": "Approved {date} by {name}",
+    "backToCurrent": "Back to the report",
+    "revisionReading": "Version {n} is being revised; you are reading approved version {approved}.",
+    "revisionEditing": "You are editing version {n}; approved version {approved} stays in force until this one is approved.",
+    "readApproved": "Read approved version {n}",
+    "fromReport": "From {reference} · recommendation {n}",
+    "status": {
+      "draft": "Draft",
+      "in_approval": "In approval",
+      "approved": "Approved",
+      "issued": "Issued",
+      "cancelled": "Cancelled"
+    },
+    "tabs": {
+      "mine": "My reports",
+      "decide": "To approve",
+      "all": "All",
+      "approved": "Approved and issued"
+    },
+    "empty": {
+      "mine": "You have no reports yet.",
+      "decide": "Nothing is waiting for your decision.",
+      "all": "No reports yet.",
+      "approved": "No approved reports yet."
+    },
+    "groups": {
+      "draft": "Drafts",
+      "in_approval": "In approval",
+      "approved": "Approved and issued",
+      "cancelled": "Cancelled"
+    },
+    "list": {
+      "view": "View",
+      "table": "Table",
+      "cards": "Cards",
+      "stepOf": "Step {n} of {of}: {name}"
+    },
+    "filters": {
+      "title": "Filters",
+      "archived": "Show archived",
+      "clear": "Clear filters"
+    },
+    "fields": {
+      "reference": "Reference",
+      "title": "Title",
+      "status": "Status",
+      "type": "Type",
+      "author": "Author",
+      "contributors": "Contributors",
+      "readers": "Readers",
+      "recipients": "Recipients",
+      "addressedTo": "Addressed to",
+      "workItem": "Work item",
+      "task": "Task",
+      "template": "Template",
+      "dueDate": "Due",
+      "issuedOn": "Issue date",
+      "level": "Confidentiality",
+      "waitingFor": "Waiting for",
+      "approver": "Approver",
+      "message": "Message"
+    },
+    "steps": {
+      "label": "Approval steps",
+      "draft": "Draft",
+      "waitingFor": "Waiting for {name}"
+    },
+    "actions": {
+      "submit": "Submit for approval",
+      "finalise": "Finalise",
+      "issue": "Issue report",
+      "revise": "New revision",
+      "edit": "Edit details",
+      "recall": "Recall",
+      "distribute": "Send for information",
+      "print": "Print",
+      "manage_people": "Contributors and readers",
+      "change_author": "Change author",
+      "change_confidentiality": "Raise confidentiality",
+      "change_approver": "Change approver",
+      "discard_revision": "Discard revision",
+      "cancel": "Cancel report",
+      "archive": "Archive",
+      "unarchive": "Restore from archive",
+      "delete": "Delete for good",
+      "approve": "Approve",
+      "return": "Return for changes"
+    },
+    "edit": {
+      "saved": "Saved · {time}",
+      "unsaved": "Unsaved changes",
+      "saving": "Saving…",
+      "error": "Could not save",
+      "conflictShort": "Conflict",
+      "conflict": "Someone else saved this section while you typed. Copy your text if you need it, then take theirs.",
+      "takeTheirs": "Take the saved text",
+      "placeholder": "Write this section…"
+    },
+    "recs": {
+      "title": "Recommendations and follow-up",
+      "item": "Recommendation {n}",
+      "task": "Follow-up task",
+      "createTask": "Create task",
+      "progress": "{done} of {total} done",
+      "add": "Add recommendation",
+      "save": "Save recommendations",
+      "drag": "Drag to reorder"
+    },
+    "history": {
+      "title": "History",
+      "all": "Show all",
+      "less": "Show less",
+      "empty": "Nothing yet.",
+      "submitted": "{name} submitted it for approval (version {v})",
+      "approved": "{name} approved: {step}",
+      "returned": "{name} returned it for changes: {step}",
+      "recalled": "{name} recalled it",
+      "approver_changed": "{name} changed the approver to {approver}",
+      "finalised": "{name} finalised it"
+    },
+    "versions": {
+      "title": "Versions",
+      "none": "No approved versions yet.",
+      "submitted": "Submitted",
+      "approved": "Approved",
+      "superseded": "Superseded",
+      "discarded": "Discarded"
+    },
+    "decide": {
+      "title": "Your decision",
+      "waiting": "This report is waiting for your decision",
+      "stepOf": "Step {n} of {of}: {name}",
+      "body": "{reference} · {step}",
+      "note": "Note",
+      "noteHint": "Say what needs to change.",
+      "send": "Send decision",
+      "done": {
+        "approve": "Report approved.",
+        "return": "Report returned to the author."
+      }
+    },
+    "submit": {
+      "title": "Submit for approval",
+      "body": "The report goes through the steps in order. Pick one person for each step.",
+      "pick": "Pick {role}",
+      "away": "Away",
+      "fixedInvalid": "This person can no longer approve. Ask a template manager to update the template.",
+      "noCandidates": "Nobody with this role can see the report.",
+      "emptySections": "Fill in the required sections first:",
+      "attachments": "Reminder: the template asks for these attachments (attached now: {n})"
+    },
+    "t4": {
+      "confirm": "Some people are not on this confidential work item. They will be added when you save.",
+      "addAndSave": "Add them and save",
+      "added": "Added to the work item: {names}"
+    },
+    "create": {
+      "title": "New report",
+      "save": "Create draft",
+      "done": "{reference} created.",
+      "itemHint": "Type two letters of the reference or title.",
+      "noTemplates": "No active templates. Ask a template manager to add one.",
+      "fromTask": "From task {reference}: {title}"
+    },
+    "dialog": {
+      "edit": {
+        "title": "Edit report details"
+      },
+      "level": {
+        "title": "Raise confidentiality",
+        "body": "The level can only go up, and never below the work item's."
+      },
+      "issue": {
+        "title": "Issue report",
+        "body": "The report becomes issued on today's date or a date you choose. You can also send it for information now."
+      },
+      "followUp": {
+        "title": "Follow-up task for recommendation {n}",
+        "confirm": "Create task",
+        "done": "Task {reference} created."
+      },
+      "delete": {
+        "title": "Delete report for good",
+        "body": "The report, its versions, files and comments are deleted. This can't be undone.",
+        "counts": "{versions} versions · {files} files · {comments} comments · {followUps} follow-up tasks (the tasks stay)",
+        "typeReference": "Type {reference} to confirm",
+        "done": "{reference} deleted."
+      },
+      "approver": {
+        "title": "Change approver",
+        "body": "The decision on the current step moves to the new person.",
+        "confirm": "Change"
+      },
+      "author": {
+        "title": "Change author",
+        "body": "The new person becomes the report's author.",
+        "confirm": "Change"
+      },
+      "people": {
+        "title": "Contributors and readers",
+        "body": "Contributors write with you; readers can only read.",
+        "confirm": "Save"
+      },
+      "distribute": {
+        "title": "Send for information",
+        "body": "The report reaches each recipient's inbox, for information only.",
+        "confirm": "Send",
+        "done": "Report sent for information."
+      },
+      "finalise": {
+        "title": "Finalise",
+        "body": "This template has no approval steps. The current version will be approved as it is."
+      },
+      "recall": {
+        "title": "Recall",
+        "body": "The report goes back to draft so you can change it and submit again."
+      },
+      "discard_revision": {
+        "title": "Discard revision",
+        "body": "The changes in this version are dropped; the approved version stays as it is."
+      },
+      "revise": {
+        "title": "New revision",
+        "body": "A new version opens for changes; the approved version stays in force until the new one is approved."
+      },
+      "cancel": {
+        "title": "Cancel report",
+        "body": "The report is cancelled and can't be changed after that."
+      },
+      "archive": {
+        "title": "Archive report",
+        "body": "The report becomes read-only and can be deleted for good after a while."
+      },
+      "unarchive": {
+        "title": "Restore report",
+        "body": "The report goes back to how it was before archiving."
+      }
+    },
+    "print": {
+      "back": "Back to the report",
+      "draft": "Draft, not approved",
+      "version": "Version",
+      "date": "Date",
+      "approvals": "Approval",
+      "notApproved": "Not approved yet.",
+      "level": {
+        "confidential": "Confidential",
+        "restricted": "Restricted"
+      }
+    },
+    "record": {
+      "empty": "No reports on this work item."
+    },
+    "settings": {
+      "title": "Reports",
+      "decisionDays": "Working days to decide",
+      "decisionHint": "Due date of each approval step.",
+      "dueSoonDays": "Notice before due (days)",
+      "maxAttachments": "Most files per report"
+    },
+    "templates": {
+      "title": "Report templates",
+      "subtitle": "Sections and approval steps (up to 3) for each kind of report.",
+      "new": "New template",
+      "edit": "Edit template",
+      "name": "Name",
+      "steps": "Approval",
+      "sections": "Sections",
+      "reports": "Reports",
+      "state": "State",
+      "active": "Active",
+      "inactive": "Inactive",
+      "versionUpdated": "Version {n} · {date}",
+      "empty": "No templates yet.",
+      "usedBy": "{n} reports · template version {v}",
+      "changeHint": "Changes apply to new reports only.",
+      "activate": "Activate",
+      "deactivate": "Deactivate",
+      "copy": "Copy",
+      "copied": "Template copied (inactive).",
+      "saved": "Template saved.",
+      "nameAr": "Name in Arabic",
+      "nameEn": "Name in English",
+      "description": "Description",
+      "stepsTitle": "Approval steps",
+      "stepsHint": "Up to 3 steps, in order. With no steps the author finalises the report.",
+      "noSteps": "No approval steps.",
+      "addStep": "Add step",
+      "stepNameAr": "Step name in Arabic",
+      "stepNameEn": "Step name in English",
+      "whoDecides": "Who decides",
+      "byRole": "A role",
+      "byUser": "A named person",
+      "role": "Role",
+      "roleHint": "The author picks one person with this role at submit.",
+      "user": "Person",
+      "sectionsTitle": "Sections",
+      "newSection": "New section",
+      "recsKind": "Recommendations list",
+      "up": "Move up",
+      "down": "Move down",
+      "titleAr": "Title in Arabic",
+      "titleEn": "Title in English",
+      "guidance": "Guidance for the author",
+      "required": "Required section",
+      "addStandard": "Add standard section",
+      "addCustom": "Add custom section",
+      "attachments": "Required attachments",
+      "attachmentsHint": "One per line. A reminder only; it doesn't block submitting."
+    }
   }
 }

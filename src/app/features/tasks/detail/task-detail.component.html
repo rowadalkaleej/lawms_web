@@ -13,6 +13,9 @@
           <span class="wi-chip">{{ typeName(t) }}</span>
           @if (t.series) { <span class="wi-chip"><lawms-icon name="refresh" [size]="13" />{{ 'tasks.recurring' | t }}</span> }
           @if (t.archive) { <span class="wi-chip"><lawms-icon name="archive" [size]="13" />{{ 'tasks.archived' | t }}</span> }
+          @if (t.sourceReport; as sr) {
+            <a class="wi-chip item" [routerLink]="['/reports', sr.reference]" data-testid="task-source-report"><lawms-icon name="report" [size]="13" />{{ 'reports.fromReport' | t: { reference: sr.reference, n: sr.recommendationNumber ?? '' } }}</a>
+          }
         </div>
       </div>
       @if (!inPanel()) { <ng-container *ngTemplateOutlet="actionsTpl" /> }

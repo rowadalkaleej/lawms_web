@@ -21,7 +21,7 @@ export type WorkItemAction =
   | 'edit' | 'start' | 'hold' | 'resume' | 'close' | 'reopen' | 'cancel'
   | 'withdraw_closure' | 'approve_closure' | 'reject_closure'
   | 'transfer' | 'manage_people' | 'change_confidentiality' | 'post_update' | 'comment' | 'request_update'
-  | 'attach' | 'archive' | 'unarchive' | 'delete';
+  | 'attach' | 'archive' | 'unarchive' | 'delete' | 'add_report';
 
 export interface PagedResult<T> { items: T[]; page: number; pageSize: number; totalCount: number; }
 

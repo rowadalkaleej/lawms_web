@@ -1,0 +1,256 @@
+@if (report(); as r) {
+  <header class="head">
+    @if (!inPanel()) { <a class="back" routerLink="/reports"><lawms-icon name="arrow" [size]="15" class="flip" />{{ 'reports.title' | t }}</a> }
+    <div class="title-row">
+      <div class="tt">
+        <span class="ref ltr" data-testid="report-reference">{{ r.reference }}</span>
+        @if (inPanel()) { <h3 class="h" data-testid="report-heading">{{ snapshot()?.snap?.title ?? r.title }}</h3> } @else { <h1 class="h" data-testid="report-heading">{{ snapshot()?.snap?.title ?? r.title }}</h1> }
+        <div class="wi-chips">
+          <lawms-report-status [status]="r.status" /><lawms-report-version [n]="snapshot()?.item?.versionNumber ?? r.showingVersion" />
+          <span class="wi-chip">{{ typeName(r) }}</span>
+          <lawms-wi-level [level]="$any(r.effectiveLevel)" [quiet]="true" />
+          @if (r.archive) { <span class="wi-chip"><lawms-icon name="archive" [size]="13" />{{ 'reports.archived' | t }}</span> }
+        </div>
+      </div>
+      @if (!inPanel()) { <ng-container *ngTemplateOutlet="actionsTpl" /> }
+    </div>
+    @if (inPanel()) { <ng-container *ngTemplateOutlet="actionsTpl" /> }
+  </header>
+
+  <ng-template #actionsTpl>
+    <div class="actions" data-testid="report-actions">
+      @if (inPanel()) { <button mat-stroked-button type="button" (click)="openFull()" data-testid="open-full"><lawms-icon name="maximize" [size]="16" class="gap" />{{ (allowed().has('edit') ? 'reports.editFull' : 'reports.openFull') | t }}</button> }
+      @if (primary(); as p) {
+        <button mat-flat-button class="lawms-cta" type="button" [disabled]="busy()" (click)="run(p)" [attr.data-testid]="'action-' + p"><lawms-icon [name]="icon(p)" [size]="16" class="gap" />{{ 'reports.actions.' + p | t }}</button>
+      }
+      @for (a of secondary(); track a) {
+        <button mat-stroked-button type="button" [disabled]="busy()" (click)="run(a)" [attr.data-testid]="'action-' + a"><lawms-icon [name]="icon(a)" [size]="16" class="gap" />{{ 'reports.actions.' + a | t }}</button>
+      }
+      @if (more().length) {
+        <button mat-stroked-button type="button" [matMenuTriggerFor]="moreMenu" data-testid="action-more"><lawms-icon name="more" [size]="16" class="gap" />{{ 'common.more' | t }}</button>
+        <mat-menu #moreMenu="matMenu">
+          @for (a of more(); track a) {
+            <button mat-menu-item type="button" (click)="run(a)" [class.danger]="a === 'delete' || a === 'cancel'" [attr.data-testid]="'action-' + a"><lawms-icon [name]="icon(a)" [size]="16" class="gap" />{{ 'reports.actions.' + a | t }}</button>
+          }
+        </mat-menu>
+      }
+    </div>
+  </ng-template>
+
+  <div class="banners">
+    @if (stale()) {
+      <div class="lawms-alert warn" role="alert"><lawms-icon name="refresh" [size]="16" /><span class="grow">{{ 'errors.Report.Concurrency' | t }}</span><button mat-button type="button" (click)="load()">{{ 'workItems.reload' | t }}</button></div>
+    }
+    @if (canDecide() && !viewport.phone()) {
+      <div class="decide-bar" role="region" [attr.aria-label]="'reports.decide.waiting' | t" data-testid="decide-bar">
+        <lawms-icon name="approve" [size]="20" />
+        <div class="grow"><strong>{{ 'reports.decide.waiting' | t }}</strong><small>{{ 'reports.decide.stepOf' | t: { n: r.currentStep?.position ?? 1, of: r.currentStep?.of ?? 1, name: r.currentStep ? language.pick(r.currentStep.nameAr, r.currentStep.nameEn) : '' } }}</small></div>
+        <button type="button" class="db-primary" [disabled]="busy()" (click)="decide('approve')" data-testid="bar-approve">{{ 'reports.actions.approve' | t }}</button>
+        <button type="button" class="db-ghost" [disabled]="busy()" (click)="decide('return')" data-testid="bar-return">{{ 'reports.actions.return' | t }}</button>
+      </div>
+    }
+    @if (snapshot(); as s) {
+      <div class="banner ask" data-testid="version-banner"><lawms-icon name="history" [size]="18" /><div class="grow"><strong>{{ 'reports.versionBanner' | t: { n: s.item.versionNumber } }}</strong>
+        <small>@if (s.item.approvedAt) { {{ 'reports.approvedOn' | t: { date: date(s.item.approvedAt), name: name(s.item.approvedBy) } }} }</small></div>
+        <a mat-button [routerLink]="['/reports', r.reference]">{{ 'reports.backToCurrent' | t }}</a></div>
+    } @else {
+      @if (r.showingVersion < r.versionNumber) {
+        <div class="banner ask" data-testid="revision-banner"><lawms-icon name="info" [size]="18" /><div class="grow"><strong>{{ 'reports.revisionReading' | t: { n: r.versionNumber, approved: r.showingVersion } }}</strong></div></div>
+      } @else if (r.isRevision && r.approvedVersion) {
+        <div class="banner ask" data-testid="revision-banner"><lawms-icon name="info" [size]="18" /><div class="grow"><strong>{{ 'reports.revisionEditing' | t: { n: r.versionNumber, approved: r.approvedVersion } }}</strong>
+          <small><a [routerLink]="['/reports', r.reference, 'versions', r.approvedVersion]">{{ 'reports.readApproved' | t: { n: r.approvedVersion } }}</a></small></div></div>
+      }
+      @if (r.status === 'draft' && r.lastReturnNote) {
+        <div class="banner hold" data-testid="return-note"><lawms-icon name="undo" [size]="18" /><div class="grow"><strong>{{ 'reports.returned' | t }}</strong><small>«{{ r.lastReturnNote }}»</small></div></div>
+      }
+      @if (r.status === 'cancelled' && r.statusReason) {
+        <div class="banner arch"><lawms-icon name="ban" [size]="18" /><div class="grow"><strong>{{ 'reports.status.cancelled' | t }}</strong><small>{{ r.statusReason }}</small></div></div>
+      }
+      @if (r.archive; as a) {
+        <div class="banner arch"><lawms-icon name="archive" [size]="18" /><div class="grow"><strong>{{ 'reports.archivedBanner' | t }}</strong>
+          <small>{{ 'workItems.archive.by' | t: { date: date(a.archivedAt), name: name(a.archivedBy) } }}@if (a.reason) { · {{ a.reason }}}</small>
+          @if (!canDeleteNow()) { <small>{{ 'workItems.archive.deleteFrom' | t: { date: date(a.deleteAvailableFrom) } }}</small> }</div></div>
+      }
+    }
+  </div>
+
+  @if (r.steps.length && !snapshot()) { <section class="steps-card" [class.lawms-card]="!inPanel()"><lawms-report-steps [steps]="r.steps" [status]="r.status" [compact]="inPanel() || viewport.phone()" /></section> }
+
+  <!-- the document: frozen version, read-only report, or editors -->
+  <ng-template #docTpl>
+    @if (snapshot(); as s) {
+      <article class="doc" data-testid="report-document">
+        @for (sec of s.snap.sections; track sec.key) {
+          @if (sec.kind === 'recommendations') {
+            <h2>{{ title(sec) }}</h2>
+            <ol class="recs-doc">@for (x of s.snap.recommendations; track x.id) { <li>{{ x.text }}</li> }</ol>
+          } @else { <h2>{{ title(sec) }}</h2>@if (sec.body) { <lawms-md-view [source]="sec.body" /> } @else { <p class="muted">—</p> } }
+        }
+      </article>
+    } @else if (editable()) {
+      <div class="editors" data-testid="report-editors">
+        @for (sec of r.sections; track sec.key; let i = $index) {
+          <section class="sec-card" [attr.data-testid]="'section-' + sec.key">
+            <div class="sec-head">
+              <h2><span class="num">{{ i + 1 }}</span>{{ title(sec) }}@if (sec.isRequired) { <span class="req" [title]="'common.required' | t">*</span> }</h2>
+              @if (sectionState(sec.key); as st) {
+                <span class="save" [class]="'save ' + st.state" [attr.data-testid]="'save-' + sec.key" aria-live="polite">
+                  @switch (st.state) {
+                    @case ('saved') { @if (st.savedAt) { <lawms-icon name="check" [size]="13" />{{ 'reports.edit.saved' | t: { time: dateTime(st.savedAt) } }} } }
+                    @case ('dirty') { {{ 'reports.edit.unsaved' | t }} }
+                    @case ('saving') { {{ 'reports.edit.saving' | t }} }
+                    @case ('error') { {{ 'reports.edit.error' | t }} }
+                    @case ('conflict') { {{ 'reports.edit.conflictShort' | t }} }
+                  }
+                </span>
+              }
+            </div>
+            @if (sec.guidance) { <p class="guidance"><lawms-icon name="info" [size]="14" />{{ sec.guidance }}</p> }
+            @if (sec.kind === 'recommendations') {
+              <ng-container *ngTemplateOutlet="recsEditTpl" />
+            } @else if (sectionState(sec.key); as st) {
+              @if (st.state === 'conflict') {
+                <div class="lawms-alert warn" role="alert"><span class="grow">{{ 'reports.edit.conflict' | t }}</span><button mat-button type="button" (click)="reloadSection(sec.key)">{{ 'reports.edit.takeTheirs' | t }}</button></div>
+              }
+              <lawms-md-editor [value]="st.body" (valueChange)="edit(sec.key, $event)" (focusout)="flush(sec.key)" [label]="title(sec)" [required]="sec.isRequired" [rows]="5" [max]="20000" placeholder="reports.edit.placeholder" />
+            }
+          </section>
+        }
+      </div>
+    } @else {
+      <article class="doc" data-testid="report-document">
+        @if (r.addressedTo && !inPanel()) { <p class="to">{{ 'reports.fields.addressedTo' | t }}: {{ r.addressedTo }}</p> }
+        @for (sec of r.sections; track sec.key; let i = $index) {
+          <h2>{{ i + 1 }}. {{ title(sec) }}</h2>
+          @if (sec.kind === 'recommendations') {
+            <ol class="recs-doc">@for (x of r.recommendations; track x.id) { <li>{{ x.text }}</li> } @empty { <li class="muted">—</li> }</ol>
+          } @else if (sec.body) { <lawms-md-view [source]="sec.body" /> } @else { <p class="muted">{{ 'reports.emptySection' | t }}</p> }
+        }
+      </article>
+    }
+  </ng-template>
+
+  <ng-template #recsEditTpl>
+    <ol class="rec-edit" cdkDropList (cdkDropListDropped)="moveRec($event)" data-testid="recs-editor">
+      @for (x of recs(); track $index; let i = $index) {
+        <li cdkDrag>
+          <span class="grip" cdkDragHandle [attr.aria-label]="'reports.recs.drag' | t"><lawms-icon name="more" [size]="14" /></span>
+          <span class="n">{{ i + 1 }}</span>
+          <textarea rows="2" maxlength="2000" [ngModel]="x.text" (ngModelChange)="setRec(i, $event)" [attr.aria-label]="'reports.recs.item' | t: { n: i + 1 }" data-testid="rec-input"></textarea>
+          <button type="button" class="ib" (click)="removeRec(i)" [attr.aria-label]="'common.delete' | t"><lawms-icon name="x" [size]="14" /></button>
+        </li>
+      }
+    </ol>
+    <div class="rec-actions">
+      <button mat-button type="button" (click)="addRec()" data-testid="rec-add"><lawms-icon name="plus" [size]="15" class="gap" />{{ 'reports.recs.add' | t }}</button>
+      @if (recsDirty()) { <button mat-flat-button type="button" [disabled]="busy()" (click)="saveRecs()" data-testid="rec-save">{{ 'reports.recs.save' | t }}</button> }
+    </div>
+  </ng-template>
+
+  <!-- recommendations and follow-ups (row 7 B: table) -->
+  <ng-template #recsTpl>
+    <div class="sh"><h3>{{ 'reports.recs.title' | t }}</h3>@if (r.followUps.total) { <span class="prog ltr" data-testid="followup-progress">{{ 'reports.recs.progress' | t: { done: r.followUps.done, total: r.followUps.total } }}</span> }</div>
+    <div class="scroll">
+      <table class="recs" data-testid="recs-table">
+        <thead><tr><th>#</th><th>{{ 'reports.recs.item' | t: { n: '' } }}</th><th>{{ 'reports.recs.task' | t }}</th><th>{{ 'reports.fields.status' | t }}</th><th>{{ 'tasks.fields.assignee' | t }}</th></tr></thead>
+        <tbody>
+          @for (x of r.recommendations; track x.id) {
+            <tr data-testid="rec-row">
+              <td class="n">{{ x.number }}</td>
+              <td class="txt">{{ x.text }}</td>
+              <td>@if (x.followUp; as f) {
+                  @if (f.visible) { <a class="ltr" [routerLink]="['/tasks', f.reference]" data-testid="rec-task">{{ f.reference }}</a> } @else { <span class="muted ltr">{{ f.reference }}</span> }
+                } @else if (allowed().has('create_follow_up')) {
+                  <button mat-stroked-button type="button" class="small" (click)="followUp(x)" data-testid="rec-followup"><lawms-icon name="plus" [size]="14" class="gap" />{{ 'reports.recs.createTask' | t }}</button>
+                } @else { <span class="muted">—</span> }</td>
+              <td>@if (x.followUp; as f) { <span class="wi-chip" [class]="'wi-chip ts-' + f.status">{{ 'tasks.status.' + f.status | t }}</span> }</td>
+              <td>@if (x.followUp?.assignee; as a) { <lawms-wi-person [user]="a" [size]="24" /> }</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </ng-template>
+
+  <ng-template #historyTpl>
+    <div class="sh"><h3><lawms-icon name="history" [size]="16" />{{ 'reports.history.title' | t }}</h3>
+      @if (history().length > shownHistory().length || allHistory()) { <button type="button" class="link" (click)="allHistory.set(!allHistory())" data-testid="history-all">{{ (allHistory() ? 'reports.history.less' : 'reports.history.all') | t }}</button> }</div>
+    <ul class="hist" data-testid="report-history">
+      @for (h of shownHistory(); track h.id) {
+        <li [class]="'h-' + h.action">
+          <span class="hi"><lawms-icon [name]="historyIcon(h)" [size]="15" /></span>
+          <span class="ht"><span>{{ 'reports.history.' + h.action | t: { name: name(h.actor), step: stepName(h), approver: name(h.approver), v: h.versionNumber } }}</span>
+            @if (h.note) { <small>«{{ h.note }}»</small> }</span>
+          <span class="hw">{{ dateTime(h.occurredAt) }}</span>
+        </li>
+      } @empty { <li class="muted empty">{{ 'reports.history.empty' | t }}</li> }
+    </ul>
+  </ng-template>
+
+  <ng-template #factsTpl>
+    <div class="facts" data-testid="report-facts">
+      <div class="kv"><span class="k">{{ 'reports.fields.author' | t }}</span><lawms-wi-person [user]="r.author" /></div>
+      @if (r.contributors.length) { <div class="kv"><span class="k">{{ 'reports.fields.contributors' | t }}</span><span class="faces">@for (p of r.contributors; track p.id) { <lawms-wi-person [user]="p" [size]="26" /> }</span></div> }
+      @if (r.addressedTo) { <div class="kv"><span class="k">{{ 'reports.fields.addressedTo' | t }}</span><span>{{ r.addressedTo }}</span></div> }
+      @if (r.workItem) { <div class="kv"><span class="k">{{ 'reports.fields.workItem' | t }}</span><a class="ltr" [routerLink]="['/work-items', r.workItem.reference]">{{ r.workItem.reference }}</a></div> }
+      @if (r.task) { <div class="kv"><span class="k">{{ 'reports.fields.task' | t }}</span><a class="ltr" [routerLink]="['/tasks', r.task.reference]">{{ r.task.reference }}</a></div> }
+      @if (templateName(r)) { <div class="kv"><span class="k">{{ 'reports.fields.template' | t }}</span><span>{{ templateName(r) }}@if (r.steps.length) { ({{ 'reports.stepsCount' | t: { n: r.steps.length } }}) }</span></div> }
+      <div class="kv"><span class="k">{{ 'reports.fields.dueDate' | t }}</span>@if (r.dueDate) { <lawms-wi-due [date]="r.dueDate" [overdue]="r.overdue" /> } @else { <span class="muted">—</span> }</div>
+      @if (r.issuedOn) { <div class="kv"><span class="k">{{ 'reports.fields.issuedOn' | t }}</span><span>{{ date(r.issuedOn) }}@if (r.issuedBy) { · {{ name(r.issuedBy) }}}</span></div> }
+    </div>
+  </ng-template>
+
+  <ng-template #versionsTpl>
+    <h3 class="side-h">{{ 'reports.versions.title' | t }}</h3>
+    <ul class="vers" data-testid="report-versions">
+      @for (v of versions(); track v.versionNumber) {
+        <li><span class="vi" [class]="'vi v-' + v.status"><lawms-icon [name]="v.status === 'approved' ? 'check' : 'history'" [size]="14" /></span>
+          @if (v.approvedAt) { <a [routerLink]="['/reports', r.reference, 'versions', v.versionNumber]">{{ 'reports.versionN' | t: { n: v.versionNumber } }}</a> } @else { <span>{{ 'reports.versionN' | t: { n: v.versionNumber } }}</span> }
+          <span class="muted">· {{ 'reports.versions.' + v.status | t }}</span><span class="vw">{{ date(v.approvedAt ?? v.submittedAt) }}</span></li>
+      } @empty { <li class="muted">{{ 'reports.versions.none' | t }}</li> }
+    </ul>
+  </ng-template>
+
+  @if (inPanel()) {
+    <div class="sections">
+      <section class="box doc-box"><ng-container *ngTemplateOutlet="docTpl" /></section>
+      @if (r.recommendations.length) { <section class="box"><ng-container *ngTemplateOutlet="recsTpl" /></section> }
+      <section class="box"><ng-container *ngTemplateOutlet="factsTpl" /></section>
+      <section class="box"><ng-container *ngTemplateOutlet="historyTpl" /></section>
+    </div>
+  } @else {
+    <div class="layout">
+      <div class="main">
+        <section [class.lawms-card]="!editable()" [class.doc-card]="!editable()"><ng-container *ngTemplateOutlet="docTpl" /></section>
+        @if (!snapshot() && r.recommendations.length && !editable()) { <section class="lawms-card pad"><ng-container *ngTemplateOutlet="recsTpl" /></section> }
+        @if (!snapshot() && editable() && r.recommendations.length && hasRecsSection()) { <section class="lawms-card pad"><ng-container *ngTemplateOutlet="recsTpl" /></section> }
+        <section class="lawms-card pad"><ng-container *ngTemplateOutlet="historyTpl" /></section>
+        @if (!snapshot()) {
+          <section class="lawms-card pad"><div class="sh"><h3>{{ 'reports.comments' | t }} ({{ r.commentsCount }})</h3></div>
+            <lawms-wi-comments [itemId]="r.id" [source]="api" [canComment]="allowed().has('comment')" /></section>
+        }
+      </div>
+      <aside class="side">
+        <section class="lawms-card pad"><ng-container *ngTemplateOutlet="factsTpl" /></section>
+        <section class="lawms-card pad"><h3 class="side-h"><lawms-icon name="paperclip" [size]="15" />{{ 'reports.files' | t }}</h3>
+          <lawms-wi-attachments [itemId]="r.id" [source]="api" [compact]="true" />
+          @if (r.requiredAttachments.length) {
+            <div class="reminder" data-testid="attachments-reminder"><lawms-icon name="info" [size]="14" /><span>{{ 'reports.requiredAttachments' | t }}: {{ r.requiredAttachments.join('، ') }}</span></div>
+          }
+        </section>
+        <section class="lawms-card pad"><ng-container *ngTemplateOutlet="versionsTpl" /></section>
+      </aside>
+    </div>
+  }
+
+  @if (canDecide() && viewport.phone()) {
+    <div class="phone-bar" data-testid="phone-decide-bar">
+      <button mat-stroked-button type="button" (click)="decide('return')" data-testid="phone-return"><lawms-icon name="undo" [size]="16" class="gap" />{{ 'reports.actions.return' | t }}</button>
+      <button mat-flat-button class="lawms-cta grow-btn" type="button" (click)="decide('approve')" data-testid="phone-approve"><lawms-icon name="check" [size]="16" class="gap" />{{ 'reports.actions.approve' | t }}</button>
+    </div>
+  }
+} @else if (error()) {
+  <div class="lawms-alert error" role="alert" data-testid="report-error"><span>{{ error() }}</span>@if (!notFound()) { <button mat-button type="button" (click)="load()">{{ 'workItems.reload' | t }}</button> }</div>
+} @else {
+  <p class="muted loading">{{ 'common.loading' | t }}</p>
+}
