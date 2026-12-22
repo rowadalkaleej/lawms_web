@@ -1,0 +1,119 @@
+<div class="lawms-page-head">
+  <div><h1>{{ 'reports.title' | t }}</h1><p>{{ 'reports.subtitle' | t }}</p></div>
+  @if (!viewport.phone()) {
+    <div class="head-actions">
+      <div class="seg" role="group" [attr.aria-label]="'reports.list.view' | t">
+        <button type="button" [class.on]="view() === 'table'" [attr.aria-pressed]="view() === 'table'" (click)="setView('table')" data-testid="view-table"><lawms-icon name="tasks" [size]="16" />{{ 'reports.list.table' | t }}</button>
+        <button type="button" [class.on]="view() === 'cards'" [attr.aria-pressed]="view() === 'cards'" (click)="setView('cards')" data-testid="view-cards"><lawms-icon name="board" [size]="16" />{{ 'reports.list.cards' | t }}</button>
+      </div>
+      @if (canCreate()) {
+        <button mat-flat-button class="lawms-cta" type="button" (click)="create()" data-testid="new-report"><lawms-icon name="plus" [size]="18" class="gap" />{{ 'reports.new' | t }}</button>
+      }
+    </div>
+  }
+</div>
+
+<section class="lawms-card list-card">
+  <nav class="tabs" role="tablist" [attr.aria-label]="'reports.title' | t">
+    @for (t of TABS; track t) {
+      <button type="button" role="tab" class="tab" [class.on]="query().tab === t" [attr.aria-selected]="query().tab === t" (click)="setTab(t)" [attr.data-testid]="'tab-' + t">
+        {{ 'reports.tabs.' + t | t }}@if (count(t)) { <span class="n" [class.hot]="t === 'decide'" [attr.data-testid]="'count-' + t">{{ count(t) }}</span> }
+      </button>
+    }
+  </nav>
+
+  <div class="toolbar">
+    <label class="search">
+      <lawms-icon name="search" [size]="18" /><span class="visually-hidden">{{ 'common.search' | t }}</span>
+      <input type="search" [placeholder]="'reports.searchPlaceholder' | t" [ngModel]="searchText()" (ngModelChange)="onSearch($event)" maxlength="100" data-testid="report-search" />
+    </label>
+    <button type="button" class="fbtn" [class.on]="showFilters() || filters() > 0" (click)="showFilters.set(!showFilters())" [attr.aria-expanded]="showFilters()" data-testid="report-filters">
+      <lawms-icon name="filter" [size]="16" />{{ 'reports.filters.title' | t }}@if (filters()) { <span class="n">{{ filters() }}</span> }
+    </button>
+  </div>
+
+  @if (showFilters()) {
+    <div class="filters">
+      <mat-form-field appearance="outline" subscriptSizing="dynamic">
+        <mat-label>{{ 'reports.fields.status' | t }}</mat-label>
+        <mat-select multiple [value]="query().status" (selectionChange)="setFilter('status', $event.value)" data-testid="filter-status">
+          @for (s of STATUSES; track s) { <mat-option [value]="s">{{ 'reports.status.' + s | t }}</mat-option> }
+        </mat-select>
+      </mat-form-field>
+      <mat-form-field appearance="outline" subscriptSizing="dynamic">
+        <mat-label>{{ 'reports.fields.type' | t }}</mat-label>
+        <mat-select [value]="query().typeId ?? ''" (selectionChange)="setFilter('typeId', $event.value || undefined)">
+          <mat-option value="">{{ 'common.all' | t }}</mat-option>
+          @for (c of store.meta()?.types ?? []; track c.id) { <mat-option [value]="c.id">{{ language.pick(c.nameAr, c.nameEn) }}</mat-option> }
+        </mat-select>
+      </mat-form-field>
+      <label class="check"><input type="checkbox" [checked]="!!query().includeArchived" (change)="setFilter('includeArchived', $any($event.target).checked || undefined)" />{{ 'reports.filters.archived' | t }}</label>
+      @if (filters()) { <button mat-button type="button" (click)="clearFilters()">{{ 'reports.filters.clear' | t }}</button> }
+    </div>
+  }
+
+  @if (error()) { <div class="lawms-alert error pad" role="alert"><span>{{ error() }}</span></div> }
+
+  @if (cards()) {
+    <div class="board" [class.phone]="viewport.phone()" [attr.aria-busy]="loading()">
+      @for (g of groups(); track g.key) {
+        <section class="col">
+          <h2 class="gh">{{ 'reports.groups.' + g.key | t }} <span>{{ g.items.length }}</span></h2>
+          <ul class="cards">
+            @for (r of g.items; track r.id) {
+              <li>
+                <a class="rcard" [class.selected]="isOpen(r.reference)" [href]="'/reports/' + r.reference" (click)="openFromLink($event, r)" data-testid="report-row">
+                  <span class="top"><span class="ref ltr">{{ r.reference }}</span><lawms-report-status [status]="r.status" /></span>
+                  <strong class="ttl">{{ r.title }}</strong>
+                  @if (r.currentStep) { <span class="step">{{ stepText(r) }}</span> }
+                  <span class="meta"><lawms-wi-person [user]="r.author" [size]="22" />
+                    @if (r.dueDate) { <lawms-wi-due [date]="r.dueDate" [overdue]="r.overdue" /> }</span>
+                </a>
+              </li>
+            }
+          </ul>
+        </section>
+      } @empty {
+        @if (!loading()) { <p class="empty" data-testid="report-empty">{{ (filters() || query().q ? 'reports.emptyFiltered' : 'reports.empty.' + query().tab) | t }}</p> }
+      }
+    </div>
+  } @else {
+    <div class="scroll">
+      <table [attr.aria-busy]="loading()">
+        <thead><tr>
+          <th scope="col">{{ 'reports.fields.reference' | t }}</th><th scope="col">{{ 'reports.fields.title' | t }}</th>
+          <th scope="col">{{ 'reports.fields.status' | t }}</th><th scope="col">{{ 'reports.fields.author' | t }}</th>
+          <th scope="col">{{ 'reports.fields.waitingFor' | t }}</th><th scope="col">{{ 'reports.fields.dueDate' | t }}</th>
+        </tr></thead>
+        <tbody>
+          @for (r of result()?.items ?? []; track r.id) {
+            <tr data-testid="report-row" [class.selected]="isOpen(r.reference)">
+              <td class="ref ltr">{{ r.reference }}</td>
+              <td class="ttl-cell">
+                <a class="ttl" [href]="'/reports/' + r.reference" (click)="openFromLink($event, r)">{{ r.title }}</a>
+                <span class="sub">
+                  <lawms-report-version [n]="r.versionNumber" />
+                  <span class="muted">{{ typeName(r) }}</span>
+                  @if (r.workItem) { <span class="muted ltr">{{ r.workItem.reference }}</span> }
+                  <lawms-wi-level [level]="$any(r.effectiveLevel)" [quiet]="true" />
+                  @if (r.isArchived) { <span class="wi-chip"><lawms-icon name="archive" [size]="13" />{{ 'reports.archived' | t }}</span> }
+                </span>
+              </td>
+              <td><lawms-report-status [status]="r.status" />@if (r.currentStep) { <small class="step">{{ stepText(r) }}</small> }</td>
+              <td><lawms-wi-person [user]="r.author" [size]="28" /></td>
+              <td>@if (r.waitingFor) { <lawms-wi-person [user]="r.waitingFor" [size]="28" /> } @else { <span class="muted">—</span> }</td>
+              <td>@if (r.dueDate) { <lawms-wi-due [date]="r.dueDate" [overdue]="r.overdue" /> } @else { <span class="muted">—</span> }</td>
+            </tr>
+          } @empty {
+            @if (!loading()) { <tr><td colspan="6" class="empty" data-testid="report-empty">{{ (filters() || query().q ? 'reports.emptyFiltered' : 'reports.empty.' + query().tab) | t }}</td></tr> }
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+  <mat-paginator [length]="result()?.totalCount ?? 0" [pageIndex]="query().page - 1" [pageSize]="query().pageSize" [pageSizeOptions]="[10, 25, 50, 100]" (page)="onPage($event)" [hidePageSize]="viewport.phone()" />
+</section>
+
+@if (canCreate() && viewport.phone()) {
+  <button mat-fab class="fab" type="button" (click)="create()" [attr.aria-label]="'reports.new' | t" data-testid="new-report"><lawms-icon name="plus" [size]="24" /></button>
+}

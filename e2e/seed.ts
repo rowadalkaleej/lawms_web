@@ -73,7 +73,22 @@ export const USERS = {
   kpiHelper: { email: 'kpi.helper@e2e.test', en: ['Test', 'Backup'], ar: ['اختبار', 'البديل'], gender: 2 },
   /** Feature 08: every permission (KPI settings, deletes, screenshots). */
   kpiMgr: { email: 'kpi.mgr@e2e.test', en: ['Test', 'Head'], ar: ['اختبار', 'الرئيس الأعلى'], gender: 1 },
+  /** Feature 09: writes reports (author). */
+  rpAuthor: { email: 'rp.author@e2e.test', en: ['Test', 'Writer'], ar: ['اختبار', 'الكاتب'], gender: 1 },
+  /** Feature 09: first approval step (holds the e2e_rp_lead role). */
+  rpLead: { email: 'rp.lead@e2e.test', en: ['Test', 'Approver'], ar: ['اختبار', 'المعتمد'], gender: 2 },
+  /** Feature 09: second approval step (named person on the template). */
+  rpChief: { email: 'rp.chief@e2e.test', en: ['Test', 'Signer'], ar: ['اختبار', 'الموقّع'], gender: 1 },
+  /** Feature 09: may read reports but is on none of them. */
+  rpOut: { email: 'rp.out@e2e.test', en: ['Test', 'Passerby'], ar: ['اختبار', 'العابر'], gender: 2 },
+  /** Feature 09: every permission (templates, issue, settings, screenshots). */
+  rpMgr: { email: 'rp.mgr@e2e.test', en: ['Test', 'Editor'], ar: ['اختبار', 'المحرر'], gender: 2 },
 } as const;
+
+/** Feature 09 report types (the app ships defaults; e2e uses its own names). */
+export const REPORT_TYPES = [
+  { code: 'e2e_memo', en: 'Legal memo', ar: 'مذكرة قانونية', color: '#264089' },
+] as const;
 
 /** Feature 05 categories (configuration list values; the app ships none). */
 export const CATEGORIES = [
@@ -156,6 +171,9 @@ export function seed(): void {
   const kpiLead = role('e2e_kpi_lead', 'E2E KPI lead', 'قائد مؤشرات الاختبار',
     ['work_items.read', 'work_items.create', 'tasks.read', 'tasks.create', 'tasks.assign', 'tasks.evaluate', 'reviews.perform', 'records.view_confidential',
       'workload.view', 'performance.view_team', 'dashboard.view']);
+  const rpWorker = role('e2e_rp_worker', 'E2E report writer', 'كاتب تقارير الاختبار',
+    ['work_items.read', 'work_items.create', 'tasks.read', 'tasks.create', 'reports.read', 'reports.create']);
+  const rpLead = role('e2e_rp_lead', 'E2E report approver', 'معتمد تقارير الاختبار', ['work_items.read', 'tasks.read', 'reports.read']);
   const tkReader = role('e2e_tk_reader', 'E2E task reader', 'قارئ مهام الاختبار', ['work_items.read', 'tasks.read']);
   const sql = [
     'BEGIN;',
@@ -174,14 +192,20 @@ export function seed(): void {
       + ' lawms.calendar_events, lawms.calendar_event_people CASCADE;',
     ...CATEGORIES.map((c, i) => category(c, i)),
     ...TASK_TYPES.map((c, i) => category(c, i, 'task_types')),
+    ...REPORT_TYPES.map((c, i) => category(c, i, 'report_types')),
     'TRUNCATE lawms.user_permission_overrides, lawms.user_sessions, lawms.refresh_tokens, lawms.user_roles, lawms.role_claims, lawms.user_claims, lawms.user_tokens, lawms.user_logins, lawms.audit_logs, lawms.users, lawms.roles CASCADE;',
     // Feature 07: routings and the inbox settings.
     'TRUNCATE lawms.routings, lawms.routing_sends, lawms.routing_counters CASCADE;',
     // Feature 08: KPI facts, evaluations, excuses, time, capacity and targets.
+    // Feature 09: reports, templates and their settings.
+    'TRUNCATE lawms.reports, lawms.report_sections, lawms.report_recommendations, lawms.report_versions, lawms.report_approval_steps, lawms.report_approval_history,'
+      + ' lawms.report_people, lawms.report_activities, lawms.report_attachments, lawms.report_comments, lawms.report_deadline_notices, lawms.report_counters,'
+      + ' lawms.report_templates, lawms.report_template_sections, lawms.report_template_steps CASCADE;',
     'TRUNCATE lawms.kpi_facts, lawms.task_evaluations, lawms.task_delay_excuses, lawms.task_time_entries, lawms.kpi_person_capacity, lawms.kpi_targets CASCADE;',
     // After the users truncate (it cascades to the settings row through updated_by_id): back to the defaults.
     'DELETE FROM lawms.work_item_settings; INSERT INTO lawms.work_item_settings (id) VALUES (1);',
     'DELETE FROM lawms.task_settings; INSERT INTO lawms.task_settings (id) VALUES (1);',
+    'DELETE FROM lawms.report_settings; INSERT INTO lawms.report_settings (id) VALUES (1);',
     'DELETE FROM lawms.inbox_settings; INSERT INTO lawms.inbox_settings (id) VALUES (1);',
     `DELETE FROM lawms.kpi_settings; INSERT INTO lawms.kpi_settings (id, capacity_points, weight_simple, weight_moderate, weight_complex, light_below_percent,
       high_above_percent, due_soon_days, min_records, good_rate_percent, warn_rate_percent, default_period, evaluation_edit_days, overdue_alert_count, digest_enabled)
@@ -197,6 +221,8 @@ export function seed(): void {
     tkReader.sql,
     inboxWorker.sql,
     kpiLead.sql,
+    rpWorker.sql,
+    rpLead.sql,
     user(USERS.admin, [admin.id], false),
     user(USERS.manager, [admin.id], false),
     user(USERS.viewer, [viewer.id], false),
@@ -233,6 +259,11 @@ export function seed(): void {
     user(USERS.kpiWorker, [tkWorker.id], false),
     user(USERS.kpiHelper, [tkWorker.id], false),
     user(USERS.kpiMgr, [admin.id], false),
+    user(USERS.rpAuthor, [rpWorker.id], false),
+    user(USERS.rpLead, [rpLead.id], false),
+    user(USERS.rpChief, [rpLead.id], false),
+    user(USERS.rpOut, [rpLead.id], false),
+    user(USERS.rpMgr, [admin.id], false),
     pendingAction(USERS.notified.email, 'TSK-118', 'Review the supply contract', 'مراجعة عقد التوريد', 'urgent', '/profile', 30, 1),
     pendingAction(USERS.notified.email, 'WI-2026-041', 'Reply to the ministry letter', 'الرد على مراسلة الوزارة', 'high', '/overview', 20, 0),
     'COMMIT;',

@@ -58,7 +58,11 @@ export const P = {
     manage: 'report_templates.manage',
   },
   reports: {
+    archive: 'reports.archive',
+    create: 'reports.create',
+    delete: 'reports.delete',
     issue: 'reports.issue',
+    manage: 'reports.manage',
     read: 'reports.read',
   },
   reviews: {
@@ -135,7 +139,11 @@ export const ALL_PERMISSIONS: readonly Permission[] = [
   'permissions.revoke',
   'records.view_confidential',
   'report_templates.manage',
+  'reports.archive',
+  'reports.create',
+  'reports.delete',
   'reports.issue',
+  'reports.manage',
   'reports.read',
   'reviews.perform',
   'roles.assign_to_user',

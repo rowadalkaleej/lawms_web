@@ -123,6 +123,12 @@
           <lawms-wi-tasks [item]="ti" [canAdd]="canAddTask()" [compact]="true" [inPanel]="true" />
         </section>
       }
+      @if (canReadReports && reportItem(); as ri) {
+        <section class="box" data-testid="wi-reports-section">
+          <div class="sh"><h4>{{ 'reports.title' | t }}</h4><a [routerLink]="full()" [queryParams]="fullQuery('reports')">{{ 'workItems.sections.showAll' | t }}</a></div>
+          <lawms-record-reports [item]="ri" [canAdd]="canAddReport()" [reloadKey]="reloadKey()" />
+        </section>
+      }
       <section class="box">
         <div class="sh"><h4>{{ 'workItems.people.title' | t }} ({{ people().length }})</h4>
           @if (allowed().has('manage_people') || allowed().has('change_confidentiality')) { <button type="button" class="lnk" (click)="run('manage_people')" data-testid="manage-people">{{ 'workItems.people.manage' | t }}</button> }</div>
@@ -184,6 +190,7 @@
             <p class="body-text">{{ i.description || ('workItems.noDescription' | t) }}</p>
           }
           @case ('tasks') { @if (taskItem(); as ti) { <lawms-wi-tasks [item]="ti" [canAdd]="canAddTask()" /> } }
+          @case ('reports') { @if (reportItem(); as ri) { <lawms-record-reports [item]="ri" [canAdd]="canAddReport()" [reloadKey]="reloadKey()" /> } }
           @case ('updates') { <lawms-wi-updates [itemId]="i.id" [canPost]="allowed().has('post_update')" [reloadKey]="reloadKey()" (posted)="updatePosted()" /> }
           @case ('comments') { <lawms-wi-comments [itemId]="i.id" [canComment]="allowed().has('comment')" /> }
           @case ('files') { <lawms-wi-attachments [itemId]="i.id" (changed)="filesChanged($event)" /> }

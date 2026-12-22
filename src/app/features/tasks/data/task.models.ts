@@ -37,7 +37,10 @@ export interface TaskListItem {
 
 export interface TaskArchiveInfo { archivedAt: string; archivedBy: UserReference | null; reason: string | null; deleteAvailableFrom: string; }
 
+/** Feature 09: the report recommendation a follow-up task came from. */
+export interface TaskSourceReport { id: string; reference: string; title: string; recommendationNumber: number | null; }
 export interface TaskDetail {
+  sourceReport?: TaskSourceReport | null;
   id: string; reference: string; title: string; description: string | null; status: TaskStatus; priority: TaskPriority;
   complexity: TaskComplexity; type: CategoryRef; workItem: WorkItemRef | null; confidentiality: string; parent: TaskRef | null;
   assignee: UserReference | null; assignedBy: UserReference | null; reviewer: UserReference | null; reviewGroup: UserReference[];

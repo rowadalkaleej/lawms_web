@@ -100,7 +100,9 @@ export interface RoutingReportRow {
 }
 export interface RoutingReport { period: KpiPeriod; rows: RoutingReportRow[]; }
 export interface OverviewTeam { overloaded: number; overdueTotal: number; reviewsWaiting: number; }
-export interface OverviewKpis { load: WorkloadRow; dueSoon: number; onTimeRate: KpiRate; onTimeTarget: number | null; reviewsWaiting: number; team: OverviewTeam | null; }
+export interface OverviewKpis { load: WorkloadRow; dueSoon: number; onTimeRate: KpiRate; onTimeTarget: number | null; reviewsWaiting: number; team: OverviewTeam | null;
+  /** Feature 09: the viewer's draft and in-approval reports (null without reports.read). */
+  myReportsInPreparation?: number | null; }
 
 // ── per task ──
 export interface DelayExcuse {

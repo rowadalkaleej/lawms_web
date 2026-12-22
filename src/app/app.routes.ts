@@ -3,7 +3,7 @@ import { authGuard, guestGuard, passwordChangeGuard, permissionGuard } from './c
 import { P } from './core/auth/permissions';
 import { NAV } from './layout/nav';
 
-const BUILT = new Set(['/work-items', '/admin/deleted-records', '/overview', '/admin/users', '/admin/roles', '/admin/job-titles', '/admin/configuration', '/admin/audit', '/audit/supervised', '/admin/notifications', '/tasks', '/inbox', '/dashboard', '/workload', '/performance']);
+const BUILT = new Set(['/work-items', '/admin/deleted-records', '/overview', '/admin/users', '/admin/roles', '/admin/job-titles', '/admin/configuration', '/admin/audit', '/audit/supervised', '/admin/notifications', '/tasks', '/inbox', '/dashboard', '/workload', '/performance', '/reports', '/admin/templates']);
 
 /** Screens of later features: same route and permission as the menu, showing a "coming soon" page (06-frontend §5). */
 const placeholders: Route[] = NAV.flatMap((g) => g.items)
@@ -25,6 +25,11 @@ export const routes: Routes = [
       { path: 'change-password', canMatch: [authGuard], loadComponent: () => import('./features/auth/change-password/change-password.component').then((m) => m.ChangePasswordComponent) },
       { path: '', pathMatch: 'full', redirectTo: 'login' },
     ],
+  },
+  {
+    // The print layout has no app chrome (06-frontend §1).
+    path: 'reports/:reference/print', canMatch: [authGuard, passwordChangeGuard, permissionGuard], data: { title: 'nav.reports', permissions: [P.reports.read] },
+    loadComponent: () => import('./features/reports/print/report-print.component').then((m) => m.ReportPrintComponent),
   },
   {
     path: '',
@@ -129,6 +134,26 @@ export const routes: Routes = [
       {
         path: 'inbox/:reference', canMatch: [permissionGuard], data: { title: 'nav.inbox', permissions: [P.inbox.read] },
         loadComponent: () => import('./features/inbox/routing-detail/routing-detail.component').then((m) => m.RoutingDetailComponent),
+      },
+      {
+        path: 'reports', canMatch: [permissionGuard], data: { title: 'nav.reports', permissions: [P.reports.read] },
+        loadComponent: () => import('./features/reports/list/reports-list.component').then((m) => m.ReportsListComponent),
+      },
+      {
+        path: 'reports/new', canMatch: [permissionGuard], data: { title: 'reports.create.title', permissions: [P.reports.read, P.reports.create] },
+        loadComponent: () => import('./features/reports/create/create-report.component').then((m) => m.CreateReportComponent),
+      },
+      {
+        path: 'reports/:reference', canMatch: [permissionGuard], data: { title: 'nav.reports', permissions: [P.reports.read] },
+        loadComponent: () => import('./features/reports/detail/report-detail.component').then((m) => m.ReportDetailComponent),
+      },
+      {
+        path: 'reports/:reference/versions/:n', canMatch: [permissionGuard], data: { title: 'nav.reports', permissions: [P.reports.read] },
+        loadComponent: () => import('./features/reports/detail/report-detail.component').then((m) => m.ReportDetailComponent),
+      },
+      {
+        path: 'admin/templates', canMatch: [permissionGuard], data: { title: 'nav.templates', permissions: [P.reportTemplates.manage] },
+        loadComponent: () => import('./features/reports/templates/report-templates.component').then((m) => m.ReportTemplatesComponent),
       },
       {
         path: 'tasks', canMatch: [permissionGuard], data: { title: 'nav.tasks', permissions: [P.tasks.read] },

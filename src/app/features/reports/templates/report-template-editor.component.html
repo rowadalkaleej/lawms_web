@@ -1,0 +1,101 @@
+<div class="body" data-testid="template-editor">
+  @if (loaded(); as t) {
+    <div class="state">
+      <span class="wi-chip" [class.on]="t.isActive">{{ (t.isActive ? 'reports.templates.active' : 'reports.templates.inactive') | t }}</span>
+      <span class="muted">{{ 'reports.templates.usedBy' | t: { n: t.reports, v: t.templateVersion } }}</span>
+      <span class="grow"></span>
+      <button mat-stroked-button type="button" [disabled]="busy()" (click)="toggleActive()" data-testid="template-activation">{{ (t.isActive ? 'reports.templates.deactivate' : 'reports.templates.activate') | t }}</button>
+      <button mat-stroked-button type="button" [disabled]="busy()" (click)="copy()"><lawms-icon name="copy" [size]="15" class="gap" />{{ 'reports.templates.copy' | t }}</button>
+    </div>
+    @if (t.reports) { <p class="hint">{{ 'reports.templates.changeHint' | t }}</p> }
+  }
+
+  <div class="two">
+    <mat-form-field appearance="outline" subscriptSizing="dynamic"><mat-label>{{ 'reports.templates.nameAr' | t }}</mat-label>
+      <input matInput maxlength="100" [ngModel]="nameAr()" (ngModelChange)="nameAr.set($event)" data-testid="template-name-ar" /></mat-form-field>
+    <mat-form-field appearance="outline" subscriptSizing="dynamic"><mat-label>{{ 'reports.templates.nameEn' | t }}</mat-label>
+      <input matInput maxlength="100" dir="ltr" [ngModel]="nameEn()" (ngModelChange)="nameEn.set($event)" data-testid="template-name-en" /></mat-form-field>
+  </div>
+  <div class="two">
+    <mat-form-field appearance="outline" subscriptSizing="dynamic"><mat-label>{{ 'reports.fields.type' | t }}</mat-label>
+      <mat-select [ngModel]="typeId()" (ngModelChange)="typeId.set($event)" data-testid="template-type">
+        @for (c of store.meta()?.types ?? []; track c.id) { <mat-option [value]="c.id">{{ language.pick(c.nameAr, c.nameEn) }}</mat-option> }
+      </mat-select></mat-form-field>
+    <mat-form-field appearance="outline" subscriptSizing="dynamic"><mat-label>{{ 'reports.templates.description' | t }} ({{ 'common.optional' | t }})</mat-label>
+      <input matInput maxlength="500" [ngModel]="description()" (ngModelChange)="description.set($event)" /></mat-form-field>
+  </div>
+
+  <section class="block">
+    <div class="bh"><h3>{{ 'reports.templates.stepsTitle' | t }}</h3><span class="muted">{{ 'reports.templates.stepsHint' | t }}</span></div>
+    @for (s of steps(); track $index; let i = $index) {
+      <div class="step" data-testid="template-step">
+        <span class="num">{{ i + 1 }}</span>
+        <div class="step-body">
+          <div class="two">
+            <mat-form-field appearance="outline" subscriptSizing="dynamic"><mat-label>{{ 'reports.templates.stepNameAr' | t }}</mat-label>
+              <input matInput maxlength="100" [ngModel]="s.nameAr" (ngModelChange)="patchStep(i, { nameAr: $event })" /></mat-form-field>
+            <mat-form-field appearance="outline" subscriptSizing="dynamic"><mat-label>{{ 'reports.templates.stepNameEn' | t }}</mat-label>
+              <input matInput maxlength="100" dir="ltr" [ngModel]="s.nameEn" (ngModelChange)="patchStep(i, { nameEn: $event })" /></mat-form-field>
+          </div>
+          <div class="seg" role="radiogroup" [attr.aria-label]="'reports.templates.whoDecides' | t">
+            <button type="button" role="radio" [class.on]="s.kind === 'role'" [attr.aria-checked]="s.kind === 'role'" (click)="patchStep(i, { kind: 'role' })">{{ 'reports.templates.byRole' | t }}</button>
+            <button type="button" role="radio" [class.on]="s.kind === 'user'" [attr.aria-checked]="s.kind === 'user'" (click)="patchStep(i, { kind: 'user' })">{{ 'reports.templates.byUser' | t }}</button>
+          </div>
+          @if (s.kind === 'role') {
+            <mat-form-field appearance="outline" subscriptSizing="dynamic"><mat-label>{{ 'reports.templates.role' | t }}</mat-label>
+              <mat-select [ngModel]="s.roleId" (ngModelChange)="patchStep(i, { roleId: $event })" data-testid="template-step-role">
+                @for (r of roles(); track r.id) { <mat-option [value]="r.id">{{ language.pick(r.nameAr, r.nameEn) }}</mat-option> }
+              </mat-select>
+              <mat-hint>{{ 'reports.templates.roleHint' | t }}</mat-hint></mat-form-field>
+          } @else {
+            <lawms-wi-person-picker [max]="1" label="reports.templates.user" permission="reports.read" [selected]="s.user" (selectedChange)="patchStep(i, { user: $event })" testId="template-step-user" />
+          }
+        </div>
+        <button type="button" class="ib" (click)="removeStep(i)" [attr.aria-label]="'common.delete' | t"><lawms-icon name="x" [size]="15" /></button>
+      </div>
+    } @empty { <p class="hint">{{ 'reports.templates.noSteps' | t }}</p> }
+    @if (steps().length < MAX_STEPS) { <button mat-button type="button" (click)="addStep()" data-testid="template-add-step"><lawms-icon name="plus" [size]="15" class="gap" />{{ 'reports.templates.addStep' | t }}</button> }
+  </section>
+
+  <section class="block">
+    <div class="bh"><h3>{{ 'reports.templates.sectionsTitle' | t }}</h3></div>
+    @for (s of sections(); track s.key; let i = $index) {
+      <div class="sec" data-testid="template-section">
+        <div class="sec-top">
+          <span class="num">{{ i + 1 }}</span>
+          <strong class="grow">{{ language.pick(s.titleAr, s.titleEn) || ('reports.templates.newSection' | t) }}</strong>
+          @if (s.kind === 'recommendations') { <span class="wi-chip">{{ 'reports.templates.recsKind' | t }}</span> }
+          <button type="button" class="ib" (click)="moveSection(i, -1)" [disabled]="i === 0" [attr.aria-label]="'reports.templates.up' | t"><lawms-icon name="down" [size]="15" class="up" /></button>
+          <button type="button" class="ib" (click)="moveSection(i, 1)" [disabled]="i === sections().length - 1" [attr.aria-label]="'reports.templates.down' | t"><lawms-icon name="down" [size]="15" /></button>
+          <button type="button" class="ib" (click)="removeSection(i)" [attr.aria-label]="'common.delete' | t"><lawms-icon name="x" [size]="15" /></button>
+        </div>
+        <div class="two">
+          <mat-form-field appearance="outline" subscriptSizing="dynamic"><mat-label>{{ 'reports.templates.titleAr' | t }}</mat-label>
+            <input matInput maxlength="120" [ngModel]="s.titleAr" (ngModelChange)="patchSection(i, { titleAr: $event })" data-testid="section-title-ar" /></mat-form-field>
+          <mat-form-field appearance="outline" subscriptSizing="dynamic"><mat-label>{{ 'reports.templates.titleEn' | t }}</mat-label>
+            <input matInput maxlength="120" dir="ltr" [ngModel]="s.titleEn" (ngModelChange)="patchSection(i, { titleEn: $event })" data-testid="section-title-en" /></mat-form-field>
+        </div>
+        <mat-form-field appearance="outline" subscriptSizing="dynamic"><mat-label>{{ 'reports.templates.guidance' | t }} ({{ 'common.optional' | t }})</mat-label>
+          <input matInput maxlength="500" [ngModel]="s.guidance ?? ''" (ngModelChange)="patchSection(i, { guidance: $event })" /></mat-form-field>
+        <mat-slide-toggle [checked]="s.isRequired" (change)="patchSection(i, { isRequired: $event.checked })">{{ 'reports.templates.required' | t }}</mat-slide-toggle>
+      </div>
+    }
+    <div class="add-row">
+      <button mat-stroked-button type="button" [matMenuTriggerFor]="presetMenu" [disabled]="!presets().length"><lawms-icon name="plus" [size]="15" class="gap" />{{ 'reports.templates.addStandard' | t }}</button>
+      <mat-menu #presetMenu="matMenu">
+        @for (p of presets(); track p.key) { @if (p.key !== 'recommendations' || !hasRecs()) { <button mat-menu-item type="button" (click)="addPreset(p.key)">{{ language.pick(p.nameAr, p.nameEn) }}</button> } }
+      </mat-menu>
+      <button mat-button type="button" (click)="addCustom()" data-testid="template-add-section"><lawms-icon name="plus" [size]="15" class="gap" />{{ 'reports.templates.addCustom' | t }}</button>
+    </div>
+  </section>
+
+  <mat-form-field appearance="outline"><mat-label>{{ 'reports.templates.attachments' | t }} ({{ 'common.optional' | t }})</mat-label>
+    <textarea matInput rows="3" [ngModel]="attachments()" (ngModelChange)="attachments.set($event)"></textarea>
+    <mat-hint>{{ 'reports.templates.attachmentsHint' | t }}</mat-hint></mat-form-field>
+
+  @if (error()) { <div class="lawms-alert error" role="alert" data-testid="template-error">{{ error() }}</div> }
+</div>
+<div class="foot">
+  <button mat-button type="button" (click)="panelClose()">{{ 'common.close' | t }}</button>
+  <button mat-flat-button class="lawms-cta" type="button" [disabled]="!valid() || busy()" (click)="save()" data-testid="template-save"><lawms-icon name="check" [size]="16" class="gap" />{{ 'common.save' | t }}</button>
+</div>

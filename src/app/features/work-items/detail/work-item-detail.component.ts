@@ -38,11 +38,12 @@ import { AttachmentsComponent } from './sections/attachments.component';
 import { CommentsComponent } from './sections/comments.component';
 import { UpdatesComponent } from './sections/updates.component';
 import { WorkItemTasksComponent } from '../../tasks/work-item/work-item-tasks.component';
+import { RecordReportsComponent } from '../../reports/record/record-reports.component';
 import { DelegationBannerComponent, RouteButtonComponent } from '../../inbox/record/record-routing.component';
 import { RoutingHistoryComponent } from '../../inbox/record/routing-history.component';
 
-export type DetailTab = 'summary' | 'tasks' | 'updates' | 'comments' | 'files' | 'people' | 'routings' | 'history';
-const DETAIL_TABS: readonly DetailTab[] = ['summary', 'tasks', 'updates', 'comments', 'files', 'people', 'routings', 'history'];
+export type DetailTab = 'summary' | 'tasks' | 'reports' | 'updates' | 'comments' | 'files' | 'people' | 'routings' | 'history';
+const DETAIL_TABS: readonly DetailTab[] = ['summary', 'tasks', 'reports', 'updates', 'comments', 'files', 'people', 'routings', 'history'];
 
 interface ActionButton { action: WorkItemAction; label: string; icon: IconName; }
 
@@ -63,7 +64,7 @@ const ICON: Partial<Record<WorkItemAction, IconName>> = {
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     NgTemplateOutlet, MatButtonModule, MatMenuModule, MatTooltipModule, RouterLink, TranslatePipe, IconComponent, AvatarComponent, ...CHIPS,
-    UpdatesComponent, CommentsComponent, ActivityComponent, AttachmentsComponent, WorkItemTasksComponent,
+    UpdatesComponent, CommentsComponent, ActivityComponent, AttachmentsComponent, WorkItemTasksComponent, RecordReportsComponent,
     RouteButtonComponent, DelegationBannerComponent, RoutingHistoryComponent,
   ],
   templateUrl: './work-item-detail.component.html',
@@ -93,8 +94,12 @@ export class WorkItemDetailComponent {
   protected readonly stale = signal(false);
   protected readonly busy = signal(false);
   protected readonly tab = signal<DetailTab>('summary');
-  protected readonly TABS = DETAIL_TABS.filter((t) => (t !== 'tasks' || this.auth.has(P.tasks.read)) && (t !== 'routings' || this.auth.has(P.inbox.read)));
+  protected readonly TABS = DETAIL_TABS.filter((t) => (t !== 'tasks' || this.auth.has(P.tasks.read)) && (t !== 'reports' || this.auth.has(P.reports.read)) && (t !== 'routings' || this.auth.has(P.inbox.read)));
   protected readonly canReadTasks = this.auth.has(P.tasks.read);
+  protected readonly canReadReports = this.auth.has(P.reports.read);
+  /** Feature 09: the API offers `add_report` on an editable item to people who may create reports. */
+  protected readonly canAddReport = computed(() => this.allowed().has('add_report'));
+  protected readonly reportItem = computed(() => { const i = this.item(); return i ? { id: i.id, reference: i.reference, title: i.title, level: i.confidentiality } : null; });
   /** "Task for this item": the item is open and not archived, and the person may create tasks. */
   protected readonly canAddTask = computed(() => {
     const i = this.item();

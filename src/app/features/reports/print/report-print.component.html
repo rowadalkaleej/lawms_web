@@ -1,0 +1,47 @@
+@if (report(); as r) {
+  <div class="toolbar no-print">
+    <a class="back" [routerLink]="['/reports', r.reference]"><lawms-icon name="arrow" [size]="15" class="flip" />{{ 'reports.print.back' | t }}</a>
+    <button type="button" class="btn" (click)="print()" [disabled]="!ready()" data-testid="print-now"><lawms-icon name="print" [size]="16" />{{ 'reports.actions.print' | t }}</button>
+  </div>
+
+  <div class="running no-screen" aria-hidden="true"><span class="ltr">{{ r.reference }}</span> · {{ 'reports.versionN' | t: { n: versionNumber() } }} · {{ 'reports.status.' + r.status | t }}<span class="lv">{{ 'workItems.level.' + level() | t }}</span></div>
+  @if (draft()) { <div class="watermark" data-testid="print-watermark">{{ 'reports.print.draft' | t }}</div> }
+
+  <!-- cover page (row 9 B) -->
+  <section class="page cover" data-testid="print-cover">
+    <div class="brand"><lawms-logo [size]="70" color="#264089" [label]="'app.name' | t" />
+      <div><strong>{{ 'app.name' | t }}</strong><span>{{ 'app.department' | t }}</span></div></div>
+    @if (level() !== 'internal') { <div class="conf" data-testid="print-level">{{ 'reports.print.level.' + level() | t }}</div> }
+    <div class="cover-main">
+      <span class="type">{{ language.pick(r.type.nameAr, r.type.nameEn) }}</span>
+      <h1 data-testid="print-title">{{ title() }}</h1>
+      @if (r.addressedTo) { <p class="to">{{ 'reports.fields.addressedTo' | t }}: {{ r.addressedTo }}</p> }
+    </div>
+    <dl class="meta">
+      <div><dt>{{ 'reports.fields.reference' | t }}</dt><dd class="ltr">{{ r.reference }}</dd></div>
+      <div><dt>{{ 'reports.print.version' | t }}</dt><dd>{{ versionNumber() }}</dd></div>
+      <div><dt>{{ 'reports.fields.status' | t }}</dt><dd>{{ 'reports.status.' + r.status | t }}</dd></div>
+      <div><dt>{{ 'reports.fields.author' | t }}</dt><dd>{{ name(r.author) }}</dd></div>
+      @if (r.workItem) { <div><dt>{{ 'reports.fields.workItem' | t }}</dt><dd class="ltr">{{ r.workItem.reference }}</dd></div> }
+      <div><dt>{{ 'reports.print.date' | t }}</dt><dd>{{ date(r.issuedOn ?? version()?.version?.approvedAt ?? r.updatedAt ?? r.createdAt) }}</dd></div>
+    </dl>
+    <div class="approvals" data-testid="print-approvals">
+      <h2>{{ 'reports.print.approvals' | t }}</h2>
+      @for (a of approvals(); track a.id) {
+        <div class="appr"><span class="who">{{ name(a.actor) }}</span><span class="step">{{ stepName(a) || ('reports.history.finalised' | t: { name: '' }) }}</span><span class="when">{{ dateTime(a.occurredAt) }}</span></div>
+      } @empty { <p class="none">{{ 'reports.print.notApproved' | t }}</p> }
+    </div>
+  </section>
+
+  <!-- body -->
+  <section class="page body">
+    @for (s of sections(); track s.key; let i = $index) {
+      <h2>{{ i + 1 }}. {{ s.title }}</h2>
+      @if (s.kind === 'recommendations') {
+        <ol>@for (x of recommendations(); track x.id) { <li>{{ x.text }}</li> }</ol>
+      } @else if (s.body) { <lawms-md-view [source]="s.body" /> } @else { <p class="none">—</p> }
+    }
+  </section>
+} @else if (error()) {
+  <div class="lawms-alert error" role="alert">{{ error() }}</div>
+} @else { <p class="loading">{{ 'common.loading' | t }}</p> }

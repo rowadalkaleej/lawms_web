@@ -36,6 +36,12 @@ import { percent, toneOf } from '../shared/kpi-format';
           <span class="ic"><lawms-icon name="flag" [size]="20" /></span>
           <span class="tx"><span class="lb">{{ t('overview.reviews') }}</span><strong>{{ d.reviewsWaiting }}</strong></span>
         </a>
+        @if (d.myReportsInPreparation !== null && d.myReportsInPreparation !== undefined) {
+          <a class="lawms-card card" routerLink="/reports" data-testid="ov-reports">
+            <span class="ic"><lawms-icon name="report" [size]="20" /></span>
+            <span class="tx"><span class="lb">{{ t('overview.reportsInPreparation') }}</span><strong>{{ d.myReportsInPreparation }}</strong></span>
+          </a>
+        }
       </section>
       @if (d.team; as tm) {
         <h2 class="sub">{{ t('overview.team') }}</h2>

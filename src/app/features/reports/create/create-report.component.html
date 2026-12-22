@@ -1,0 +1,72 @@
+@if (!inPanel()) {
+  <a class="back" routerLink="/reports"><lawms-icon name="arrow" [size]="15" class="flip" />{{ 'reports.title' | t }}</a>
+  <h1>{{ 'reports.create.title' | t }}</h1>
+}
+<div class="body" [class.lawms-card]="!inPanel()">
+  @if (task(); as t) { <p class="parent"><lawms-icon name="tasks" [size]="15" />{{ 'reports.create.fromTask' | t: { reference: t.reference, title: t.title } }}</p> }
+  <section class="block">
+    <span class="lbl">{{ 'reports.fields.template' | t }}</span>
+    <div class="tpls" role="radiogroup" [attr.aria-label]="'reports.fields.template' | t">
+      @for (tp of templates(); track tp.id) {
+        <button type="button" role="radio" class="tpl" [class.on]="templateId() === tp.id" [attr.aria-checked]="templateId() === tp.id" (click)="templateId.set(tp.id)" data-testid="report-template">
+          <strong>{{ tplName(tp) }}</strong>
+          <span class="chip">{{ tp.steps.length ? ('reports.stepsCount' | t: { n: tp.steps.length }) : ('reports.noApproval' | t) }}</span>
+          <small>{{ tplSections(tp) }}</small>
+        </button>
+      } @empty { <p class="hint">{{ 'reports.create.noTemplates' | t }}</p> }
+    </div>
+  </section>
+
+  <mat-form-field appearance="outline">
+    <mat-label>{{ 'reports.fields.title' | t }}</mat-label>
+    <input matInput required maxlength="300" [ngModel]="title()" (ngModelChange)="title.set($event)" data-testid="report-title" />
+    @if (errors()['title']) { <mat-error>{{ errors()['title'] }}</mat-error> }
+  </mat-form-field>
+  <mat-form-field appearance="outline">
+    <mat-label>{{ 'reports.fields.addressedTo' | t }} ({{ 'common.optional' | t }})</mat-label>
+    <input matInput maxlength="200" [ngModel]="addressedTo()" (ngModelChange)="addressedTo.set($event)" data-testid="report-addressed" />
+  </mat-form-field>
+
+  @if (item(); as w) {
+    <div class="picked-item" data-testid="report-item-picked">
+      <span class="lbl">{{ 'reports.fields.workItem' | t }}</span>
+      <span class="lawms-chip"><lawms-icon name="folder" [size]="14" /><b>{{ w.reference }}</b> {{ w.title }}
+        @if (!workItem()) { <button type="button" (click)="clearItem()" [attr.aria-label]="'common.delete' | t"><lawms-icon name="x" [size]="12" /></button> }
+      </span>
+    </div>
+  } @else {
+    <mat-form-field appearance="outline" subscriptSizing="dynamic">
+      <mat-label>{{ 'reports.fields.workItem' | t }} ({{ 'common.optional' | t }})</mat-label>
+      <input matInput [ngModel]="itemQuery()" (ngModelChange)="onItemInput($event)" [matAutocomplete]="wiAc" autocomplete="off" data-testid="report-item" />
+      <mat-autocomplete #wiAc="matAutocomplete" (optionSelected)="pickItem($event.option.value)">
+        @for (i of itemOptions(); track i.id) { <mat-option [value]="i" data-testid="report-item-option"><b>{{ i.reference }}</b> · {{ i.title }}</mat-option> }
+      </mat-autocomplete>
+      <mat-hint>{{ 'reports.create.itemHint' | t }}</mat-hint>
+    </mat-form-field>
+  }
+
+  <div class="two">
+    <mat-form-field appearance="outline">
+      <mat-label>{{ 'reports.fields.level' | t }}</mat-label>
+      <mat-select [ngModel]="level()" (ngModelChange)="level.set($event)" data-testid="report-level">
+        @for (l of levels(); track l) { <mat-option [value]="l">{{ 'workItems.level.' + l | t }}</mat-option> }
+      </mat-select>
+    </mat-form-field>
+    <mat-form-field appearance="outline">
+      <mat-label>{{ 'reports.fields.dueDate' | t }} ({{ 'common.optional' | t }})</mat-label>
+      <input matInput type="date" [min]="today()" [ngModel]="dueDate()" (ngModelChange)="dueDate.set($event)" data-testid="report-due" />
+    </mat-form-field>
+  </div>
+  <lawms-wi-person-picker label="reports.fields.contributors" permission="reports.read" [(selected)]="contributors" [max]="store.meta()?.maxContributors ?? 20" testId="report-contributors" />
+
+  @if (confirmAdd()) {
+    <div class="lawms-alert warn" role="alert" data-testid="report-confirm-add"><lawms-icon name="alert" [size]="16" /><span>{{ 'reports.t4.confirm' | t }}</span></div>
+  }
+  @if (error()) { <div class="lawms-alert error" role="alert" data-testid="create-error">{{ error() }}</div> }
+</div>
+<div class="foot">
+  <button mat-button type="button" (click)="cancel()">{{ 'common.cancel' | t }}</button>
+  <button mat-flat-button class="lawms-cta" type="button" [disabled]="!valid() || busy()" (click)="save()" data-testid="report-create-save">
+    <lawms-icon name="check" [size]="16" class="gap" />{{ (confirmAdd() ? 'reports.t4.addAndSave' : 'reports.create.save') | t }}
+  </button>
+</div>
