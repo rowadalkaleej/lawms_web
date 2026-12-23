@@ -16,6 +16,8 @@ export const P = {
     manage: 'configuration.manage',
   },
   correspondence: {
+    create: 'correspondence.create',
+    manage: 'correspondence.manage',
     read: 'correspondence.read',
   },
   dashboard: {
@@ -119,6 +121,8 @@ export const ALL_PERMISSIONS: readonly Permission[] = [
   'audit.view_own',
   'availability.manage',
   'configuration.manage',
+  'correspondence.create',
+  'correspondence.manage',
   'correspondence.read',
   'dashboard.view',
   'documents.legal_hold',

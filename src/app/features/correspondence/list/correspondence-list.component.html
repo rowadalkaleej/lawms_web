@@ -1,0 +1,116 @@
+<div class="lawms-page-head">
+  <div><h1>{{ 'correspondence.title' | t }}</h1><p>{{ 'correspondence.subtitle' | t }}</p></div>
+  @if (!viewport.phone() && canCreate()) {
+    <button mat-flat-button class="lawms-cta" type="button" (click)="create()" data-testid="new-letter"><lawms-icon name="plus" [size]="18" class="gap" />{{ 'correspondence.new' | t }}</button>
+  }
+</div>
+
+<section class="lawms-card list-card">
+  <nav class="tabs" role="tablist" [attr.aria-label]="'correspondence.title' | t">
+    @for (t of TABS; track t) {
+      <button type="button" role="tab" class="tab" [class.on]="query().tab === t" [attr.aria-selected]="query().tab === t" (click)="setTab(t)" [attr.data-testid]="'tab-' + t">
+        {{ 'correspondence.tabs.' + t | t }}@if (count(t)) { <span class="n" [class.hot]="t === 'reply'" [attr.data-testid]="'count-' + t">{{ count(t) }}</span> }
+      </button>
+    }
+  </nav>
+
+  <div class="toolbar">
+    <label class="search">
+      <lawms-icon name="search" [size]="18" /><span class="visually-hidden">{{ 'common.search' | t }}</span>
+      <input type="search" [placeholder]="'correspondence.searchPlaceholder' | t" [ngModel]="searchText()" (ngModelChange)="onSearch($event)" maxlength="100" data-testid="letter-search" />
+    </label>
+    <div class="seg" role="group" [attr.aria-label]="'correspondence.fields.type' | t">
+      <button type="button" [class.on]="!query().type" [attr.aria-pressed]="!query().type" (click)="setFilter('type', undefined)" data-testid="type-all">{{ 'common.all' | t }}</button>
+      @for (x of TYPES; track x) {
+        <button type="button" [class.on]="query().type === x" [attr.aria-pressed]="query().type === x" (click)="setFilter('type', x)" [attr.data-testid]="'type-' + x">{{ 'correspondence.type.' + x | t }}</button>
+      }
+    </div>
+    <button type="button" class="fbtn" [class.on]="showFilters() || filters() > 0" (click)="showFilters.set(!showFilters())" [attr.aria-expanded]="showFilters()" data-testid="letter-filters">
+      <lawms-icon name="filter" [size]="16" />{{ 'correspondence.filters.title' | t }}@if (filters()) { <span class="n">{{ filters() }}</span> }
+    </button>
+  </div>
+
+  @if (showFilters()) {
+    <div class="filters" data-testid="letter-filter-panel">
+      <mat-form-field appearance="outline" subscriptSizing="dynamic">
+        <mat-label>{{ 'correspondence.fields.status' | t }}</mat-label>
+        <mat-select multiple [value]="query().status" (selectionChange)="setFilter('status', $event.value)" data-testid="filter-status">
+          @for (s of STATUSES; track s) { <mat-option [value]="s">{{ 'correspondence.status.' + s | t }}</mat-option> }
+        </mat-select>
+      </mat-form-field>
+      <lawms-wi-person-picker [max]="1" label="correspondence.fields.responsible" permission="correspondence.read" [selected]="responsible()" (selectedChange)="onResponsible($event)" testId="filter-responsible" />
+      <lawms-letter-item-picker [item]="workItem()" (itemChange)="onWorkItem($event)" [optional]="false" [openOnly]="false" testId="filter-item" />
+      <mat-form-field appearance="outline" subscriptSizing="dynamic">
+        <mat-label>{{ 'correspondence.filters.sort' | t }}</mat-label>
+        <mat-select [value]="query().sort ?? 'default'" (selectionChange)="setFilter('sort', $event.value === 'default' ? undefined : $event.value)">
+          <mat-option value="default">{{ 'correspondence.sort.default' | t }}</mat-option>
+          @for (s of SORTS; track s) { <mat-option [value]="s">{{ 'correspondence.sort.' + s | t }}</mat-option> }
+        </mat-select>
+      </mat-form-field>
+      <label class="date">{{ 'correspondence.filters.from' | t }}<input type="date" [value]="query().from ?? ''" [max]="query().to ?? ''" (change)="setFilter('from', $any($event.target).value || undefined)" /></label>
+      <label class="date">{{ 'correspondence.filters.to' | t }}<input type="date" [value]="query().to ?? ''" [min]="query().from ?? ''" (change)="setFilter('to', $any($event.target).value || undefined)" /></label>
+      <label class="check"><input type="checkbox" [checked]="!!query().overdue" (change)="setFilter('overdue', $any($event.target).checked || undefined)" data-testid="filter-overdue" />{{ 'correspondence.filters.overdue' | t }}</label>
+      <label class="check"><input type="checkbox" [checked]="!!query().archived" (change)="setFilter('archived', $any($event.target).checked || undefined)" data-testid="filter-archived" />{{ 'correspondence.filters.archived' | t }}</label>
+      @if (filters()) { <button mat-button type="button" (click)="clearFilters()">{{ 'correspondence.filters.clear' | t }}</button> }
+    </div>
+  }
+
+  @if (error()) { <div class="lawms-alert error pad" role="alert"><span>{{ error() }}</span></div> }
+
+  @if (viewport.phone()) {
+    <ul class="cards" [attr.aria-busy]="loading()">
+      @for (l of result()?.items ?? []; track l.id) {
+        <li>
+          <a class="rcard" [href]="'/correspondence/' + l.reference" (click)="openFromLink($event, l)" data-testid="letter-row">
+            <span class="top"><span class="ref ltr">{{ l.reference }}</span><lawms-letter-status [status]="l.status" /></span>
+            <strong class="ttl">@if (l.isReply) { <lawms-icon name="undo" [size]="14" class="rep" /><span class="visually-hidden">{{ 'correspondence.isReply' | t }}</span> }{{ l.subject }}</strong>
+            <span class="party">{{ l.party }}</span>
+            <span class="meta"><lawms-letter-type [type]="l.type" [direction]="l.direction" />
+              @if (l.replyDueDate) { <lawms-wi-due [date]="l.replyDueDate" [overdue]="l.overdue" /> }</span>
+          </a>
+        </li>
+      } @empty {
+        @if (!loading()) { <li class="empty" data-testid="letter-empty">{{ (filters() || query().q || query().type ? 'correspondence.emptyFiltered' : 'correspondence.empty.' + query().tab) | t }}</li> }
+      }
+    </ul>
+  } @else {
+    <div class="scroll">
+      <table [attr.aria-busy]="loading()">
+        <thead><tr>
+          <th scope="col">{{ 'correspondence.fields.reference' | t }}</th><th scope="col">{{ 'correspondence.fields.subject' | t }}</th>
+          <th scope="col">{{ 'correspondence.fields.party' | t }}</th><th scope="col">{{ 'correspondence.fields.status' | t }}</th>
+          <th scope="col">{{ 'correspondence.fields.responsible' | t }}</th><th scope="col">{{ 'correspondence.fields.letterDate' | t }}</th>
+          <th scope="col">{{ 'correspondence.fields.replyDueDate' | t }}</th>
+        </tr></thead>
+        <tbody>
+          @for (l of result()?.items ?? []; track l.id) {
+            <tr data-testid="letter-row" [class.selected]="isOpen(l.reference)">
+              <td class="ref"><span class="ltr">{{ l.reference }}</span></td>
+              <td class="ttl-cell">
+                <a class="ttl" [href]="'/correspondence/' + l.reference" (click)="openFromLink($event, l)">@if (l.isReply) { <span class="rep" [title]="'correspondence.isReply' | t"><lawms-icon name="undo" [size]="14" /><span class="visually-hidden">{{ 'correspondence.isReply' | t }}</span></span> }{{ l.subject }}</a>
+                <span class="sub">
+                  <lawms-letter-type [type]="l.type" [direction]="l.direction" />
+                  @if (l.workItemReference) { <span class="muted ltr">{{ l.workItemReference }}</span> }
+                  <lawms-wi-level [level]="l.confidentiality" [quiet]="true" />
+                  @if (l.isArchived) { <span class="wi-chip"><lawms-icon name="archive" [size]="13" />{{ 'correspondence.archived' | t }}</span> }
+                </span>
+              </td>
+              <td class="party-cell">{{ l.party }}</td>
+              <td><lawms-letter-status [status]="l.status" /></td>
+              <td><lawms-wi-person [user]="l.responsible" [size]="28" /></td>
+              <td class="small">{{ date(l.letterDate) }}</td>
+              <td class="small">@if (l.replyDueDate) { <lawms-wi-due [date]="l.replyDueDate" [overdue]="l.overdue" /> } @else { <span class="muted">—</span> }</td>
+            </tr>
+          } @empty {
+            @if (!loading()) { <tr><td colspan="7" class="empty" data-testid="letter-empty">{{ (filters() || query().q || query().type ? 'correspondence.emptyFiltered' : 'correspondence.empty.' + query().tab) | t }}</td></tr> }
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+  <mat-paginator [length]="result()?.totalCount ?? 0" [pageIndex]="query().page - 1" [pageSize]="query().pageSize" [pageSizeOptions]="[10, 25, 50, 100]" (page)="onPage($event)" [hidePageSize]="viewport.phone()" />
+</section>
+
+@if (canCreate() && viewport.phone()) {
+  <button mat-fab class="fab" type="button" (click)="create()" [attr.aria-label]="'correspondence.new' | t" data-testid="new-letter"><lawms-icon name="plus" [size]="24" /></button>
+}

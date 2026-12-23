@@ -1,0 +1,146 @@
+@if (letter(); as l) {
+  <header class="head">
+    @if (!inPanel()) { <a class="back" routerLink="/correspondence"><lawms-icon name="arrow" [size]="15" class="flip" />{{ 'correspondence.title' | t }}</a> }
+    <div class="title-row">
+      <div class="tt">
+        <span class="ref ltr" data-testid="letter-reference">{{ l.reference }}</span>
+        @if (inPanel()) { <h3 class="h" data-testid="letter-heading">{{ l.subject }}</h3> } @else { <h1 class="h" data-testid="letter-heading">{{ l.subject }}</h1> }
+        <div class="wi-chips">
+          <lawms-letter-type [type]="l.type" [direction]="l.direction" /><lawms-letter-status [status]="l.status" />
+          <lawms-wi-level [level]="l.confidentiality" [quiet]="true" />
+          @if (l.archived) { <span class="wi-chip"><lawms-icon name="archive" [size]="13" />{{ 'correspondence.archived' | t }}</span> }
+        </div>
+      </div>
+      <div class="actions" data-testid="letter-actions">
+        @if (inPanel()) { <button mat-stroked-button type="button" (click)="openFull()" data-testid="open-full"><lawms-icon name="maximize" [size]="16" class="gap" />{{ 'correspondence.openFull' | t }}</button> }
+        @if (actions().primary; as p) {
+          <button mat-flat-button class="lawms-cta" type="button" [disabled]="busy()" (click)="run(p)" [attr.data-testid]="'action-' + p"><lawms-icon [name]="icon(p)" [size]="16" class="gap" />{{ 'correspondence.actions.' + p | t }}</button>
+        }
+        @if (l.allowedActions.includes('forward')) {
+          <lawms-route-button kind="correspondence" [recordId]="l.id" [reference]="l.reference" [title]="l.subject" [reloadKey]="reloadKey()" (sent)="afterChange()" />
+        }
+        @if (actions().menu.length) {
+          <button mat-stroked-button type="button" [matMenuTriggerFor]="moreMenu" data-testid="action-more"><lawms-icon name="more" [size]="16" class="gap" />{{ 'common.more' | t }}</button>
+          <mat-menu #moreMenu="matMenu">
+            @for (a of actions().menu; track a) {
+              <button mat-menu-item type="button" (click)="run(a)" [class.danger]="a === 'cancel'" [attr.data-testid]="'action-' + a"><lawms-icon [name]="icon(a)" [size]="16" class="gap" />{{ 'correspondence.actions.' + a | t }}</button>
+            }
+          </mat-menu>
+        }
+      </div>
+    </div>
+  </header>
+
+  <div class="banners">
+    @if (stale()) {
+      <div class="lawms-alert warn" role="alert"><lawms-icon name="refresh" [size]="16" /><span class="grow">{{ 'errors.Correspondence.Concurrency' | t }}</span><button mat-button type="button" (click)="load()">{{ 'workItems.reload' | t }}</button></div>
+    }
+    @if (canDecide() && !viewport.phone()) {
+      <div class="decide-bar" role="region" [attr.aria-label]="'correspondence.decide.waiting' | t" data-testid="decide-bar">
+        <lawms-icon name="approve" [size]="20" />
+        <div class="grow"><strong>{{ 'correspondence.decide.waiting' | t }}</strong><small>{{ 'correspondence.decide.hint' | t }}</small></div>
+        <button type="button" class="db-primary" [disabled]="busy()" (click)="decide('approve')" data-testid="bar-approve">{{ 'correspondence.actions.approve' | t }}</button>
+        <button type="button" class="db-ghost" [disabled]="busy()" (click)="decide('return')" data-testid="bar-return">{{ 'correspondence.actions.return' | t }}</button>
+      </div>
+    } @else if (next(); as n) {
+      <p class="next" [class]="'next ' + n.tone" data-testid="letter-next"><lawms-icon [name]="n.tone === 'late' ? 'alert' : n.tone === 'done' ? 'check' : 'info'" [size]="17" />{{ n.text }}</p>
+    }
+    @if (l.status === 'draft' && l.approval.lastNote) {
+      <div class="banner hold" data-testid="return-note"><lawms-icon name="undo" [size]="18" /><div class="grow"><strong>{{ 'correspondence.returned' | t }}</strong><small>«{{ l.approval.lastNote }}»</small></div></div>
+    }
+    @if (l.statusReason && (l.status === 'cancelled' || l.status === 'closed')) {
+      <div class="banner arch"><lawms-icon [name]="l.status === 'closed' ? 'check' : 'ban'" [size]="18" /><div class="grow"><strong>{{ 'correspondence.status.' + l.status | t }}</strong><small>{{ l.statusReason }}</small></div></div>
+    }
+    @if (l.archived; as a) {
+      <div class="banner arch" data-testid="archived-banner"><lawms-icon name="archive" [size]="18" /><div class="grow"><strong>{{ 'correspondence.archivedBanner' | t }}</strong>
+        <small>{{ 'workItems.archive.by' | t: { date: date(a.atUtc), name: name(a.by) } }}@if (a.reason) { · {{ a.reason }}}</small></div></div>
+    }
+  </div>
+
+  <ng-template #factsTpl>
+    <div class="facts" data-testid="letter-facts">
+      <div class="kv"><span class="k">{{ party(l) | t }}</span><span class="v">{{ l.party }}</span></div>
+      @if (l.partyReference) { <div class="kv"><span class="k">{{ 'correspondence.fields.partyReference' | t }}</span><span><bdi class="ltr">{{ l.partyReference }}</bdi></span></div> }
+      <div class="kv"><span class="k">{{ 'correspondence.fields.letterDate' | t }}</span><span>{{ date(l.letterDate) }}</span></div>
+      <div class="kv"><span class="k">{{ 'correspondence.fields.responsible' | t }}</span><span data-testid="letter-responsible"><lawms-wi-person [user]="l.responsible" /></span></div>
+      @if (l.direction === 'received') {
+        <div class="kv"><span class="k">{{ 'correspondence.fields.replyDueDate' | t }}</span><span data-testid="letter-reply-date">@if (l.reply.dueDate) { <lawms-wi-due [date]="l.reply.dueDate" [overdue]="l.reply.overdue" /> } @else { <span class="muted">{{ 'correspondence.noReplyNeeded' | t }}</span> }</span></div>
+        @if (l.reply.answeredAtUtc) { <div class="kv"><span class="k">{{ 'correspondence.fields.answeredOn' | t }}</span><span>{{ date(l.reply.answeredAtUtc) }}</span></div> }
+      }
+      @if (l.approval.approver) { <div class="kv"><span class="k">{{ 'correspondence.fields.approver' | t }}</span><span><lawms-wi-person [user]="l.approval.approver" />@if (l.approval.approvedAtUtc) { <small class="muted">{{ 'correspondence.approvedOn' | t: { date: date(l.approval.approvedAtUtc) } }}</small> }</span></div> }
+      @if (l.sentOn) { <div class="kv"><span class="k">{{ 'correspondence.fields.sentOn' | t }}</span><span>{{ date(l.sentOn) }}</span></div> }
+      @if (l.workItem; as w) { <div class="kv"><span class="k">{{ 'correspondence.fields.workItem' | t }}</span><span class="v"><a class="ltr" [routerLink]="['/work-items', w.reference]" data-testid="letter-work-item">{{ w.reference }}</a>@if (w.title) { <small class="muted">{{ w.title }}</small> }</span></div> }
+      @if (l.task; as t) { <div class="kv"><span class="k">{{ 'correspondence.fields.task' | t }}</span><span class="v"><a class="ltr" [routerLink]="['/tasks', t.reference]">{{ t.reference }}</a> <small class="muted">{{ t.title }}</small></span></div> }
+      <div class="kv"><span class="k">{{ 'correspondence.fields.createdBy' | t }}</span><span><lawms-wi-person [user]="l.createdBy" /><small class="muted">{{ date(l.createdAtUtc) }}</small></span></div>
+    </div>
+  </ng-template>
+
+  <ng-template #threadTpl>
+    <div class="sh"><h3>{{ 'correspondence.thread' | t }}</h3></div>
+    <ol class="thread" data-testid="letter-thread">
+      @for (x of thread(); track x.id) {
+        <li [class.on]="x.current" [attr.aria-current]="x.current ? 'true' : null">
+          <span class="dir"><lawms-icon [name]="x.direction === 'received' ? 'download' : 'send'" [size]="14" /></span>
+          <span class="grow">@if (x.current) { <strong>{{ x.subject }}</strong> } @else { <a [href]="'/correspondence/' + x.reference" (click)="openLetter($event, x.reference)" data-testid="thread-letter">{{ x.subject }}</a> }
+            <small class="muted"><span class="ltr">{{ x.reference }}</span></small></span>
+          <lawms-letter-status [status]="x.status" />
+        </li>
+      }
+    </ol>
+  </ng-template>
+
+  <ng-template #followUpsTpl>
+    <div class="sh"><h3>{{ 'correspondence.followUps' | t }}</h3></div>
+    <ul class="rows" data-testid="letter-follow-ups">
+      @for (f of l.followUps; track f.id) {
+        <li><a [routerLink]="['/tasks', f.reference]" data-testid="follow-up-task">{{ f.title }}</a><small class="muted ltr">{{ f.reference }}</small><span class="wi-chip" [class]="'wi-chip ts-' + f.status">{{ 'tasks.status.' + f.status | t }}</span>
+          @if (f.assignee) { <lawms-wi-person [user]="f.assignee" [size]="22" /> }@if (f.dueDate) { <lawms-wi-due [date]="f.dueDate" /> }</li>
+      }
+    </ul>
+  </ng-template>
+
+  <ng-template #summaryTpl>
+    @if (l.summary) { <p class="summary" data-testid="letter-summary">{{ l.summary }}</p> } @else { <p class="muted">{{ 'correspondence.noSummary' | t }}</p> }
+  </ng-template>
+
+  @if (inPanel()) {
+    <div class="sections">
+      <section class="box"><ng-container *ngTemplateOutlet="factsTpl" /></section>
+      <section class="box"><div class="sh"><h3>{{ 'correspondence.fields.summary' | t }}</h3></div><ng-container *ngTemplateOutlet="summaryTpl" /></section>
+      <section class="box"><div class="sh"><h3>{{ 'correspondence.fields.files' | t }} ({{ l.attachmentsCount }})</h3></div><lawms-wi-attachments [itemId]="l.id" [source]="api" [compact]="true" /></section>
+      @if (thread().length > 1) { <section class="box"><ng-container *ngTemplateOutlet="threadTpl" /></section> }
+      @if (l.followUps.length) { <section class="box"><ng-container *ngTemplateOutlet="followUpsTpl" /></section> }
+      <section class="box"><div class="sh"><h3>{{ 'correspondence.history' | t }}</h3></div><lawms-letter-activity [letterId]="l.id" [people]="people()" [reloadKey]="reloadKey()" /></section>
+    </div>
+  } @else {
+    <div class="layout">
+      <div class="main">
+        <section class="lawms-card pad">
+          @if (!viewport.phone()) { <lawms-letter-preview [letterId]="l.id" [reloadKey]="reloadKey()" /> }
+          <lawms-wi-attachments [itemId]="l.id" [source]="api" (changed)="filesChanged()" />
+        </section>
+        <section class="lawms-card pad"><div class="sh"><h3>{{ 'correspondence.fields.summary' | t }}</h3></div><ng-container *ngTemplateOutlet="summaryTpl" /></section>
+        @if (thread().length > 1) { <section class="lawms-card pad"><ng-container *ngTemplateOutlet="threadTpl" /></section> }
+        @if (l.followUps.length) { <section class="lawms-card pad"><ng-container *ngTemplateOutlet="followUpsTpl" /></section> }
+        @if (canRoute) {
+          <section class="lawms-card pad" data-testid="letter-routings"><div class="sh"><h3>{{ 'correspondence.forwarding' | t }}</h3></div><lawms-routing-history kind="correspondence" [recordId]="l.id" [reloadKey]="reloadKey()" /></section>
+        }
+      </div>
+      <aside class="side">
+        <section class="lawms-card pad"><ng-container *ngTemplateOutlet="factsTpl" /></section>
+        <section class="lawms-card pad"><div class="sh"><h3><lawms-icon name="history" [size]="16" />{{ 'correspondence.history' | t }}</h3></div><lawms-letter-activity [letterId]="l.id" [people]="people()" [reloadKey]="reloadKey()" /></section>
+      </aside>
+    </div>
+  }
+
+  @if (canDecide() && viewport.phone()) {
+    <div class="phone-bar" data-testid="phone-decide-bar">
+      <button mat-stroked-button type="button" (click)="decide('return')" data-testid="phone-return"><lawms-icon name="undo" [size]="16" class="gap" />{{ 'correspondence.actions.return' | t }}</button>
+      <button mat-flat-button class="lawms-cta grow-btn" type="button" (click)="decide('approve')" data-testid="phone-approve"><lawms-icon name="check" [size]="16" class="gap" />{{ 'correspondence.actions.approve' | t }}</button>
+    </div>
+  }
+} @else if (error()) {
+  <div class="lawms-alert error" role="alert" data-testid="letter-error"><span>{{ error() }}</span>@if (!notFound()) { <button mat-button type="button" (click)="load()">{{ 'workItems.reload' | t }}</button> }</div>
+} @else {
+  <p class="muted loading">{{ 'common.loading' | t }}</p>
+}

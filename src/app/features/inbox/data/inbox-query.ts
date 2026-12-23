@@ -1,8 +1,7 @@
 import { Params } from '@angular/router';
-import { InboxCounts, InboxQuery, PAGE_TABS, PURPOSES, PageTab, RoutingPurpose, SubjectKind } from './inbox.models';
+import { InboxCounts, InboxQuery, PAGE_TABS, PURPOSES, PageTab, RoutingPurpose, SUBJECT_KINDS } from './inbox.models';
 
 const SORTS = ['due', 'newest', 'oldest', 'priority'] as const;
-const KINDS: readonly SubjectKind[] = ['work_item', 'task'];
 
 /** Reads the inbox state from the URL (?tab=…&q=…); unknown values are dropped. tab is null when not given. */
 export function inboxQueryFromParams(p: Params): InboxQuery & { tabGiven: boolean } {
@@ -14,7 +13,7 @@ export function inboxQueryFromParams(p: Params): InboxQuery & { tabGiven: boolea
   return {
     tab: tab ?? 'pending', tabGiven: !!tab,
     purpose: purpose.length ? purpose : undefined,
-    kind: KINDS.includes(p['kind']) ? p['kind'] : undefined,
+    kind: SUBJECT_KINDS.includes(p['kind']) ? p['kind'] : undefined,
     overdue: p['overdue'] === 'true' || undefined,
     q: typeof p['q'] === 'string' && p['q'].trim() ? p['q'].trim().slice(0, 100) : undefined,
     sort: (SORTS as readonly string[]).includes(p['sort']) ? p['sort'] : undefined,

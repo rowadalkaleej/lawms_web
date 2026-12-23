@@ -1,0 +1,113 @@
+@if (!inPanel()) {
+  <a class="back" routerLink="/correspondence"><lawms-icon name="arrow" [size]="15" class="flip" />{{ 'correspondence.title' | t }}</a>
+  <h1>{{ (original() ? 'correspondence.create.replyTitle' : 'correspondence.create.title') | t }}</h1>
+}
+<div class="body" [class.lawms-card]="!inPanel()">
+  @if (saved(); as s) {
+    <div class="lawms-alert info" role="status" data-testid="letter-saved"><lawms-icon name="check" [size]="16" /><span>{{ 'correspondence.create.saved' | t: { reference: s.reference } }}</span></div>
+    @if (failed() && !busy()) { <div class="lawms-alert warn" role="alert" data-testid="files-failed"><lawms-icon name="alert" [size]="16" /><span>{{ 'correspondence.create.filesFailed' | t: { n: failed() } }}</span></div> }
+    <ng-container [ngTemplateOutlet]="filesTpl" />
+  } @else {
+    @if (original(); as o) {
+      <p class="parent" data-testid="reply-to"><lawms-icon name="undo" [size]="15" /><span>{{ 'correspondence.create.replyTo' | t }} <b class="ltr">{{ o.reference }}</b> {{ o.subject }}@if (o.workItem) { · {{ 'correspondence.create.sameItem' | t }} <b class="ltr">{{ o.workItem.reference }}</b> }</span></p>
+    } @else {
+      <section class="block">
+        <span class="lbl" id="letter-type-label">{{ 'correspondence.fields.type' | t }}</span>
+        <div class="types" role="radiogroup" aria-labelledby="letter-type-label">
+          @for (x of TYPES; track x) {
+            <button type="button" role="radio" class="type" [class.on]="picked() === x" [attr.aria-checked]="picked() === x" (click)="setType(x)" [attr.data-testid]="'letter-type-' + x">
+              <strong>{{ 'correspondence.type.' + x | t }}</strong><small>{{ 'correspondence.typeHint.' + x | t }}</small>
+            </button>
+          }
+        </div>
+      </section>
+      @if (picked() === 'internal') {
+        <div class="seg" role="radiogroup" [attr.aria-label]="'correspondence.fields.direction' | t">
+          <button type="button" role="radio" [class.on]="chosenDirection() === 'received'" [attr.aria-checked]="chosenDirection() === 'received'" (click)="chosenDirection.set('received')" data-testid="letter-received">{{ 'correspondence.direction.received' | t }}</button>
+          <button type="button" role="radio" [class.on]="chosenDirection() === 'sent'" [attr.aria-checked]="chosenDirection() === 'sent'" (click)="chosenDirection.set('sent')" data-testid="letter-sent">{{ 'correspondence.direction.sent' | t }}</button>
+        </div>
+      }
+    }
+
+    @if (picked()) {
+      <mat-form-field appearance="outline" subscriptSizing="dynamic">
+        <mat-label>{{ 'correspondence.fields.subject' | t }}</mat-label>
+        <input matInput required maxlength="200" [ngModel]="subject()" (ngModelChange)="subject.set($event)" data-testid="letter-subject" />
+      </mat-form-field>
+      <div class="two">
+        <mat-form-field appearance="outline" subscriptSizing="dynamic">
+          <mat-label>{{ partyLabel() | t }}</mat-label>
+          <input matInput required maxlength="200" [ngModel]="party()" (ngModelChange)="party.set($event)" data-testid="letter-party" />
+        </mat-form-field>
+        <mat-form-field appearance="outline" subscriptSizing="dynamic">
+          <mat-label>{{ 'correspondence.fields.partyReference' | t }} ({{ 'common.optional' | t }})</mat-label>
+          <input matInput dir="ltr" maxlength="100" [ngModel]="partyReference()" (ngModelChange)="partyReference.set($event)" data-testid="letter-party-ref" />
+        </mat-form-field>
+        <mat-form-field appearance="outline" subscriptSizing="dynamic">
+          <mat-label>{{ 'correspondence.fields.letterDate' | t }}</mat-label>
+          <input matInput required type="date" [max]="direction() === 'received' ? today() : null" [ngModel]="letterDate()" (ngModelChange)="letterDate.set($event)" data-testid="letter-date" />
+          @if (letterDate() && problems().has('letterDate')) { <mat-hint class="bad">{{ 'correspondence.create.dateFuture' | t }}</mat-hint> }
+        </mat-form-field>
+        <lawms-wi-person-picker [max]="1" label="correspondence.create.responsible" permission="correspondence.create" [(selected)]="responsible" testId="letter-responsible" />
+      </div>
+      <mat-form-field appearance="outline" subscriptSizing="dynamic">
+        <mat-label>{{ 'correspondence.fields.summary' | t }} ({{ 'common.optional' | t }})</mat-label>
+        <textarea matInput rows="3" maxlength="5000" [ngModel]="summary()" (ngModelChange)="summary.set($event)" data-testid="letter-summary"></textarea>
+      </mat-form-field>
+
+      @if (direction() === 'received') {
+        <div class="opt">
+          <label class="check"><input type="checkbox" [checked]="replyRequired()" (change)="toggleReply($any($event.target).checked)" data-testid="letter-reply-required" />{{ 'correspondence.fields.replyRequired' | t }}</label>
+          @if (replyRequired()) {
+            <mat-form-field appearance="outline" subscriptSizing="dynamic">
+              <mat-label>{{ 'correspondence.fields.replyDueDate' | t }}</mat-label>
+              <input matInput required type="date" [min]="letterDate()" [ngModel]="replyDueDate()" (ngModelChange)="replyDueDate.set($event)" data-testid="letter-reply-due" />
+              @if (replyDueDate() && problems().has('replyDueDate')) { <mat-hint class="bad">{{ 'correspondence.create.replyBefore' | t }}</mat-hint> }
+            </mat-form-field>
+          }
+        </div>
+      }
+
+      @if (!original()) {
+        @if (fromTask(); as t) { <p class="parent"><lawms-icon name="tasks" [size]="15" /><span>{{ 'correspondence.create.fromTask' | t }} <b class="ltr">{{ t.reference }}</b> {{ t.title }}</span></p> }
+        <lawms-letter-item-picker [(item)]="item" [locked]="!!fromTask() || !!workItem()" testId="letter-item" />
+        <p class="hint">{{ 'correspondence.create.itemHint' | t }}</p>
+      }
+      <ng-container [ngTemplateOutlet]="filesTpl" />
+    }
+  }
+
+  <ng-template #filesTpl>
+    <section class="block">
+      <span class="lbl">{{ 'correspondence.fields.files' | t }}</span>
+      @if (files().length) {
+        <ul class="lines" aria-live="polite" data-testid="letter-files">
+          @for (f of files(); track f.file; let i = $index) {
+            <li [class]="f.state" [attr.data-state]="f.state">
+              <lawms-icon [name]="f.state === 'done' ? 'check' : f.state === 'failed' ? 'alert' : 'paperclip'" [size]="15" />
+              <span class="grow"><span class="nm">{{ f.file.name }}</span>@if (f.message) { <small class="bad">{{ f.message }}</small> }</span>
+              <small class="ltr">{{ size(f.file) }}</small>
+              @if (f.state === 'uploading') { <small>{{ 'correspondence.create.uploading' | t }}</small> }
+              @if (f.state === 'waiting' || f.state === 'failed') { <button type="button" [disabled]="busy()" (click)="removeFile(i)" [attr.aria-label]="('common.delete' | t) + ' ' + f.file.name"><lawms-icon name="x" [size]="14" /></button> }
+            </li>
+          }
+        </ul>
+      }
+      @if (!saved() && files().length < maxFiles()) {
+        <label class="pick"><lawms-icon name="upload" [size]="16" />{{ 'correspondence.create.chooseFiles' | t }}<input type="file" multiple (change)="onPick($event)" data-testid="letter-file-input" /></label>
+        <p class="hint">{{ (direction() === 'sent' ? 'correspondence.create.fileNeeded' : 'correspondence.create.filesHint') | t }}</p>
+      }
+    </section>
+  </ng-template>
+
+  @if (error()) { <div class="lawms-alert error" role="alert" data-testid="create-error">{{ error() }}</div> }
+</div>
+<div class="foot">
+  @if (saved()) {
+    @if (failed()) { <button mat-stroked-button type="button" [disabled]="busy()" (click)="retry()" data-testid="files-retry"><lawms-icon name="refresh" [size]="16" class="gap" />{{ 'common.retry' | t }}</button> }
+    <button mat-flat-button class="lawms-cta" type="button" [disabled]="busy()" (click)="openLetter()" data-testid="letter-open">{{ 'correspondence.create.open' | t }}</button>
+  } @else {
+    <button mat-button type="button" (click)="cancel()">{{ 'common.cancel' | t }}</button>
+    <button mat-flat-button class="lawms-cta" type="button" [disabled]="problems().size > 0 || busy()" (click)="save()" data-testid="letter-save"><lawms-icon name="check" [size]="16" class="gap" />{{ 'correspondence.create.save' | t }}</button>
+  }
+</div>

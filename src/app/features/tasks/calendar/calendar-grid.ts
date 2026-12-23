@@ -4,7 +4,7 @@ import { CalendarEntry } from '../data/task.models';
 export type CalendarView = 'month' | 'week' | 'agenda';
 export type CalendarScope = 'mine' | 'everyone';
 export const CALENDAR_VIEWS: readonly CalendarView[] = ['month', 'week', 'agenda'];
-export const ENTRY_KINDS = ['task', 'work_item', 'event'] as const;
+export const ENTRY_KINDS = ['task', 'work_item', 'report', 'correspondence', 'event'] as const;
 
 export interface CalendarState { view: CalendarView; date: string; scope: CalendarScope; kinds: string[]; event: string | null; }
 

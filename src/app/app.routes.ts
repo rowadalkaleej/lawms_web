@@ -3,7 +3,7 @@ import { authGuard, guestGuard, passwordChangeGuard, permissionGuard } from './c
 import { P } from './core/auth/permissions';
 import { NAV } from './layout/nav';
 
-const BUILT = new Set(['/work-items', '/admin/deleted-records', '/overview', '/admin/users', '/admin/roles', '/admin/job-titles', '/admin/configuration', '/admin/audit', '/audit/supervised', '/admin/notifications', '/tasks', '/inbox', '/dashboard', '/workload', '/performance', '/reports', '/admin/templates']);
+const BUILT = new Set(['/work-items', '/admin/deleted-records', '/overview', '/admin/users', '/admin/roles', '/admin/job-titles', '/admin/configuration', '/admin/audit', '/audit/supervised', '/admin/notifications', '/tasks', '/inbox', '/dashboard', '/workload', '/performance', '/reports', '/admin/templates', '/correspondence']);
 
 /** Screens of later features: same route and permission as the menu, showing a "coming soon" page (06-frontend §5). */
 const placeholders: Route[] = NAV.flatMap((g) => g.items)
@@ -150,6 +150,18 @@ export const routes: Routes = [
       {
         path: 'reports/:reference/versions/:n', canMatch: [permissionGuard], data: { title: 'nav.reports', permissions: [P.reports.read] },
         loadComponent: () => import('./features/reports/detail/report-detail.component').then((m) => m.ReportDetailComponent),
+      },
+      {
+        path: 'correspondence', canMatch: [permissionGuard], data: { title: 'nav.correspondence', permissions: [P.correspondence.read] },
+        loadComponent: () => import('./features/correspondence/list/correspondence-list.component').then((m) => m.CorrespondenceListComponent),
+      },
+      {
+        path: 'correspondence/new', canMatch: [permissionGuard], data: { title: 'correspondence.create.title', permissions: [P.correspondence.read, P.correspondence.create] },
+        loadComponent: () => import('./features/correspondence/create/register-letter.component').then((m) => m.RegisterLetterComponent),
+      },
+      {
+        path: 'correspondence/:reference', canMatch: [permissionGuard], data: { title: 'nav.correspondence', permissions: [P.correspondence.read] },
+        loadComponent: () => import('./features/correspondence/detail/letter-detail.component').then((m) => m.LetterDetailComponent),
       },
       {
         path: 'admin/templates', canMatch: [permissionGuard], data: { title: 'nav.templates', permissions: [P.reportTemplates.manage] },

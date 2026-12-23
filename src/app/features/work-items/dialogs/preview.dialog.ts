@@ -9,8 +9,10 @@ import { TranslatePipe } from '../../../core/i18n/translate.pipe';
 import { IconComponent } from '../../../core/ui/icon.component';
 import { WorkItemsApi } from '../data/work-items.api';
 import { AttachmentItem } from '../data/work-item.models';
+import { SectionSource } from '../shared/section-source';
 
-export interface PreviewData { itemId: string; file: AttachmentItem; download: () => void; }
+/** `source` is the client of the record the file is on (task, report, letter); a work item when left out. */
+export interface PreviewData { itemId: string; file: AttachmentItem; download: () => void; source?: SectionSource; }
 
 /**
  * File preview (09 §11): PDF in a frame (blob forced to application/pdf, so only the PDF viewer can load; Chrome
@@ -57,7 +59,7 @@ export interface PreviewData { itemId: string; file: AttachmentItem; download: (
 })
 export class PreviewDialogComponent {
   protected readonly data = inject<PreviewData>(MAT_DIALOG_DATA);
-  private readonly api = inject(WorkItemsApi);
+  private readonly workItems = inject(WorkItemsApi);
   private readonly sanitizer = inject(DomSanitizer);
   private readonly language = inject(LanguageService);
   protected readonly loading = signal(true);
@@ -76,7 +78,7 @@ export class PreviewDialogComponent {
   private async load(): Promise<void> {
     const kind = this.data.file.kind;
     try {
-      const blob = await firstValueFrom(this.api.content(this.data.itemId, this.data.file.id, kind === 'pdf' || kind === 'image'));
+      const blob = await firstValueFrom((this.data.source ?? this.workItems).content(this.data.itemId, this.data.file.id, kind === 'pdf' || kind === 'image'));
       if (kind === 'pdf' || kind === 'image') {
         this.mode.set(kind);
         // Re-type the blob from the server-checked kind, never from the response, so the frame cannot render HTML.

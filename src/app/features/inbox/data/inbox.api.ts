@@ -4,9 +4,12 @@ import { Observable, shareReplay } from 'rxjs';
 import { API_BASE_URL } from '../../../core/http/api-base-url';
 import { PendingAction } from '../../../core/notifications/notifications.models';
 import {
-  ForwardRoutingRequest, InboxCounts, InboxMeta, InboxQuery, InboxRow, InboxSettings, PagedResult, RoutingChainDto, RoutingDetail,
+  ForwardRoutingRequest, HistoryKind, InboxCounts, InboxMeta, InboxQuery, InboxRow, InboxSettings, PagedResult, RoutingChainDto, RoutingDetail,
   RoutingHistoryRow, RoutingOptions, RoutingPreview, RoutingPurpose, SendRoutingRequest, SendRoutingResponse, SentRow, SubjectKind,
 } from './inbox.models';
+
+/** Where each kind of record keeps its routing history in the API. */
+const RECORD_PATH: Record<HistoryKind, string> = { work_item: 'work-items', task: 'tasks', correspondence: 'correspondence' };
 
 /** Recipient actions: POST /api/routings/{id}/{route}. */
 export type RoutingActionRoute = 'acknowledge' | 'start' | 'mark-read' | 'complete' | 'return' | 'cancel';
@@ -74,11 +77,10 @@ export class InboxApi {
     return this.http.post<{ version: number }>(`${this.base}/routings/${id}/${route}`, body);
   }
 
-  history(kind: SubjectKind, id: string, page = 1, pageSize = 10, includeTasks = false): Observable<PagedResult<RoutingHistoryRow>> {
-    const path = kind === 'task' ? 'tasks' : 'work-items';
+  history(kind: HistoryKind, id: string, page = 1, pageSize = 10, includeTasks = false): Observable<PagedResult<RoutingHistoryRow>> {
     let p = new HttpParams().set('page', page).set('pageSize', pageSize);
     if (includeTasks && kind === 'work_item') p = p.set('includeTasks', true);
-    return this.http.get<PagedResult<RoutingHistoryRow>>(`${this.base}/${path}/${id}/routings`, { params: p });
+    return this.http.get<PagedResult<RoutingHistoryRow>>(`${this.base}/${RECORD_PATH[kind]}/${id}/routings`, { params: p });
   }
 
   settings(): Observable<InboxSettings> { return this.http.get<InboxSettings>(`${this.base}/admin/inbox-settings`); }

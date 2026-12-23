@@ -195,7 +195,7 @@ export class AttachmentsComponent {
   protected dismiss(u: Upload): void { this.uploads.update((l) => l.filter((x) => x.key !== u.key)); }
 
   protected preview(f: AttachmentItem): void {
-    this.dialog.open(PreviewDialogComponent, { data: { itemId: this.itemId(), file: f, download: () => this.download(f) }, width: '960px', maxWidth: '96vw' });
+    this.dialog.open(PreviewDialogComponent, { data: { itemId: this.itemId(), file: f, download: () => this.download(f), source: this.api }, width: '960px', maxWidth: '96vw' });
   }
 
   protected async download(f: AttachmentItem): Promise<void> {

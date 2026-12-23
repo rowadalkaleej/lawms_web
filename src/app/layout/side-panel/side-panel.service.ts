@@ -1,5 +1,5 @@
 import { Injectable, Type, inject, signal } from '@angular/core';
-import { NavigationStart, Router } from '@angular/router';
+import { NavigationStart, Params, Router } from '@angular/router';
 import { filter } from 'rxjs';
 
 export interface SidePanelRequest {
@@ -10,6 +10,8 @@ export interface SidePanelRequest {
   title: string;
   /** The route of the same record as a full page: the square button, or dragging to the far edge, navigates here. */
   fullPageUrl: readonly unknown[];
+  /** Query string of that page, e.g. the letter a reply answers. */
+  fullPageQuery?: Params;
   /** Called when the user closes the panel (not when it turns into the full page). */
   onClose?: () => void;
 }
@@ -42,7 +44,7 @@ export class SidePanel {
   /** Swap the panel for the record's own page: same URL as a deep link, works with reload and back. */
   openFullPage(): void {
     const current = this._current();
-    if (current) void this.router.navigate([...current.fullPageUrl]);
+    if (current) void this.router.navigate([...current.fullPageUrl], { queryParams: current.fullPageQuery });
   }
 
   isOpen(input: string, value: unknown): boolean {
