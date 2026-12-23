@@ -53,6 +53,13 @@ class Client {
     });
   }
 
+  async upload(letterId: string): Promise<void> {
+    const r = await this.ctx.post(`/api/correspondence/${letterId}/attachments`, {
+      headers: { Authorization: `Bearer ${this.token}` }, multipart: { files: { name: 'letter.pdf', mimeType: 'application/pdf', buffer: PDF } },
+    });
+    expect(r.ok(), await r.text()).toBeTruthy();
+  }
+
   item(title: string, confidentiality: string, memberIds: string[] = []): Promise<Ref> {
     return this.call<Ref>('POST', '/api/work-items', {
       title, description: null, categoryId: lookup('work_item_categories', 'e2e_contract'), ownerId: userId(USERS.coReg.email), memberIds, viewerIds: [], priority: 'medium',
@@ -233,6 +240,45 @@ test('a refused file is named; the letter is saved anyway', async ({ browser }) 
   await expect(a.getByTestId('letter-files').locator('li')).toHaveAttribute('data-state', 'failed');
   await a.getByTestId('letter-open').click();
   await expect(a.getByTestId('letter-heading')).toHaveText('Letter with a bad file');
+  await noRawKeys(a);
+});
+
+test('a letter is not saved while its work item is unknown, and an answer to our letter is linked to it', async ({ browser }) => {
+  const item = await reg.item('Matter with its own letters', 'confidential');
+  const a = await as(browser, USERS.coReg.email);
+  // The work item can't be loaded: saving would register the letter without it, open to everyone.
+  await a.route(`**/api/work-items/${item.reference}`, (r) => r.abort());
+  await a.goto(`/correspondence/new?type=incoming&workItem=${item.reference}`);
+  await a.getByTestId('letter-subject').fill('Letter about a private matter');
+  await a.getByTestId('letter-party').fill('City council');
+  await expect(a.getByTestId('create-error')).toBeVisible();
+  await expect(a.getByTestId('letter-save')).toBeDisabled();
+  await a.unroute(`**/api/work-items/${item.reference}`);
+
+  // Typed but not picked from the list.
+  await a.goto('/correspondence/new?type=incoming');
+  await a.getByTestId('letter-subject').fill('Letter about a private matter');
+  await a.getByTestId('letter-party').fill('City council');
+  await expect(a.getByTestId('letter-save')).toBeEnabled();
+  await a.getByTestId('letter-item').fill(item.reference);
+  await expect(a.getByTestId('letter-item-unpicked')).toBeVisible();
+  await expect(a.getByTestId('letter-save')).toBeDisabled();
+  await a.getByTestId('letter-item-option').first().click();
+  await expect(a.getByTestId('letter-save')).toBeEnabled();
+
+  // Our letter went out; what comes back is registered from it.
+  const ours = await reg.letter('Question to finance', { type: 'internal', direction: 'sent' });
+  await reg.upload(ours.id);
+  await open(a, ours.reference);
+  await action(a, 'mark_sent');
+  await a.getByTestId('sent-confirm').click();
+  await expect(status(a)).toHaveText('Sent');
+  await action(a, 'reply');
+  await expect(a.getByTestId('reply-to')).toContainText(ours.reference);
+  await a.getByTestId('letter-save').click();
+  await expect(a.getByTestId('letter-heading')).toHaveText('Reply: Question to finance');
+  await expect(status(a)).toHaveText('Registered');
+  await expect(a.getByTestId('letter-thread')).toContainText(ours.reference);
   await noRawKeys(a);
 });
 

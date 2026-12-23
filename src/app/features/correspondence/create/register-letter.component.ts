@@ -79,6 +79,9 @@ export class RegisterLetterComponent {
   protected readonly replyRequired = signal(false);
   protected readonly replyDueDate = signal('');
   protected readonly files = signal<ChosenFile[]>([]);
+  /** The original, work item or task this letter was opened from: nothing is saved before it is known (it decides the confidentiality). */
+  protected readonly context = signal<'ready' | 'loading' | 'failed'>('ready');
+  protected readonly itemUnpicked = signal(false);
   protected readonly busy = signal(false);
   protected readonly error = signal('');
   /** The saved letter: from here on only files are left to send. */
@@ -92,6 +95,11 @@ export class RegisterLetterComponent {
     type: this.picked(), direction: this.chosenDirection(), subject: this.subject(), party: this.party(), letterDate: this.letterDate(),
     replyRequired: this.replyRequired(), replyDueDate: this.replyDueDate(),
   }, this.today())));
+  protected readonly title = computed(() => {
+    const o = this.original();
+    return `correspondence.create.${!o ? 'title' : o.direction === 'sent' ? 'answerTitle' : 'replyTitle'}`;
+  });
+  protected readonly canSave = computed(() => !this.problems().size && !this.busy() && this.context() === 'ready' && !this.itemUnpicked());
   protected readonly failed = computed(() => this.files().filter((f) => f.state === 'failed').length);
 
   constructor() {
@@ -106,6 +114,7 @@ export class RegisterLetterComponent {
   }
 
   private async loadContext(replyTo?: string, workItem?: string, task?: string): Promise<void> {
+    this.context.set(replyTo || workItem || task ? 'loading' : 'ready');
     try {
       if (replyTo) {
         const o = await firstValueFrom(this.api.get(replyTo));
@@ -123,7 +132,9 @@ export class RegisterLetterComponent {
         const w = (await firstValueFrom(this.workItems.get(workItem))).body;
         if (w) this.item.set({ id: w.id, reference: w.reference, title: w.title });
       }
+      this.context.set('ready');
     } catch (e) {
+      this.context.set('failed');
       this.error.set(errorMessage(this.language, e));
     }
   }
@@ -149,7 +160,7 @@ export class RegisterLetterComponent {
   protected async save(): Promise<void> {
     const type = this.picked();
     const direction = this.direction();
-    if (!type || !direction || this.problems().size || this.busy()) return;
+    if (!type || !direction || !this.canSave()) return;
     const received = direction === 'received';
     this.busy.set(true);
     this.error.set('');

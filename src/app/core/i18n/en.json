@@ -2947,6 +2947,7 @@
     "noReplyNeeded": "No reply needed",
     "approvedOn": "Approved {date}",
     "noSummary": "No summary.",
+    "pickItem": "Choose a work item from the list, or clear this field.",
     "thread": "Letter and replies",
     "followUps": "Follow-up tasks",
     "forwarding": "Forwarding",
@@ -3033,6 +3034,7 @@
     "create": {
       "title": "Register letter",
       "replyTitle": "Reply to a letter",
+      "answerTitle": "Register the answer to our letter",
       "replyTo": "Reply to",
       "sameItem": "on the same work item",
       "replySubject": "Reply: {subject}",
@@ -3054,6 +3056,7 @@
     "next": {
       "answered": "Answered. Close it when nothing is left to do.",
       "noReply": "No reply needed. Close it when the work is done.",
+      "reopened": "Reopened after it was answered. Set a new reply date if it needs another reply.",
       "replyDue": "Reply due {when} ({date}).",
       "replyLate": "The reply is overdue: it was due {when} ({date}).",
       "addFile": "Add the letter's file, then send it.",
@@ -3068,6 +3071,7 @@
       "change_deadline": "Change reply date",
       "start": "Start",
       "reply": "Reply",
+      "register_answer": "Register the answer",
       "close": "Close",
       "reopen": "Reopen",
       "submit": "Submit for approval",

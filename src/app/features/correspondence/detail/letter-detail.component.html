@@ -14,7 +14,7 @@
       <div class="actions" data-testid="letter-actions">
         @if (inPanel()) { <button mat-stroked-button type="button" (click)="openFull()" data-testid="open-full"><lawms-icon name="maximize" [size]="16" class="gap" />{{ 'correspondence.openFull' | t }}</button> }
         @if (actions().primary; as p) {
-          <button mat-flat-button class="lawms-cta" type="button" [disabled]="busy()" (click)="run(p)" [attr.data-testid]="'action-' + p"><lawms-icon [name]="icon(p)" [size]="16" class="gap" />{{ 'correspondence.actions.' + p | t }}</button>
+          <button mat-flat-button class="lawms-cta" type="button" [disabled]="busy()" (click)="run(p)" [attr.data-testid]="'action-' + p"><lawms-icon [name]="icon(p)" [size]="16" class="gap" />{{ label(p, l) | t }}</button>
         }
         @if (l.allowedActions.includes('forward')) {
           <lawms-route-button kind="correspondence" [recordId]="l.id" [reference]="l.reference" [title]="l.subject" [reloadKey]="reloadKey()" (sent)="afterChange()" />
@@ -23,7 +23,7 @@
           <button mat-stroked-button type="button" [matMenuTriggerFor]="moreMenu" data-testid="action-more"><lawms-icon name="more" [size]="16" class="gap" />{{ 'common.more' | t }}</button>
           <mat-menu #moreMenu="matMenu">
             @for (a of actions().menu; track a) {
-              <button mat-menu-item type="button" (click)="run(a)" [class.danger]="a === 'cancel'" [attr.data-testid]="'action-' + a"><lawms-icon [name]="icon(a)" [size]="16" class="gap" />{{ 'correspondence.actions.' + a | t }}</button>
+              <button mat-menu-item type="button" (click)="run(a)" [class.danger]="a === 'cancel'" [attr.data-testid]="'action-' + a"><lawms-icon [name]="icon(a)" [size]="16" class="gap" />{{ label(a, l) | t }}</button>
             }
           </mat-menu>
         }

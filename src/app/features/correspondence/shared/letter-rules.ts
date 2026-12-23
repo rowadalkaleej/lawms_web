@@ -54,10 +54,15 @@ export function letterActions(l: Pick<LetterDetail, 'direction' | 'status' | 're
   const order: LetterAction[] =
     l.direction === 'sent' ? ['mark_sent', 'submit']
     : l.status === 'responded' ? ['close']
-    : l.status === 'registered' || l.status === 'in_progress' ? (l.reply.required ? ['reply', 'start', 'close'] : ['start', 'close'])
+    : l.status === 'registered' || l.status === 'in_progress' ? (l.reply.required && !l.reply.answeredAtUtc ? ['reply', 'start', 'close'] : ['start', 'close'])
     : [];
   const primary = order.find((a) => allowed.has(a)) ?? null;
   return { primary, menu: MENU_ORDER.filter((a) => allowed.has(a) && a !== primary) };
+}
+
+/** Label of an action: on a letter we sent, "reply" registers the answer that came back. */
+export function actionLabel(a: LetterAction, direction: LetterDirection): string {
+  return `correspondence.actions.${a === 'reply' && direction === 'sent' ? 'register_answer' : a}`;
 }
 
 export type NextTone = 'info' | 'warn' | 'late' | 'done';
@@ -70,6 +75,8 @@ export function nextStep(l: Pick<LetterDetail, 'direction' | 'status' | 'reply' 
   if (l.direction === 'received') {
     if (l.status === 'responded') return { key: k('answered'), tone: 'done' };
     if (l.status === 'closed') return null;
+    // Reopened after its answer went out: nothing is due until a new reply date is set.
+    if (l.reply.answeredAtUtc) return { key: k('reopened'), tone: 'info' };
     if (!l.reply.required || !l.reply.dueDate) return { key: k('noReply'), tone: 'info' };
     return l.reply.overdue ? { key: k('replyLate'), tone: 'late', date: l.reply.dueDate } : { key: k('replyDue'), tone: 'info', date: l.reply.dueDate };
   }

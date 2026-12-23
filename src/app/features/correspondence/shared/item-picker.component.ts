@@ -28,7 +28,7 @@ export interface LetterItemPick { id: string; reference: string; title: string |
         <mat-autocomplete #ac="matAutocomplete" (optionSelected)="pick($event.option.value)">
           @for (i of options(); track i.id) { <mat-option [value]="i" [attr.data-testid]="testId() + '-option'"><b class="ltr">{{ i.reference }}</b> · {{ i.title }}</mat-option> }
         </mat-autocomplete>
-        @if (hint()) { <mat-hint>{{ hint()! | t }}</mat-hint> }
+        @if (unpicked()) { <mat-hint [attr.data-testid]="testId() + '-unpicked'">{{ 'correspondence.pickItem' | t }}</mat-hint> } @else if (hint()) { <mat-hint>{{ hint()! | t }}</mat-hint> }
       </mat-form-field>
     }
   `,
@@ -49,6 +49,8 @@ export class LetterItemPickerComponent {
   readonly locked = input(false);
   readonly openOnly = input(true);
   readonly testId = input('letter-item');
+  /** Text was typed but no work item was picked: saving now would drop it, and with it the letter's confidentiality. */
+  readonly unpicked = model(false);
   private readonly api = inject(WorkItemsApi);
   protected readonly query = signal('');
   protected readonly options = signal<WorkItemListItem[]>([]);
@@ -59,6 +61,7 @@ export class LetterItemPickerComponent {
   protected onInput(value: string | WorkItemListItem): void {
     if (typeof value !== 'string') return;
     this.query.set(value);
+    this.unpicked.set(value.trim() !== '');
     if (this.timer) clearTimeout(this.timer);
     this.timer = setTimeout(async () => {
       const q = value.trim();
@@ -71,6 +74,7 @@ export class LetterItemPickerComponent {
   protected pick(i: WorkItemListItem): void {
     this.item.set({ id: i.id, reference: i.reference, title: i.title });
     this.query.set('');
+    this.unpicked.set(false);
     this.options.set([]);
   }
 }

@@ -1,7 +1,7 @@
 import ar from '../../../core/i18n/ar.json';
 import { LetterAction, LetterDetail, LetterStatus } from '../data/correspondence.models';
 import {
-  RegisterForm, asksFinalAnswer, closeNeedsReason, daysBetween, directionOf, letterActions, letterThread, nextStep, partyLabel, registerProblems, replyKind,
+  RegisterForm, actionLabel, asksFinalAnswer, closeNeedsReason, daysBetween, directionOf, letterActions, letterThread, nextStep, partyLabel, registerProblems, replyKind,
 } from './letter-rules';
 
 const letter = (p: Partial<LetterDetail>): LetterDetail => ({
@@ -76,6 +76,19 @@ describe('letter rules', () => {
     expect(key(outgoing({ status: 'approved' }))).toBe('send');
     expect(key(letter({ status: 'cancelled' }))).toBeNull();
     expect(key(letter({ status: 'closed' }))).toBeNull();
+  });
+
+  it('treats a reopened letter that was answered as needing nothing until a new date is set', () => {
+    const l = letter({ status: 'in_progress', reply: { ...due(), answeredAtUtc: '2026-12-22T08:00:00Z' }, allowedActions: ['reply', 'close', 'change_deadline'] });
+    expect(nextStep(l)).toEqual({ key: 'correspondence.next.reopened', tone: 'info' });
+    expect(letterActions(l).primary).toBe('close');
+  });
+
+  it('calls the reply to our own letter "register the answer"', () => {
+    expect(actionLabel('reply', 'received')).toBe('correspondence.actions.reply');
+    expect(actionLabel('reply', 'sent')).toBe('correspondence.actions.register_answer');
+    expect(actionLabel('close', 'sent')).toBe('correspondence.actions.close');
+    expect(ar.correspondence.actions.register_answer).toBeTruthy();
   });
 
   it('orders the thread oldest first and marks the open letter', () => {

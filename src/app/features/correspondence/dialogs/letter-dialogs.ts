@@ -355,7 +355,7 @@ export class LetterLinkDialogComponent extends LetterDialogBase {
     <mat-dialog-content><div class="col">
       <mat-form-field appearance="outline" subscriptSizing="dynamic"><mat-label>{{ 'tasks.fields.title' | t }}</mat-label>
         <input matInput required maxlength="200" [ngModel]="title()" (ngModelChange)="title.set($event)" data-testid="followup-title" /></mat-form-field>
-      <lawms-letter-item-picker [item]="item()" (itemChange)="pick($event)" [optional]="!needsItem" testId="followup-item" />
+      <lawms-letter-item-picker [item]="item()" (itemChange)="pick($event)" [(unpicked)]="unpicked" [optional]="!needsItem" testId="followup-item" />
       @if (itemFinished) { <p class="hint" data-testid="followup-finished">{{ 'correspondence.dialog.create_follow_up.finished' | t }} <b class="ltr">{{ letter.workItem?.reference }}</b></p> }
       @if (needsItem) { <p class="hint">{{ 'correspondence.dialog.create_follow_up.needsItem' | t }}</p> }
       <div class="grid">
@@ -372,7 +372,7 @@ export class LetterLinkDialogComponent extends LetterDialogBase {
     </div></mat-dialog-content>
     <mat-dialog-actions align="end">
       <button mat-button type="button" mat-dialog-close>{{ 'common.cancel' | t }}</button>
-      <button mat-flat-button type="button" [disabled]="busy() || title().trim().length < 3 || (needsItem && !item())" (click)="ok()" data-testid="followup-create">{{ (confirmAdd() ? 'correspondence.dialog.create_follow_up.addAndCreate' : 'correspondence.actions.create_follow_up') | t }}</button>
+      <button mat-flat-button type="button" [disabled]="busy() || title().trim().length < 3 || (needsItem && !item()) || unpicked()" (click)="ok()" data-testid="followup-create">{{ (confirmAdd() ? 'correspondence.dialog.create_follow_up.addAndCreate' : 'correspondence.actions.create_follow_up') | t }}</button>
     </mat-dialog-actions>`,
   styles: STYLES,
 })
@@ -386,6 +386,7 @@ export class LetterFollowUpDialogComponent extends LetterDialogBase {
   protected readonly needsItem = this.letter.confidentiality !== 'internal';
   protected readonly title = signal(this.language.t('correspondence.dialog.create_follow_up.defaultTitle', { subject: this.letter.subject }).slice(0, 200));
   protected readonly item = signal<LetterItemPick | null>(this.letter.workItem && !this.itemFinished ? this.letter.workItem : null);
+  protected readonly unpicked = signal(false);
   protected readonly typeId = signal<string | null>(null);
   protected readonly priority = signal('medium');
   protected readonly dueDate = signal('');

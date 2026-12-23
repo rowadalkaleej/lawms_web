@@ -38,7 +38,7 @@ import {
 import { LetterActivityComponent } from '../shared/letter-activity.component';
 import { LETTER_CHIPS } from '../shared/letter-chips';
 import { LetterPreviewComponent } from '../shared/letter-preview.component';
-import { closeNeedsReason, daysBetween, letterActions, letterThread, nextStep, partyLabel } from '../shared/letter-rules';
+import { actionLabel, closeNeedsReason, daysBetween, letterActions, letterThread, nextStep, partyLabel } from '../shared/letter-rules';
 
 const ICON: Partial<Record<LetterAction, IconName>> = {
   edit: 'edit', change_deadline: 'clock', start: 'play', reply: 'undo', close: 'check', reopen: 'undo', submit: 'send', recall: 'undo', mark_sent: 'checks',
@@ -118,6 +118,7 @@ export class LetterDetailComponent {
   protected name(u: UserReference | null | undefined): string { return personName(this.language, u); }
   protected date(d: string | null | undefined): string { return d ? formatDate(d.length === 10 ? `${d}T00:00:00` : d, this.language.lang()) : ''; }
   protected icon(a: LetterAction): IconName { return ICON[a] ?? 'more'; }
+  protected label(a: LetterAction, l: LetterDetail): string { return actionLabel(a, l.direction); }
   protected party(l: LetterDetail): string { return partyLabel(l.direction); }
 
   async load(): Promise<void> {
@@ -186,7 +187,7 @@ export class LetterDetailComponent {
   private reply(l: LetterDetail): void {
     if (this.viewport.phone()) { void this.router.navigate(['/correspondence/new'], { queryParams: { replyTo: l.reference } }); return; }
     this.panel.open({
-      component: RegisterLetterComponent, inputs: { inPanel: true, replyTo: l.reference }, title: 'correspondence.create.replyTitle', fullPageUrl: ['/correspondence/new'],
+      component: RegisterLetterComponent, inputs: { inPanel: true, replyTo: l.reference }, title: l.direction === 'sent' ? 'correspondence.create.answerTitle' : 'correspondence.create.replyTitle', fullPageUrl: ['/correspondence/new'],
       fullPageQuery: { replyTo: l.reference },
     });
   }

@@ -1,6 +1,6 @@
 @if (!inPanel()) {
   <a class="back" routerLink="/correspondence"><lawms-icon name="arrow" [size]="15" class="flip" />{{ 'correspondence.title' | t }}</a>
-  <h1>{{ (original() ? 'correspondence.create.replyTitle' : 'correspondence.create.title') | t }}</h1>
+  <h1>{{ title() | t }}</h1>
 }
 <div class="body" [class.lawms-card]="!inPanel()">
   @if (saved(); as s) {
@@ -70,7 +70,7 @@
 
       @if (!original()) {
         @if (fromTask(); as t) { <p class="parent"><lawms-icon name="tasks" [size]="15" /><span>{{ 'correspondence.create.fromTask' | t }} <b class="ltr">{{ t.reference }}</b> {{ t.title }}</span></p> }
-        <lawms-letter-item-picker [(item)]="item" [locked]="!!fromTask() || !!workItem()" testId="letter-item" />
+        <lawms-letter-item-picker [(item)]="item" [(unpicked)]="itemUnpicked" [locked]="!!fromTask() || !!workItem()" testId="letter-item" />
         <p class="hint">{{ 'correspondence.create.itemHint' | t }}</p>
       }
       <ng-container [ngTemplateOutlet]="filesTpl" />
@@ -108,6 +108,6 @@
     <button mat-flat-button class="lawms-cta" type="button" [disabled]="busy()" (click)="openLetter()" data-testid="letter-open">{{ 'correspondence.create.open' | t }}</button>
   } @else {
     <button mat-button type="button" (click)="cancel()">{{ 'common.cancel' | t }}</button>
-    <button mat-flat-button class="lawms-cta" type="button" [disabled]="problems().size > 0 || busy()" (click)="save()" data-testid="letter-save"><lawms-icon name="check" [size]="16" class="gap" />{{ 'correspondence.create.save' | t }}</button>
+    <button mat-flat-button class="lawms-cta" type="button" [disabled]="!canSave()" (click)="save()" data-testid="letter-save"><lawms-icon name="check" [size]="16" class="gap" />{{ 'correspondence.create.save' | t }}</button>
   }
 </div>
