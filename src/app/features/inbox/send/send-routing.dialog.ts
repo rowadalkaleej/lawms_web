@@ -70,7 +70,7 @@ export function sendProblems(p: PurposeMeta | null, recipients: number, max: num
           </ul>
         }
         @if (needsAdd()) {
-          <mat-checkbox [checked]="addAsMembers()" (change)="addAsMembers.set($event.checked)" data-testid="rt-add-members">{{ 'inbox.send.addAsMembers' | t: { n: preview()!.willBeAdded.length } }}</mat-checkbox>
+          <mat-checkbox [checked]="addAsMembers()" (change)="addAsMembers.set($event.checked)" data-testid="rt-add-members">{{ 'inbox.send.addAsMembers' | t: { names: addedNames() } }}</mat-checkbox>
         }
 
         <mat-form-field appearance="outline">
@@ -151,6 +151,8 @@ export class SendRoutingDialogComponent {
   protected readonly purposes = computed(() => (this.meta()?.purposes ?? []).filter((p) => this.target.purposes.includes(p.key)));
   protected readonly rule = computed(() => this.meta()?.purposes.find((p) => p.key === this.purpose()) ?? null);
   protected readonly maxRecipients = computed(() => this.meta()?.maxRecipients ?? 20);
+  /** Who gets access to the record by this send. */
+  protected readonly addedNames = computed(() => (this.preview()?.willBeAdded ?? []).map((u) => this.language.pick(u.fullNameAr, u.fullNameEn)).join('، '));
   protected readonly needsAdd = computed(() => (this.preview()?.willBeAdded.length ?? 0) > 0);
   protected readonly states = computed<Record<string, PickedState>>(() => {
     const p = this.preview();

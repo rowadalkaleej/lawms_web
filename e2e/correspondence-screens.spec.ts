@@ -99,7 +99,7 @@ async function makeData(browser: Browser, lang: 'ar' | 'en'): Promise<Data> {
     title, description: null, categoryId: lookup('work_item_categories', 'e2e_contract'), ownerId: regId, memberIds: [mgrId, respId, apprId], viewerIds: [], priority: 'high',
     confidentiality, startDate: null, dueDate: day(30),
   });
-  const work = await item(t.item, 'internal');
+  const work = await item(t.item, 'confidential');
   const secret = await item(t.secret, 'restricted');
   const letter = (c: Client, i: number, type: string, direction: string, body: Record<string, unknown>) => c.call<Ref>('POST', '/api/correspondence', {
     type, direction, subject: t.letters[i][0], party: t.letters[i][1], partyReference: i % 2 ? null : `REF/${120 + i}`, letterDate: day(-6), summary: null, responsibleId: respId,
@@ -110,7 +110,7 @@ async function makeData(browser: Browser, lang: 'ar' | 'en'): Promise<Data> {
   await reg.file(original, t.file, png);
   await resp.post(original, 'start');
   const followUp = await resp.call<{ taskReference: string }>('POST', `/api/correspondence/${original.id}/follow-up`, {
-    title: t.followUp, description: null, workItemId: work.id, withoutWorkItem: false, typeId: lookup('task_types', 'e2e_drafting'), assigneeId: regId, dueDate: day(2),
+    title: t.followUp, description: null, workItemId: work.id, typeId: lookup('task_types', 'e2e_drafting'), assigneeId: regId, dueDate: day(2),
     priority: 'high', complexity: null, requiresReview: false, confirmAddToWorkItem: false,
   });
   const waiting = await letter(resp, 1, 'outgoing', 'sent', { replyToId: original.id, letterDate: day(0), summary: t.summary });
@@ -123,7 +123,7 @@ async function makeData(browser: Browser, lang: 'ar' | 'en'): Promise<Data> {
   const asked = await letter(resp, 4, 'internal', 'received', { replyDueDate: day(6) });
   await resp.call('POST', '/api/routings', {
     subjectKind: 'correspondence', subjectId: asked.id, purpose: 'response', recipientIds: [regId], instructions: t.ask, priority: 'medium', dueDate: day(4),
-    requiresAck: false, addAsMembers: false,
+    requiresAck: false, addAsMembers: true,
   });
   const draft = await letter(resp, 5, 'outgoing', 'sent', { letterDate: day(0) });
   await resp.file(draft, t.file, png);

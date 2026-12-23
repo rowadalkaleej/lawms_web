@@ -3,7 +3,7 @@ import { authGuard, guestGuard, passwordChangeGuard, permissionGuard } from './c
 import { P } from './core/auth/permissions';
 import { NAV } from './layout/nav';
 
-const BUILT = new Set(['/work-items', '/admin/deleted-records', '/overview', '/admin/users', '/admin/roles', '/admin/job-titles', '/admin/configuration', '/admin/audit', '/audit/supervised', '/admin/notifications', '/tasks', '/inbox', '/dashboard', '/workload', '/performance', '/reports', '/admin/templates', '/correspondence']);
+const BUILT = new Set(['/work-items', '/admin/deleted-records', '/overview', '/admin/users', '/admin/roles', '/admin/job-titles', '/admin/configuration', '/admin/audit', '/audit/supervised', '/admin/notifications', '/tasks', '/inbox', '/dashboard', '/workload', '/performance', '/reports', '/admin/templates', '/correspondence', '/handovers']);
 
 /** Screens of later features: same route and permission as the menu, showing a "coming soon" page (06-frontend §5). */
 const placeholders: Route[] = NAV.flatMap((g) => g.items)
@@ -59,6 +59,11 @@ export const routes: Routes = [
       {
         path: 'performance/:userId', data: { title: 'nav.performance' },
         loadComponent: () => import('./features/kpis/performance/person-performance.component').then((m) => m.PersonPerformanceComponent),
+      },
+      {
+        path: 'handovers', canMatch: [permissionGuard],
+        data: { title: 'nav.handovers', anyPermissions: [P.workItems.transfer, P.correspondence.manage, P.reports.manage] },
+        loadComponent: () => import('./features/handovers/handovers.component').then((m) => m.HandoversComponent),
       },
       { path: 'profile', data: { title: 'userMenu.account' }, loadComponent: () => import('./features/profile/profile.component').then((m) => m.ProfileComponent) },
       {

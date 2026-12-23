@@ -14,7 +14,7 @@ import { CorrespondenceApi } from '../data/correspondence.api';
 const ICONS: Record<string, IconName> = {
   registered: 'mail', details_changed: 'edit', started: 'play', replied: 'undo', submitted: 'send', approved: 'check', returned: 'undo', recalled: 'undo',
   sent: 'send', answered: 'checks', closed: 'check', reopened: 'undo', cancelled: 'ban', responsible_changed: 'transfer', deadline_changed: 'clock',
-  linked: 'briefcase', attachment_added: 'paperclip', attachment_removed: 'trash', attachment_restored: 'undo', follow_up_created: 'tasks',
+  linked: 'briefcase', attachment_added: 'paperclip', attachment_renamed: 'edit', attachment_removed: 'trash', attachment_restored: 'undo', follow_up_created: 'tasks',
   archived: 'archive', unarchived: 'archive', routing_sent: 'inbox', routing_completed: 'inbox', routing_returned: 'inbox', routing_cancelled: 'inbox',
 };
 const PAGE = 10;

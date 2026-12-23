@@ -6,7 +6,7 @@ import { PagedResult } from '../../work-items/data/work-item.models';
 import {
   AssignCandidate, CapacityRequest, CategoryKpis, Dashboard, DelayExcuseState, EvaluationRequest, KpiDefinitions, KpiHistoryCount, KpiSettings,
   KpiSettingsRequest, KpiTarget, KpiTargetInput, OverviewKpis, PerformanceRecord, PerformanceTeam, PerformanceTrend, PeriodQuery, PersonCapacity,
-  PersonPerformance, PersonWorkload, RedistributeChange, RedistributeResult, RoutingReport, RunningTimer, TaskEvaluation, TimeEntry, TimeEntryList,
+  PersonPerformance, PersonWorkload, RedistributeChange, RedistributeResult, RoutingReport, LetterReport, RunningTimer, TaskEvaluation, TimeEntry, TimeEntryList,
   TimeEntryRequest, WorkloadForecast, WorkloadRow, WorkloadTeam,
 } from './kpi.models';
 
@@ -63,6 +63,7 @@ export class KpiApi {
     return this.http.get<PagedResult<PerformanceRecord>>(`${this.base}/performance/${userId}/records`, { params: periodParams(q).set('kpi', kpi).set('page', page) });
   }
   teamRoutings(q: PeriodQuery): Observable<RoutingReport> { return this.http.get<RoutingReport>(`${this.base}/performance/team/routings`, { params: periodParams(q) }); }
+  teamLetters(q: PeriodQuery): Observable<LetterReport> { return this.http.get<LetterReport>(`${this.base}/performance/team/letters`, { params: periodParams(q) }); }
   myRoutings(q: PeriodQuery): Observable<RoutingReport> { return this.http.get<RoutingReport>(`${this.base}/performance/me/routings`, { params: periodParams(q) }); }
   summaryGenerated(userId: string, from: string, to: string): Observable<void> {
     return this.http.post<void>(`${this.base}/performance/${userId}/summary-generated`, { from, to });

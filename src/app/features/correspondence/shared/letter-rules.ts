@@ -43,6 +43,11 @@ export function closeNeedsReason(l: Pick<LetterDetail, 'reply' | 'status'>): boo
   return l.reply.required && !l.reply.answeredAtUtc && l.status !== 'responded';
 }
 
+/** What still stops the reopen dialog: a reason, and a reply date from today on unless no reply is needed (D2). */
+export function reopenProblem(f: { reason: string; noReply: boolean; date: string }, today: string): boolean {
+  return f.reason.trim().length < 3 || (!f.noReply && (!f.date || f.date < today));
+}
+
 const MENU_ORDER: readonly LetterAction[] = [
   'reply', 'mark_sent', 'submit', 'start', 'close', 'edit', 'recall', 'create_follow_up', 'change_deadline', 'change_responsible', 'link',
   'reopen', 'unarchive', 'archive', 'cancel',
@@ -83,7 +88,7 @@ export function nextStep(l: Pick<LetterDetail, 'direction' | 'status' | 'reply' 
   switch (l.status) {
     case 'draft':
       if (!l.attachmentsCount) return { key: k('addFile'), tone: 'warn' };
-      return { key: k(l.approval.required ? 'submit' : 'sendOrSubmit'), tone: 'info' };
+      return { key: k('submit'), tone: 'info' };
     case 'in_approval': return { key: k('waitingApproval'), tone: 'info', person: 'approver' };
     case 'approved': return { key: k('send'), tone: 'done' };
     case 'sent': return { key: k('sent'), tone: 'done' };

@@ -70,6 +70,6 @@ export interface UpdateLetterRequest {
 }
 export interface LetterVersionResponse { version: number; addedToWorkItem: UserReference[]; }
 export interface LetterFollowUpRequest {
-  title: string; description: string | null; workItemId: string | null; withoutWorkItem: boolean; typeId: string | null; assigneeId: string | null;
+  title: string; description: string | null; workItemId: string | null; typeId: string | null; assigneeId: string | null;
   dueDate: string | null; priority: string; complexity: string | null; requiresReview: boolean; confirmAddToWorkItem: boolean;
 }

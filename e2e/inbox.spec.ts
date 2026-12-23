@@ -61,7 +61,7 @@ async function route(page: Page, url: string, purpose: string, people: string[],
   await dlg.getByTestId(`purpose-${purpose}`).click();
   for (const p of people) await pickPerson(dlg, 'rt-recipients', p);
   if (text) await dlg.getByTestId('rt-instructions').fill(text);
-  if (confirmAdd) await dlg.getByTestId('rt-add-members').click();
+  if (confirmAdd) await dlg.getByTestId('rt-add-members').locator('input').check();
   return dlg;
 }
 
@@ -155,7 +155,7 @@ test('a restricted item: the owner adds an outsider as a member; a member cannot
   await expect(dlg.getByTestId('picked-state')).toHaveAttribute('data-state', 'will_be_added');
   await dlg.getByTestId('rt-send').click();
   await expect(dlg.getByTestId('rt-send')).toBeVisible();
-  await dlg.getByTestId('rt-add-members').click();
+  await dlg.getByTestId('rt-add-members').locator('input').check();
   await dlg.getByTestId('rt-send').click();
   await expect(dlg).toBeHidden();
 

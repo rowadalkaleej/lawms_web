@@ -20,7 +20,7 @@ import { CorrespondenceApi } from '../data/correspondence.api';
 import { LetterDetail, PersonOption } from '../data/correspondence.models';
 import { CorrespondenceStore } from '../data/correspondence.store';
 import { LetterItemPick, LetterItemPickerComponent } from '../shared/item-picker.component';
-import { asksFinalAnswer, partyLabel } from '../shared/letter-rules';
+import { asksFinalAnswer, partyLabel, reopenProblem } from '../shared/letter-rules';
 
 const COMMON = [FormsModule, MatButtonModule, MatDialogModule, MatFormFieldModule, MatInputModule, MatSelectModule, TranslatePipe];
 const STYLES = `
@@ -283,6 +283,43 @@ export class LetterDeadlineDialogComponent extends LetterDialogBase {
   }
 }
 
+/** Reopen: a reason, and a new reply date unless no reply is needed (D2). A letter we sent waits for no reply from us. */
+@Component({
+  selector: 'lawms-letter-reopen-dialog',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [...COMMON],
+  template: `
+    <h2 mat-dialog-title>{{ 'correspondence.dialog.reopen.title' | t }}</h2>
+    <mat-dialog-content><div class="col">
+      <p class="hint">{{ 'correspondence.dialog.reopen.body' | t }}</p>
+      <label class="check"><input type="checkbox" [(ngModel)]="noReply" data-testid="reopen-no-reply" /><span>{{ 'correspondence.noReplyNeeded' | t }}</span></label>
+      @if (!noReply) {
+        <mat-form-field appearance="outline" subscriptSizing="dynamic"><mat-label>{{ 'correspondence.fields.replyDueDate' | t }}</mat-label>
+          <input matInput type="date" [min]="today" [(ngModel)]="date" data-testid="reopen-date" /></mat-form-field>
+      }
+      <mat-form-field appearance="outline" subscriptSizing="dynamic"><mat-label>{{ 'workItems.fields.reason' | t }}</mat-label>
+        <textarea matInput rows="2" maxlength="1000" [(ngModel)]="reason" data-testid="reopen-reason"></textarea></mat-form-field>
+      @if (error()) { <div class="lawms-alert error" role="alert">{{ error() }}</div> }
+    </div></mat-dialog-content>
+    <mat-dialog-actions align="end">
+      <button mat-button type="button" mat-dialog-close>{{ 'common.cancel' | t }}</button>
+      <button mat-flat-button type="button" [disabled]="busy() || blocked()" (click)="ok()" data-testid="reopen-save">{{ 'correspondence.actions.reopen' | t }}</button>
+    </mat-dialog-actions>`,
+  styles: STYLES,
+})
+export class LetterReopenDialogComponent extends LetterDialogBase {
+  protected readonly letter = inject<LetterDetail>(MAT_DIALOG_DATA);
+  private readonly ref = inject(MatDialogRef<LetterReopenDialogComponent>);
+  private readonly meta = inject(CorrespondenceStore).meta();
+  protected readonly today = this.meta?.today ?? new Date().toISOString().slice(0, 10);
+  protected noReply = !this.letter.reply.required;
+  protected date = this.meta?.defaultReplyDate ?? '';
+  protected reason = '';
+  protected blocked(): boolean { return reopenProblem({ reason: this.reason, noReply: this.noReply, date: this.date }, this.today); }
+  protected close(r: unknown): void { this.ref.close(r); }
+  protected ok(): void { void this.save(() => this.api.reopen(this.letter.id, this.reason.trim(), this.noReply ? null : this.date, this.letter.version)); }
+}
+
 /** Give the letter to someone else, with a reason. */
 @Component({
   selector: 'lawms-letter-responsible-dialog',
@@ -345,7 +382,7 @@ export class LetterLinkDialogComponent extends LetterDialogBase {
   }
 }
 
-/** A follow-up task: on the letter's work item when that is open, on another open one, or without one for an internal letter. */
+/** A follow-up task: on the letter's work item when that is open, else on another open one at least as confidential (CR15). */
 @Component({
   selector: 'lawms-letter-follow-up-dialog',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -355,9 +392,9 @@ export class LetterLinkDialogComponent extends LetterDialogBase {
     <mat-dialog-content><div class="col">
       <mat-form-field appearance="outline" subscriptSizing="dynamic"><mat-label>{{ 'tasks.fields.title' | t }}</mat-label>
         <input matInput required maxlength="200" [ngModel]="title()" (ngModelChange)="title.set($event)" data-testid="followup-title" /></mat-form-field>
-      <lawms-letter-item-picker [item]="item()" (itemChange)="pick($event)" [(unpicked)]="unpicked" [optional]="!needsItem" testId="followup-item" />
+      <lawms-letter-item-picker [item]="item()" (itemChange)="pick($event)" [(unpicked)]="unpicked" [optional]="false" testId="followup-item" />
       @if (itemFinished) { <p class="hint" data-testid="followup-finished">{{ 'correspondence.dialog.create_follow_up.finished' | t }} <b class="ltr">{{ letter.workItem?.reference }}</b></p> }
-      @if (needsItem) { <p class="hint">{{ 'correspondence.dialog.create_follow_up.needsItem' | t }}</p> }
+      <p class="hint">{{ 'correspondence.dialog.create_follow_up.needsItem' | t }}</p>
       <div class="grid">
         <mat-form-field appearance="outline" subscriptSizing="dynamic"><mat-label>{{ 'tasks.fields.type' | t }}</mat-label>
           <mat-select [ngModel]="typeId()" (ngModelChange)="typeId.set($event)">@for (c of tasks.meta()?.types ?? []; track c.id) { @if (c.isActive) { <mat-option [value]="c.id">{{ language.pick(c.nameAr, c.nameEn) }}</mat-option> } }</mat-select></mat-form-field>
@@ -372,7 +409,7 @@ export class LetterLinkDialogComponent extends LetterDialogBase {
     </div></mat-dialog-content>
     <mat-dialog-actions align="end">
       <button mat-button type="button" mat-dialog-close>{{ 'common.cancel' | t }}</button>
-      <button mat-flat-button type="button" [disabled]="busy() || title().trim().length < 3 || (needsItem && !item()) || unpicked()" (click)="ok()" data-testid="followup-create">{{ (confirmAdd() ? 'correspondence.dialog.create_follow_up.addAndCreate' : 'correspondence.actions.create_follow_up') | t }}</button>
+      <button mat-flat-button type="button" [disabled]="busy() || title().trim().length < 3 || !item() || unpicked()" (click)="ok()" data-testid="followup-create">{{ (confirmAdd() ? 'correspondence.dialog.create_follow_up.addAndCreate' : 'correspondence.actions.create_follow_up') | t }}</button>
     </mat-dialog-actions>`,
   styles: STYLES,
 })
@@ -382,9 +419,8 @@ export class LetterFollowUpDialogComponent extends LetterDialogBase {
   protected readonly tasks = inject(TasksStore);
   protected readonly PRIORITIES = PRIORITIES;
   protected readonly itemFinished = !!this.letter.workItem && ['closed', 'cancelled'].includes(this.letter.workItem.status);
-  /** A confidential letter's task stays on a work item at least as strict (CR15). */
-  protected readonly needsItem = this.letter.confidentiality !== 'internal';
-  protected readonly title = signal(this.language.t('correspondence.dialog.create_follow_up.defaultTitle', { subject: this.letter.subject }).slice(0, 200));
+  /** The reference, not the subject: the task is seen by the people of its own work item. */
+  protected readonly title = signal(this.language.t('correspondence.dialog.create_follow_up.defaultTitle', { reference: this.letter.reference }));
   protected readonly item = signal<LetterItemPick | null>(this.letter.workItem && !this.itemFinished ? this.letter.workItem : null);
   protected readonly unpicked = signal(false);
   protected readonly typeId = signal<string | null>(null);
@@ -404,7 +440,7 @@ export class LetterFollowUpDialogComponent extends LetterDialogBase {
   protected ok(): void {
     const item = this.item();
     void this.save((c) => this.api.followUp(this.letter.id, {
-      title: this.title().trim(), description: null, workItemId: item?.id ?? null, withoutWorkItem: !item, typeId: this.typeId(),
+      title: this.title().trim(), description: null, workItemId: item?.id ?? null, typeId: this.typeId(),
       assigneeId: this.assignee()[0]?.user.id ?? null, dueDate: this.dueDate() || null, priority: this.priority(), complexity: null, requiresReview: false,
       confirmAddToWorkItem: c,
     }));

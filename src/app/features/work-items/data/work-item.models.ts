@@ -103,7 +103,7 @@ export interface MyClosureRequest {
 }
 
 export interface WorkItemSettings {
-  closureApproval: 'none' | 'one_stage'; defaultDueDays: number; restrictedViewAuditMinutes: number;
+  closureApproval: 'none' | 'one_stage'; defaultDueDays: number;
   attachmentsEnabled: boolean; attachmentMaxFileMb: number; attachmentMaxFilesPerUpload: number; attachmentItemQuotaMb: number;
   attachmentDisabledKinds: string[]; attachmentKeepRemovedDays: number; deleteAfterArchiveDays: number;
   updatedAt: string | null; updatedBy: UserReference | null;

@@ -99,6 +99,12 @@ export interface RoutingReportRow {
   returnedRate: KpiRate; openNow: number; overdueNow: number; byPurpose: Record<string, number>;
 }
 export interface RoutingReport { period: KpiPeriod; rows: RoutingReportRow[]; }
+/** Letter steps of one person, or of the team (`person` null): totals and working hours, never a letter's name (feature 10). */
+export interface LetterReportRow {
+  person: KpiPerson | null; started: number; startHours: KpiMedian; answered: number; answerHours: KpiMedian; onTimeRate: KpiRate;
+  decisions: number; decisionHours: KpiMedian; approved: number; returns: number; sent: number; sendHours: KpiMedian; deadlineChanges: number; reopened: number; overdueNow: number;
+}
+export interface LetterReport { period: KpiPeriod; team: LetterReportRow; rows: LetterReportRow[]; }
 export interface OverviewTeam { overloaded: number; overdueTotal: number; reviewsWaiting: number; }
 export interface OverviewKpis { load: WorkloadRow; dueSoon: number; onTimeRate: KpiRate; onTimeTarget: number | null; reviewsWaiting: number; team: OverviewTeam | null;
   /** Feature 09: the viewer's draft and in-approval reports (null without reports.read). */

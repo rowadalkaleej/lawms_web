@@ -123,14 +123,15 @@ test.describe('work items', () => {
     await outsider.goto(`/work-items/${ref}`);
     await expect(outsider.getByTestId('wi-missing')).toBeVisible();
 
-    // Even the "view confidential" permission does not open a restricted item.
+    // No role opens a restricted item for someone who isn't on it.
     const lead = await asUser(browser, USERS.wiLead.email);
     await lead.goto(`/work-items/${ref}`);
     await expect(lead.getByTestId('wi-missing')).toBeVisible();
 
-    // A confidential item: the lead sees it, the outsider does not.
+    // The same for a confidential item: only its people see it.
     const conf = await createItem(owner, { title: 'Confidential board opinion', level: 'confidential', category: 'Legal opinion' });
-    await openItem(lead, conf);
+    await lead.goto(`/work-items/${conf}`);
+    await expect(lead.getByTestId('wi-missing')).toBeVisible();
     await outsider.goto(`/work-items/${conf}`);
     await expect(outsider.getByTestId('wi-missing')).toBeVisible();
     // Search and filters live in the URL.

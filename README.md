@@ -71,7 +71,7 @@ LAWMS_E2E_DB=postgresql://user:pass@localhost:5432/lawms_e2e npm run e2e
 The API allows 5 sign-ins per account per minute, so wait a minute between two full runs.
 Screenshots of the feature 03 screens (Arabic + English, desktop + phone):
 `E2E_SCREENS=/tmp/screens LAWMS_E2E_DB=... npx playwright test e2e/screens.spec.ts`.
-Work items (feature 05): the API also needs `Storage__AttachmentsPath` (a throwaway folder), `Storage__AttachmentsMinFreeGb=0`
+Work items (feature 05): the API also needs `Storage__AttachmentsPath` (a throwaway folder), `Storage__AttachmentsMinFreeGb=0`, `Storage__AttachmentsMinFreePercent=0`
 and raised `RateLimits__WorkItemWritesPerUserPerMinute` / `RateLimits__AttachmentUploadsPerUserPer10Minutes`; the screenshots
 (`e2e/work-item-screens.spec.ts`) make their data through the API at `E2E_API` (default http://localhost:5180).
 Inbox (feature 07): also raise `RateLimits__RoutingWritesPerUserPerMinute`; screenshots `e2e/inbox-screens.spec.ts` (run `-g "screens ar"`,

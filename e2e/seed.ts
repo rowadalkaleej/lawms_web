@@ -37,7 +37,7 @@ export const USERS = {
   wiOwner: { email: 'wi.owner@e2e.test', en: ['Test', 'Owner'], ar: ['اختبار', 'المسؤول'], gender: 1 },
   /** Feature 05: added to items as a member. */
   wiMember: { email: 'wi.member@e2e.test', en: ['Test', 'Member'], ar: ['اختبار', 'العضو'], gender: 2 },
-  /** Feature 05: approves closing, sees confidential items, archives (lead role). */
+  /** Feature 05: approves closing, archives (lead role). */
   wiLead: { email: 'wi.lead@e2e.test', en: ['Test', 'Lead'], ar: ['اختبار', 'القائد'], gender: 1 },
   /** Feature 05: every permission; deletes archived items and changes the work item settings. */
   wiManager: { email: 'wi.manager@e2e.test', en: ['Test', 'Chief'], ar: ['اختبار', 'الرئيس'], gender: 2 },
@@ -171,15 +171,15 @@ export function seed(): void {
   const reports = role('e2e_reports', 'E2E reports', 'تقارير الاختبار', ['reports.read']);
   const wiWorker = role('e2e_wi_worker', 'E2E work items', 'أعمال الاختبار', ['work_items.read', 'work_items.create']);
   const wiLead = role('e2e_wi_lead', 'E2E work item lead', 'قائد أعمال الاختبار',
-    ['work_items.read', 'work_items.create', 'work_items.transfer', 'work_items.archive', 'approvals.perform', 'records.view_confidential']);
+    ['work_items.read', 'work_items.create', 'work_items.transfer', 'work_items.archive', 'approvals.perform']);
   const tkWorker = role('e2e_tk_worker', 'E2E tasks', 'مهام الاختبار', ['work_items.read', 'work_items.create', 'tasks.read', 'tasks.create']);
   const tkLead = role('e2e_tk_lead', 'E2E task lead', 'قائد مهام الاختبار',
-    ['work_items.read', 'work_items.create', 'tasks.read', 'tasks.create', 'tasks.assign', 'reviews.perform', 'records.view_confidential']);
+    ['work_items.read', 'work_items.create', 'tasks.read', 'tasks.create', 'tasks.assign', 'reviews.perform']);
   const tkReviewer = role('e2e_tk_reviewer', 'E2E task reviewer', 'مراجع مهام الاختبار', ['work_items.read', 'tasks.read', 'tasks.create', 'reviews.perform']);
   const inboxWorker = role('e2e_inbox', 'E2E inbox', 'وارد الاختبار',
     ['work_items.read', 'work_items.create', 'tasks.read', 'tasks.create', 'tasks.assign', 'inbox.read']);
   const kpiLead = role('e2e_kpi_lead', 'E2E KPI lead', 'قائد مؤشرات الاختبار',
-    ['work_items.read', 'work_items.create', 'tasks.read', 'tasks.create', 'tasks.assign', 'tasks.evaluate', 'reviews.perform', 'records.view_confidential',
+    ['work_items.read', 'work_items.create', 'tasks.read', 'tasks.create', 'tasks.assign', 'tasks.evaluate', 'reviews.perform',
       'workload.view', 'performance.view_team', 'dashboard.view']);
   const rpWorker = role('e2e_rp_worker', 'E2E report writer', 'كاتب تقارير الاختبار',
     ['work_items.read', 'work_items.create', 'tasks.read', 'tasks.create', 'reports.read', 'reports.create']);

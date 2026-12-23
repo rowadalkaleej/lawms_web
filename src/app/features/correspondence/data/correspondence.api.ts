@@ -12,7 +12,7 @@ import {
 } from './correspondence.models';
 
 /** Actions that take only the version and an optional reason. */
-export type LetterReasonRoute = 'close' | 'reopen' | 'cancel' | 'archive' | 'unarchive';
+export type LetterReasonRoute = 'close' | 'cancel' | 'archive' | 'unarchive';
 
 /** Typed client for /api/correspondence and its files (feature 10, 05-api). */
 @Injectable({ providedIn: 'root' })
@@ -33,6 +33,10 @@ export class CorrespondenceApi implements SectionSource {
   start(id: string, version: number): Observable<LetterVersionResponse> { return this.http.post<LetterVersionResponse>(this.url(`/${id}/start`), { version }); }
   withReason(id: string, route: LetterReasonRoute, reason: string | null, version: number): Observable<LetterVersionResponse> {
     return this.http.post<LetterVersionResponse>(this.url(`/${id}/${route}`), { reason, version });
+  }
+  /** A reopened letter gets a new reply date, or the caller says that no reply is needed. */
+  reopen(id: string, reason: string, replyDueDate: string | null, version: number): Observable<LetterVersionResponse> {
+    return this.http.post<LetterVersionResponse>(this.url(`/${id}/reopen`), { reason, replyDueDate, noReplyNeeded: !replyDueDate, version });
   }
   responsible(id: string, userId: string, reason: string | null, version: number): Observable<LetterVersionResponse> {
     return this.http.put<LetterVersionResponse>(this.url(`/${id}/responsible`), { userId, reason, version });

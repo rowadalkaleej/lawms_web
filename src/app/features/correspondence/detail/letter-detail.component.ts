@@ -33,7 +33,7 @@ import { LetterAction, LetterDetail } from '../data/correspondence.models';
 import { CorrespondenceStore } from '../data/correspondence.store';
 import {
   LetterDeadlineDialogComponent, LetterDecideComponent, LetterEditDialogComponent, LetterFollowUpDialogComponent, LetterLinkDialogComponent,
-  LetterResponsibleDialogComponent, LetterSentDialogComponent, LetterSubmitDialogComponent,
+  LetterReopenDialogComponent, LetterResponsibleDialogComponent, LetterSentDialogComponent, LetterSubmitDialogComponent,
 } from '../dialogs/letter-dialogs';
 import { LetterActivityComponent } from '../shared/letter-activity.component';
 import { LETTER_CHIPS } from '../shared/letter-chips';
@@ -148,7 +148,8 @@ export class LetterDetailComponent {
         if (closeNeedsReason(l)) this.reason('close', true, l, 'correspondence.dialog.close.noReply');
         else this.reason('close', false, l);
         return;
-      case 'reopen': case 'cancel': case 'archive': case 'unarchive': this.reason(action, true, l); return;
+      case 'reopen': this.open(LetterReopenDialogComponent, l, '480px'); return;
+      case 'cancel': case 'archive': case 'unarchive': this.reason(action, true, l); return;
       case 'submit': this.open(LetterSubmitDialogComponent, l, '520px'); return;
       case 'mark_sent': this.open(LetterSentDialogComponent, l, '520px'); return;
       case 'edit': this.open(LetterEditDialogComponent, l, '620px'); return;
@@ -239,5 +240,10 @@ export class LetterDetailComponent {
     this.store.notifyChanged(this.reference());
     this.reloadKey.update((k) => k + 1);
     await this.load();
+    // The action ended my own access (the letter was returned, or given to someone else): leave the page.
+    if (!this.notFound()) return;
+    this.say('correspondence.accessEnded', { reference: this.reference() });
+    if (this.inPanel()) this.panel.close();
+    else void this.router.navigate(['/correspondence']);
   }
 }
