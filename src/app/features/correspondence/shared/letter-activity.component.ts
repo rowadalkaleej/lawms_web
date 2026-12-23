@@ -19,6 +19,9 @@ const ICONS: Record<string, IconName> = {
 };
 const PAGE = 10;
 
+/** Keeps a reference on one line and left to right inside an Arabic sentence (word joiners after the hyphens, a left-to-right isolate around it). */
+const unbroken = (reference: string) => `\u2066${reference.replace(/-/g, '-\u2060')}\u2069`;
+
 /** The letter's history, newest first: who did what, with the reason or note and "old → new" per changed field. */
 @Component({
   selector: 'lawms-letter-activity',
@@ -68,7 +71,8 @@ export class LetterActivityComponent {
     const text = (key: string) => (typeof d[key] === 'string' ? (d[key] as string) : '');
     const params: Record<string, string> = {
       actor: a.actor ? personName(this.language, a.actor) : this.language.t('workItems.activity.system'),
-      reference: text('reference') || text('task') || text('workItem') || ((d['references'] as string[] | undefined) ?? []).join('، '),
+      reference: (text('reference') ? [text('reference')] : text('task') ? [text('task')] : text('workItem') ? [text('workItem')] : (d['references'] as string[] | undefined) ?? [])
+        .map(unbroken).join('، '),
       names: a.kind === 'attachment_added' ? ((d['files'] as { name: string }[] | undefined) ?? []).map((f) => f.name).join('، ') : text('name'),
       person: this.nameOf(a.kind === 'submitted' ? d['approver'] : d['to']),
       to: a.kind === 'deadline_changed' ? (text('to') ? this.date(text('to')) : this.language.t('correspondence.activity.noReply')) : '',

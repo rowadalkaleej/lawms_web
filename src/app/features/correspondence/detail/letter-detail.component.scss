@@ -51,7 +51,7 @@ h3.h { font-size: 20px; }
 .db-primary { background: #fff; color: #5b36c9; } .db-ghost { border: 1px solid #fff; }
 .db-primary:focus-visible, .db-ghost:focus-visible { outline: 3px solid var(--lawms-sky); }
 .db-primary[disabled], .db-ghost[disabled] { opacity: .6; cursor: default; }
-.phone-bar { position: fixed; inset-inline: 0; bottom: calc(64px + env(safe-area-inset-bottom)); z-index: 6; display: flex; gap: 8px; padding: 10px 14px; background: #fff; border-top: 1px solid var(--lawms-line); box-shadow: 0 -6px 18px rgba(16, 38, 84, .08); }
+.phone-bar { position: fixed; inset-inline: 0; bottom: 0; z-index: 6; display: flex; gap: 8px; padding: 10px 14px calc(92px + env(safe-area-inset-bottom)); background: #fff; border-top: 1px solid var(--lawms-line); box-shadow: 0 -6px 18px rgba(16, 38, 84, .08); }
 .phone-bar .grow-btn { flex: 1; }
 .next { margin: 0; display: flex; gap: 10px; align-items: center; padding: 11px 14px; border-radius: 14px; font-size: 14.5px; line-height: 1.6; background: #eef6fe; border: 1px solid #bfd9f6; color: var(--lawms-navy); }
 .next.warn { background: #fff3e8; border-color: #f8cfa6; color: var(--lawms-orange-text); }

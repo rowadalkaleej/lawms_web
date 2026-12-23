@@ -19,10 +19,11 @@ mat-form-field { width: 100%; }
 .lines button { border: 0; background: transparent; cursor: pointer; display: inline-flex; padding: 2px; color: var(--lawms-muted); }
 .grow { flex: 1; min-width: 0; }
 .foot { position: sticky; bottom: 0; display: flex; justify-content: flex-end; gap: 10px; padding: 12px 0; background: #fff; border-top: 1px solid var(--lawms-line); margin-top: auto; z-index: 1; }
-:host(:not(.in-panel)) .foot { background: transparent; border: 0; }
+:host(:not(.in-panel)) .foot { position: static; background: transparent; border: 0; }
 .gap { margin-inline-end: 6px; }
 @media (max-width: 560px) { .two { grid-template-columns: 1fr; } }
 .parent { display: flex; line-height: 1.7; }
+.parent b { white-space: nowrap; }
 .types { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; }
 .type { all: unset; box-sizing: border-box; cursor: pointer; display: flex; flex-direction: column; gap: 4px; padding: 12px 14px; border: 1px solid #c9d3e3; border-radius: 16px; background: #fff; }
 .type.on { border-color: var(--lawms-navy); box-shadow: 0 0 0 1px var(--lawms-navy); background: #f6f9fe; }

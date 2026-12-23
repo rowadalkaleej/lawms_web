@@ -78,6 +78,7 @@ Inbox (feature 07): also raise `RateLimits__RoutingWritesPerUserPerMinute`; scre
 wait a minute, then `-g "screens en"`: the per-account sign-in limit).
 Workload & KPIs (feature 08): also raise `RateLimits__KpiWritesPerUserPerMinute` and set `Kpi__CacheEnabled=false` so numbers update at once;
 screenshots `e2e/kpi-screens.spec.ts` (same `-g "screens ar"` / `-g "screens en"` split).
+Correspondence (feature 10): also raise `RateLimits__CorrespondenceWritesPerUserPerMinute`; screenshots `e2e/correspondence-screens.spec.ts` (same split).
 
 ## Project layout
 

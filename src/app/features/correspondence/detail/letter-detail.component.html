@@ -43,7 +43,7 @@
         <button type="button" class="db-ghost" [disabled]="busy()" (click)="decide('return')" data-testid="bar-return">{{ 'correspondence.actions.return' | t }}</button>
       </div>
     } @else if (next(); as n) {
-      <p class="next" [class]="'next ' + n.tone" data-testid="letter-next"><lawms-icon [name]="n.tone === 'late' ? 'alert' : n.tone === 'done' ? 'check' : 'info'" [size]="17" />{{ n.text }}</p>
+      <p class="next" [class]="'next ' + n.tone" data-testid="letter-next"><lawms-icon [name]="n.tone === 'late' ? 'alert' : n.tone === 'done' ? 'check' : 'info'" [size]="17" />{{ canDecide() ? ('correspondence.decide.waiting' | t) : n.text }}</p>
     }
     @if (l.status === 'draft' && l.approval.lastNote) {
       <div class="banner hold" data-testid="return-note"><lawms-icon name="undo" [size]="18" /><div class="grow"><strong>{{ 'correspondence.returned' | t }}</strong><small>«{{ l.approval.lastNote }}»</small></div></div>

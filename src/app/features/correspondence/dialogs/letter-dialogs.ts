@@ -105,9 +105,7 @@ export class LetterSubmitDialogComponent extends LetterDialogBase {
   constructor() {
     super();
     firstValueFrom(this.api.approvers(this.letter.id)).then((list) => {
-      // After a return the same approver is the likely choice.
-      const last = this.letter.approval.approver?.id;
-      if (last && list.some((p) => p.user.id === last)) this.approverId.set(last);
+      if (list.length === 1) this.approverId.set(list[0].user.id);
       this.approvers.set(list);
     }).catch((e) => this.error.set(errorMessage(this.language, e)));
   }

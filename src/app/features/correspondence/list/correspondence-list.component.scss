@@ -49,6 +49,8 @@ tr.selected td { background: #f6f9fe; }
 .seg button:focus-visible { outline: 3px solid var(--lawms-sky); }
 .fab { position: fixed; inset-inline-end: 18px; bottom: calc(84px + env(safe-area-inset-bottom)); z-index: 5; }
 .check { display: inline-flex; align-items: center; gap: 8px; font-size: 14px; }
+/* Foldables and small tablets: the reply date must stay on screen; the letter date and the responsible person are on the letter. */
+@media (max-width: 1100px) { .c-date, .c-person { display: none; } th, td { padding-inline: 8px; } }
 @media (max-width: 700px) {
   .list-card { padding: 4px 12px 8px; }
   .lawms-page-head h1 { font-size: 24px; }

@@ -79,7 +79,7 @@
         <thead><tr>
           <th scope="col">{{ 'correspondence.fields.reference' | t }}</th><th scope="col">{{ 'correspondence.fields.subject' | t }}</th>
           <th scope="col">{{ 'correspondence.fields.party' | t }}</th><th scope="col">{{ 'correspondence.fields.status' | t }}</th>
-          <th scope="col">{{ 'correspondence.fields.responsible' | t }}</th><th scope="col">{{ 'correspondence.fields.letterDate' | t }}</th>
+          <th scope="col" class="c-person">{{ 'correspondence.fields.responsible' | t }}</th><th scope="col" class="c-date">{{ 'correspondence.fields.letterDate' | t }}</th>
           <th scope="col">{{ 'correspondence.fields.replyDueDate' | t }}</th>
         </tr></thead>
         <tbody>
@@ -97,8 +97,8 @@
               </td>
               <td class="party-cell">{{ l.party }}</td>
               <td><lawms-letter-status [status]="l.status" /></td>
-              <td><lawms-wi-person [user]="l.responsible" [size]="28" /></td>
-              <td class="small">{{ date(l.letterDate) }}</td>
+              <td class="c-person"><lawms-wi-person [user]="l.responsible" [size]="28" /></td>
+              <td class="small c-date">{{ date(l.letterDate) }}</td>
               <td class="small">@if (l.replyDueDate) { <lawms-wi-due [date]="l.replyDueDate" [overdue]="l.overdue" /> } @else { <span class="muted">—</span> }</td>
             </tr>
           } @empty {
