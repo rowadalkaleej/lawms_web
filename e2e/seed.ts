@@ -83,6 +83,16 @@ export const USERS = {
   rpOut: { email: 'rp.out@e2e.test', en: ['Test', 'Passerby'], ar: ['اختبار', 'العابر'], gender: 2 },
   /** Feature 09: every permission (templates, issue, settings, screenshots). */
   rpMgr: { email: 'rp.mgr@e2e.test', en: ['Test', 'Editor'], ar: ['اختبار', 'المحرر'], gender: 2 },
+  /** Feature 10: registers letters and writes replies. */
+  coReg: { email: 'co.reg@e2e.test', en: ['Test', 'Registrar'], ar: ['اختبار', 'المسجل'], gender: 2 },
+  /** Feature 10: responsible for letters. */
+  coResp: { email: 'co.resp@e2e.test', en: ['Test', 'Responder'], ar: ['اختبار', 'المجيب'], gender: 1 },
+  /** Feature 10: approves outgoing letters. */
+  coAppr: { email: 'co.appr@e2e.test', en: ['Test', 'Authorizer'], ar: ['اختبار', 'المفوض'], gender: 1 },
+  /** Feature 10: every permission (screenshots, closes work items). */
+  coMgr: { email: 'co.mgr@e2e.test', en: ['Test', 'Chair'], ar: ['اختبار', 'رئيس الجلسة'], gender: 2 },
+  /** Feature 10: may read letters but is on no restricted item. */
+  coOut: { email: 'co.out@e2e.test', en: ['Test', 'Stranger'], ar: ['اختبار', 'الغريب'], gender: 2 },
 } as const;
 
 /** Feature 09 report types (the app ships defaults; e2e uses its own names). */
@@ -174,6 +184,9 @@ export function seed(): void {
   const rpWorker = role('e2e_rp_worker', 'E2E report writer', 'كاتب تقارير الاختبار',
     ['work_items.read', 'work_items.create', 'tasks.read', 'tasks.create', 'reports.read', 'reports.create']);
   const rpLead = role('e2e_rp_lead', 'E2E report approver', 'معتمد تقارير الاختبار', ['work_items.read', 'tasks.read', 'reports.read']);
+  const coPermissions = ['work_items.read', 'work_items.create', 'tasks.read', 'tasks.create', 'tasks.assign', 'inbox.read', 'correspondence.read', 'correspondence.create'];
+  const coWorker = role('e2e_co_worker', 'E2E letters', 'مراسلات الاختبار', coPermissions);
+  const coLead = role('e2e_co_lead', 'E2E letter approver', 'معتمد مراسلات الاختبار', [...coPermissions, 'approvals.perform']);
   const tkReader = role('e2e_tk_reader', 'E2E task reader', 'قارئ مهام الاختبار', ['work_items.read', 'tasks.read']);
   const sql = [
     'BEGIN;',
@@ -201,6 +214,9 @@ export function seed(): void {
     'TRUNCATE lawms.reports, lawms.report_sections, lawms.report_recommendations, lawms.report_versions, lawms.report_approval_steps, lawms.report_approval_history,'
       + ' lawms.report_people, lawms.report_activities, lawms.report_attachments, lawms.report_comments, lawms.report_deadline_notices, lawms.report_counters,'
       + ' lawms.report_templates, lawms.report_template_sections, lawms.report_template_steps CASCADE;',
+    // Feature 10: letters.
+    'TRUNCATE lawms.correspondence, lawms.correspondence_activities, lawms.correspondence_attachments, lawms.correspondence_deadline_notices,'
+      + ' lawms.correspondence_counters CASCADE;',
     'TRUNCATE lawms.kpi_facts, lawms.task_evaluations, lawms.task_delay_excuses, lawms.task_time_entries, lawms.kpi_person_capacity, lawms.kpi_targets CASCADE;',
     // After the users truncate (it cascades to the settings row through updated_by_id): back to the defaults.
     'DELETE FROM lawms.work_item_settings; INSERT INTO lawms.work_item_settings (id) VALUES (1);',
@@ -223,6 +239,8 @@ export function seed(): void {
     kpiLead.sql,
     rpWorker.sql,
     rpLead.sql,
+    coWorker.sql,
+    coLead.sql,
     user(USERS.admin, [admin.id], false),
     user(USERS.manager, [admin.id], false),
     user(USERS.viewer, [viewer.id], false),
@@ -264,6 +282,11 @@ export function seed(): void {
     user(USERS.rpChief, [rpLead.id], false),
     user(USERS.rpOut, [rpLead.id], false),
     user(USERS.rpMgr, [admin.id], false),
+    user(USERS.coReg, [coWorker.id], false),
+    user(USERS.coResp, [coWorker.id], false),
+    user(USERS.coAppr, [coLead.id], false),
+    user(USERS.coMgr, [admin.id], false),
+    user(USERS.coOut, [coWorker.id], false),
     pendingAction(USERS.notified.email, 'TSK-118', 'Review the supply contract', 'مراجعة عقد التوريد', 'urgent', '/profile', 30, 1),
     pendingAction(USERS.notified.email, 'WI-2026-041', 'Reply to the ministry letter', 'الرد على مراسلة الوزارة', 'high', '/overview', 20, 0),
     'COMMIT;',

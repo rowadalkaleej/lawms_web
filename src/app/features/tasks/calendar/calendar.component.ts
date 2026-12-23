@@ -10,6 +10,8 @@ import { IconComponent } from '../../../core/ui/icon.component';
 import { formatHijri, formatShortDate } from '../../../core/util/format';
 import { SidePanel } from '../../../layout/side-panel/side-panel.service';
 import { Viewport } from '../../../layout/viewport';
+import { LetterDetailComponent } from '../../correspondence/detail/letter-detail.component';
+import { ReportDetailComponent } from '../../reports/detail/report-detail.component';
 import { CalendarEntry, CalendarRange, NonWorkingEntry } from '../data/task.models';
 import { TasksApi } from '../data/tasks.api';
 import { TasksStore } from '../data/tasks.store';
@@ -22,6 +24,11 @@ import { EventFormComponent } from './event-form.component';
 
 const HOUR_PX = 56;
 const MONTH_CHIPS = 3;
+/** Entries that stand for a date of a record say which date it is; tasks and events show their title. */
+const ENTRY_LABEL: Partial<Record<CalendarEntry['kind'], string>> = {
+  work_item: 'calendar.entry.workItemDue', report: 'calendar.entry.reportDue', correspondence: 'calendar.entry.replyDue',
+};
+const ENTRY_CLASS: Partial<Record<CalendarEntry['kind'], string>> = { work_item: 'wi', report: 'rp', correspondence: 'co' };
 
 /**
  * Calendar (design rows 8–10): Month A (full grid with chips), Week A (time grid) and B (agenda) behind one
@@ -115,11 +122,11 @@ export class CalendarComponent {
   protected hourText(h: number): string { return `${String(h).padStart(2, '0')}:00`; }
 
   protected label(e: CalendarEntry): string {
-    if (e.kind === 'work_item') return this.language.t('calendar.entry.workItemDue', { reference: e.reference ?? '', title: e.title });
-    return e.title;
+    const key = ENTRY_LABEL[e.kind];
+    return key ? this.language.t(key, { reference: e.reference ?? '', title: e.title }) : e.title;
   }
   protected cls(e: CalendarEntry): string {
-    const t = e.kind === 'event' ? `ev ev-${e.type}` : e.kind === 'work_item' ? 'wi' : 'tk';
+    const t = e.kind === 'event' ? `ev ev-${e.type}` : ENTRY_CLASS[e.kind] ?? 'tk';
     return `${t}${e.overdue ? ' late' : ''}${e.cancelled ? ' cancelled' : ''}${e.status === 'done' ? ' done' : ''}`;
   }
 
@@ -128,6 +135,10 @@ export class CalendarComponent {
       this.panel.open({ component: TaskDetailComponent, inputs: { reference: e.reference, inPanel: true }, title: 'tasks.detail.panelTitle', fullPageUrl: ['/tasks', e.reference] });
     } else if (e.kind === 'work_item' && e.reference) {
       void this.router.navigate(['/work-items', e.reference]);
+    } else if (e.kind === 'report' && e.reference) {
+      this.panel.open({ component: ReportDetailComponent, inputs: { reference: e.reference, inPanel: true }, title: 'reports.panelTitle', fullPageUrl: ['/reports', e.reference] });
+    } else if (e.kind === 'correspondence' && e.reference) {
+      this.panel.open({ component: LetterDetailComponent, inputs: { reference: e.reference, inPanel: true }, title: 'correspondence.panelTitle', fullPageUrl: ['/correspondence', e.reference] });
     } else if (e.kind === 'event') {
       this.openEvent(e.id);
     }
@@ -141,7 +152,7 @@ export class CalendarComponent {
     if (this.viewport.phone()) { void this.router.navigate(['/calendar/new'], { queryParams: { date: d } }); return; }
     this.panel.open({ component: EventFormComponent, inputs: { day: d, inPanel: true }, title: 'calendar.event.new', fullPageUrl: ['/calendar/new'] });
   }
-  protected isOpen(e: CalendarEntry): boolean { return this.panel.isOpen(e.kind === 'task' ? 'reference' : 'id', e.kind === 'task' ? e.reference : e.id); }
+  protected isOpen(e: CalendarEntry): boolean { return (e.kind === 'event' ? this.panel.isOpen('id', e.id) : !!e.reference && this.panel.isOpen('reference', e.reference)); }
   protected showDay(d: string): void { this.go({ view: 'week', date: d }); }
 
   private async load(s: CalendarState, quiet = false): Promise<void> {

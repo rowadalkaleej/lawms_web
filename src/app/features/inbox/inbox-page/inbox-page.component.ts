@@ -24,7 +24,7 @@ import { CHIPS, personName } from '../../work-items/shared/chips';
 import { InboxApi, RoutingActionRoute } from '../data/inbox.api';
 import { InboxCountsService } from '../data/inbox-counts.service';
 import { defaultTab, inboxFilterCount, inboxParamsFromQuery, inboxQueryFromParams, tabCount } from '../data/inbox-query';
-import { InboxQuery, InboxRow, PAGE_TABS, PURPOSES, PageTab, PagedResult, RoutingAction, RoutingPurpose, SentRow } from '../data/inbox.models';
+import { InboxQuery, InboxRow, PAGE_TABS, PURPOSES, PageTab, PagedResult, RoutingAction, RoutingPurpose, SUBJECT_KINDS, SentRow } from '../data/inbox.models';
 import { RoutingDetailComponent } from '../routing-detail/routing-detail.component';
 import { ROUTING_CHIPS } from '../shared/routing-chips';
 
@@ -55,6 +55,7 @@ export class InboxPageComponent {
   protected readonly language = inject(LanguageService);
   protected readonly TABS = PAGE_TABS;
   protected readonly PURPOSES = PURPOSES;
+  protected readonly KINDS = SUBJECT_KINDS;
 
   private readonly params = toSignal(this.route.queryParams, { initialValue: {} });
   protected readonly query = computed(() => inboxQueryFromParams(this.params()));

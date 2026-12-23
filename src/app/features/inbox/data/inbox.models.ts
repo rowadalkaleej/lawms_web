@@ -7,7 +7,10 @@ export type { PagedResult, PersonOption } from '../../work-items/data/work-item.
 export type RoutingPurpose = 'action' | 'response' | 'coordination' | 'information' | 'delegation' | 'transfer';
 export type RoutingStatus = 'received' | 'in_action' | 'completed' | 'returned' | 'cancelled';
 export type RoutingAction = 'acknowledge' | 'start' | 'complete' | 'mark_read' | 'return' | 'forward' | 'cancel' | 'resend' | 'open_record';
-export type SubjectKind = 'work_item' | 'task';
+export type SubjectKind = 'work_item' | 'task' | 'report' | 'correspondence';
+/** Records with a routing history of their own; reports show who got them on the report page. */
+export type HistoryKind = Exclude<SubjectKind, 'report'>;
+export const SUBJECT_KINDS: readonly SubjectKind[] = ['work_item', 'task', 'report', 'correspondence'];
 /** Server tabs; "reviews" (pending reviews and approvals) and "sent" have their own calls. */
 export type InboxTab = 'pending' | 'information' | 'awaiting' | 'returned' | 'completed' | 'received';
 export type PageTab = InboxTab | 'reviews' | 'sent';

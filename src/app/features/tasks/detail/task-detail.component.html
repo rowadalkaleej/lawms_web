@@ -16,6 +16,9 @@
           @if (t.sourceReport; as sr) {
             <a class="wi-chip item" [routerLink]="['/reports', sr.reference]" data-testid="task-source-report"><lawms-icon name="report" [size]="13" />{{ 'reports.fromReport' | t: { reference: sr.reference, n: sr.recommendationNumber ?? '' } }}</a>
           }
+          @if (t.sourceCorrespondence; as sc) {
+            <a class="wi-chip item" [routerLink]="['/correspondence', sc.reference]" [title]="sc.subject" data-testid="task-source-letter"><lawms-icon name="mail" [size]="13" />{{ 'correspondence.fromLetter' | t }} <span class="ltr">{{ sc.reference }}</span></a>
+          }
         </div>
       </div>
       @if (!inPanel()) { <ng-container *ngTemplateOutlet="actionsTpl" /> }
@@ -152,6 +155,10 @@
       <section class="box"><div class="sh"><h4>{{ 'workItems.sections.updates' | t }}</h4></div><lawms-wi-updates [itemId]="t.id" [source]="api" [canPost]="allowed().has('post_update')" [reloadKey]="reloadKey()" /></section>
       <section class="box"><div class="sh"><h4>{{ 'tasks.sections.discussion' | t }} ({{ t.commentCount }})</h4></div><lawms-wi-comments [itemId]="t.id" [source]="api" [canComment]="allowed().has('comment')" /></section>
       @if (store.meta()?.attachmentsEnabled !== false) { <section class="box"><div class="sh"><h4>{{ 'workItems.sections.files' | t }}</h4></div><lawms-wi-attachments [itemId]="t.id" [source]="api" [compact]="true" /></section> }
+      @if (canReadLetters) {
+        <section class="box" data-testid="task-letters-section"><div class="sh"><h4>{{ 'correspondence.title' | t }}</h4></div>
+          <lawms-record-letters kind="task" [recordId]="t.id" [reference]="t.reference" [canAdd]="canAddLetter()" [reloadKey]="reloadKey()" /></section>
+      }
       @if (canRoute) {
         <section class="box" data-testid="task-routings-section"><div class="sh"><h4>{{ 'inbox.history.title' | t }}</h4></div>
           <lawms-routing-history kind="task" [recordId]="t.id" [reloadKey]="reloadKey()" /></section>
@@ -188,6 +195,7 @@
           @case ('checklist') { <ng-container *ngTemplateOutlet="checklistTpl" /> }
           @case ('subtasks') { <ng-container *ngTemplateOutlet="subtasksTpl" /> }
           @case ('updates') { <lawms-wi-updates [itemId]="t.id" [source]="api" [canPost]="allowed().has('post_update')" [reloadKey]="reloadKey()" /> }
+          @case ('correspondence') { <lawms-record-letters kind="task" [recordId]="t.id" [reference]="t.reference" [canAdd]="canAddLetter()" [reloadKey]="reloadKey()" /> }
           @case ('routings') { <lawms-routing-history kind="task" [recordId]="t.id" [reloadKey]="reloadKey()" /> }
           @case ('discussion') { <lawms-wi-comments [itemId]="t.id" [source]="api" [canComment]="allowed().has('comment')" /> }
           @case ('files') { <lawms-wi-attachments [itemId]="t.id" [source]="api" /> }

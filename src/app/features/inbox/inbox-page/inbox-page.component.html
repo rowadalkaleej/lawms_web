@@ -49,8 +49,7 @@
           <mat-label>{{ 'inbox.fields.kind' | t }}</mat-label>
           <mat-select [value]="query().kind ?? null" (selectionChange)="setFilter('kind', $event.value ?? undefined)">
             <mat-option [value]="null">{{ 'inbox.all' | t }}</mat-option>
-            <mat-option value="work_item">{{ 'inbox.kind.work_item' | t }}</mat-option>
-            <mat-option value="task">{{ 'inbox.kind.task' | t }}</mat-option>
+            @for (k of KINDS; track k) { <mat-option [value]="k">{{ 'inbox.kind.' + k | t }}</mat-option> }
           </mat-select>
         </mat-form-field>
         @if (query().tab !== 'sent') {

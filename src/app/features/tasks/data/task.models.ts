@@ -41,6 +41,8 @@ export interface TaskArchiveInfo { archivedAt: string; archivedBy: UserReference
 export interface TaskSourceReport { id: string; reference: string; title: string; recommendationNumber: number | null; }
 export interface TaskDetail {
   sourceReport?: TaskSourceReport | null;
+  /** Feature 10: the letter a follow-up task came from. */
+  sourceCorrespondence?: { id: string; reference: string; subject: string } | null;
   id: string; reference: string; title: string; description: string | null; status: TaskStatus; priority: TaskPriority;
   complexity: TaskComplexity; type: CategoryRef; workItem: WorkItemRef | null; confidentiality: string; parent: TaskRef | null;
   assignee: UserReference | null; assignedBy: UserReference | null; reviewer: UserReference | null; reviewGroup: UserReference[];
@@ -102,7 +104,7 @@ export interface TaskSettings {
 export interface WorkItemTaskCounts { open: number; overdue: number; done: number; total: number; }
 
 // ── calendar ──
-export type CalendarKind = 'task' | 'work_item' | 'event';
+export type CalendarKind = 'task' | 'work_item' | 'event' | 'report' | 'correspondence';
 export type EventType = 'meeting' | 'follow_up' | 'legal_date';
 export interface CalendarEntry {
   kind: CalendarKind; id: string; reference: string | null; title: string; date: string; start: string | null; end: string | null;

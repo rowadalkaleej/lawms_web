@@ -1,6 +1,6 @@
 import { historyText } from '../record/routing-history.component';
 import { RoutingHistoryRow } from '../data/inbox.models';
-import { routingActionGroups } from './routing-detail.component';
+import { FORWARDABLE, routingActionGroups } from './routing-detail.component';
 
 describe('routing actions and history', () => {
   it('puts acknowledge first, then the rest, and cancel in More', () => {
@@ -14,5 +14,11 @@ describe('routing actions and history', () => {
     expect(historyText(row)).toBe('Done');
     expect(historyText({ ...row, response: null })).toBe('Please');
     expect(historyText({ ...row, textHidden: true })).toBeNull();
+  });
+
+  it('forwards a record only for the purposes it allows', () => {
+    expect(FORWARDABLE.task).toContain('coordination');
+    expect(FORWARDABLE.correspondence).toEqual(['action', 'response', 'information']);
+    expect(FORWARDABLE.report).toEqual(['information']);
   });
 });

@@ -28,7 +28,7 @@ mat-form-field { width: 100%; }
 .add-line { display: flex; gap: 8px; }
 .add-line input { flex: 1; height: 42px; border: 1px solid #c9d3e3; border-radius: 12px; padding: 0 12px; font: inherit; min-width: 0; }
 .foot { position: sticky; bottom: 0; display: flex; justify-content: flex-end; gap: 10px; padding: 12px 0; background: #fff; border-top: 1px solid var(--lawms-line); margin-top: auto; z-index: 1; }
-:host(:not(.in-panel)) .foot { background: transparent; border: 0; }
+:host(:not(.in-panel)) .foot { position: static; background: transparent; border: 0; }
 .gap { margin-inline-end: 6px; }
 @media (max-width: 560px) { .two, .three { grid-template-columns: 1fr; } }
 .tpls { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 10px; }

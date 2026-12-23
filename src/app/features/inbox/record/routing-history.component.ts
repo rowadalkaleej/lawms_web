@@ -10,7 +10,7 @@ import { TranslatePipe } from '../../../core/i18n/translate.pipe';
 import { formatRelative } from '../../../core/util/format';
 import { CHIPS } from '../../work-items/shared/chips';
 import { InboxApi } from '../data/inbox.api';
-import { RoutingHistoryRow, SubjectKind } from '../data/inbox.models';
+import { HistoryKind, RoutingHistoryRow } from '../data/inbox.models';
 import { ROUTING_CHIPS } from '../shared/routing-chips';
 
 export const HISTORY_FIRST = 10;
@@ -71,7 +71,7 @@ export function historyText(r: RoutingHistoryRow): string | null {
   `,
 })
 export class RoutingHistoryComponent {
-  readonly kind = input.required<SubjectKind>();
+  readonly kind = input.required<HistoryKind>();
   readonly recordId = input.required<string>();
   readonly reloadKey = input(0);
   private readonly api = inject(InboxApi);

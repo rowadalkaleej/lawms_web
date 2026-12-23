@@ -43,7 +43,7 @@
 
   <div class="body" [class.page]="!inPanel()">
     <section class="box record" data-testid="rt-record">
-      <span class="k">{{ (r.subject.kind === 'task' ? 'inbox.kind.task' : 'inbox.kind.work_item') | t }}</span>
+      <span class="k">{{ 'inbox.kind.' + r.subject.kind | t }}</span>
       @if (recordLink(r); as link) {
         <a class="rec" href="#" (click)="$event.preventDefault(); openRecord(r)"><span class="ltr ref">{{ r.subject.reference }}</span>
           <strong>{{ r.subject.title ?? ('inbox.confidential' | t) }}</strong></a>

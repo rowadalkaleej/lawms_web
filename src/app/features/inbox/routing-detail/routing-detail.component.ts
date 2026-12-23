@@ -20,12 +20,17 @@ import { ReasonDialogComponent, ReasonDialogData } from '../../work-items/dialog
 import { CHIPS } from '../../work-items/shared/chips';
 import { InboxApi, RoutingActionRoute } from '../data/inbox.api';
 import { InboxCountsService } from '../data/inbox-counts.service';
-import { RoutingAction, RoutingDetail, RoutingLink, RoutingPurpose } from '../data/inbox.models';
+import { RoutingAction, RoutingDetail, RoutingLink, RoutingPurpose, SubjectKind } from '../data/inbox.models';
 import { openSendRouting } from '../send/send-routing.dialog';
 import { ROUTING_CHIPS } from '../shared/routing-chips';
 
-/** Purposes a routing can be forwarded as (RoutingPurposes.Forwardable). */
-export const FORWARDABLE: readonly RoutingPurpose[] = ['action', 'response', 'coordination', 'information'];
+/** Purposes a routing can be forwarded as, by the kind of record (RoutingPurposes.Forwardable, 10 03-design §8). */
+export const FORWARDABLE: Record<SubjectKind, readonly RoutingPurpose[]> = {
+  work_item: ['action', 'response', 'coordination', 'information'],
+  task: ['action', 'response', 'coordination', 'information'],
+  correspondence: ['action', 'response', 'information'],
+  report: ['information'],
+};
 const PRIMARY: readonly RoutingAction[] = ['acknowledge', 'start', 'complete', 'mark_read', 'resend'];
 const SECONDARY: readonly RoutingAction[] = ['return', 'forward', 'open_record'];
 const MORE: readonly RoutingAction[] = ['cancel'];
@@ -137,7 +142,7 @@ export class RoutingDetailComponent {
           run: (t) => firstValueFrom(this.api.act(r.id, 'cancel', r.version, t)) });
         return;
       case 'forward':
-        void this.send({ kind: r.subject.kind, id: r.subject.id, reference: r.subject.reference, title: r.subject.title, purposes: [...FORWARDABLE],
+        void this.send({ kind: r.subject.kind, id: r.subject.id, reference: r.subject.reference, title: r.subject.title, purposes: [...FORWARDABLE[r.subject.kind]],
           forwardOf: { id: r.id, reference: r.reference } });
         return;
       case 'resend':

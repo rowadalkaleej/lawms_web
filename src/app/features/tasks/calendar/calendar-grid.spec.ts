@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { CalendarEntry } from '../data/task.models';
-import { byDay, calendarParams, calendarStateFromParams, hourSpan, isoAdd, monthGrid, rangeOf, step, weekDays, weekStart } from './calendar-grid';
+import { ENTRY_KINDS, byDay, calendarParams, calendarStateFromParams, hourSpan, isoAdd, monthGrid, rangeOf, step, weekDays, weekStart } from './calendar-grid';
 
 const entry = (date: string, start: string | null = null, end: string | null = null): CalendarEntry => ({
   kind: 'event', id: date + start, reference: null, title: 't', date, start, end, priority: null, status: null, overdue: false,
@@ -37,7 +37,7 @@ describe('calendar grid', () => {
     const s = calendarStateFromParams({ view: 'week', date: '2026-12-20', kinds: 'task,event', event: 'e1' }, '2026-12-15');
     expect(s).toEqual({ view: 'week', date: '2026-12-20', scope: 'mine', kinds: ['task', 'event'], event: 'e1' });
     expect(calendarStateFromParams({ date: 'bad' }, '2026-12-15', true)).toMatchObject({ view: 'agenda', date: '2026-12-15' });
-    expect(calendarParams({ view: 'month', date: '2026-12-15', scope: 'mine', kinds: ['task', 'work_item', 'event'], event: null }, '2026-12-15'))
+    expect(calendarParams({ view: 'month', date: '2026-12-15', scope: 'mine', kinds: [...ENTRY_KINDS], event: null }, '2026-12-15'))
       .toEqual({ view: null, date: null, scope: null, kinds: null, event: null });
   });
   it('groups entries by day, all-day first', () => {

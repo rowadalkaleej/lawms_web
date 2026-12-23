@@ -539,7 +539,9 @@
       "TypeMismatch": "The file content does not match its type.",
       "TypeNotAllowed": "This file type is not allowed.",
       "UnsafeOfficeContent": "Office files with macros or embedded objects are not allowed.",
-      "UnsafePdf": "PDFs with scripts or embedded files are not allowed."
+      "UnsafePdf": "PDFs with scripts or embedded files are not allowed.",
+      "LetterFileLimit": "This letter has the most files allowed.",
+      "LetterQuotaExceeded": "This letter has no space left for this file."
     },
     "DeletedRecord": {
       "NotFound": "This record does not exist."
@@ -751,6 +753,32 @@
       "SectionsInvalid": "Check the sections: each needs a title in both languages, and only one recommendations list.",
       "StepsInvalid": "Check the approval steps: up to 3, each with names and a role or a person.",
       "TypeInvalid": "Choose an active report type."
+    },
+    "Correspondence": {
+      "NotFound": "This letter doesn't exist or you don't have access to it.",
+      "NotAllowed": "You can't do this on this letter.",
+      "InvalidState": "This action is not allowed in the letter's current status.",
+      "Concurrency": "Someone else changed this letter. Reload and try again.",
+      "Archived": "This letter is archived and read-only.",
+      "ArchiveNotAllowed": "Only closed, sent or cancelled letters can be archived.",
+      "TypeDirectionInvalid": "Choose the type, and for an internal letter whether it was received or sent.",
+      "SubjectInvalid": "The subject must be 3 to 200 characters.",
+      "PartyInvalid": "The other party must be 2 to 200 characters.",
+      "DateInvalid": "Check the date. A received letter or a sent date can't be in the future, a sent date can't be before the approval, and a reply date can't be before the letter date.",
+      "LinkInvalid": "The work item or task doesn't exist or you don't have access to it.",
+      "ReplyInvalid": "This letter can't be answered: it is cancelled or you can't see it.",
+      "ResponsibleInvalid": "Choose another active person who can register letters and can see this one. On a confidential work item, add them to it first.",
+      "ApproverInvalid": "The approver must be an active person who can approve and can see this letter. On a confidential work item, add them to it first.",
+      "SelfDecision": "Whoever registered the letter, is responsible for it or submits it can't approve it.",
+      "DecisionInvalid": "Choose approve or return.",
+      "ReasonRequired": "Give a reason (at least 3 characters).",
+      "NoteRequired": "Say what needs to change.",
+      "FileRequired": "Add the letter's file first.",
+      "ApprovalRequired": "An outgoing letter must be approved before it is marked as sent.",
+      "WorkItemNotOpen": "Choose an open work item.",
+      "AlreadyLinked": "This letter is already on a work item, and that can't be changed.",
+      "FollowUpNeedsItem": "Choose an open work item at least as confidential as the letter's.",
+      "PeopleNeedItem": "Some people who handle these letters are not on this confidential work item, and you can't add them. Ask the item's owner."
     }
   },
   "paginator": {
@@ -1013,7 +1041,9 @@
       "audit": "Audit",
       "work_items": "Work items",
       "tasks": "Tasks and calendar",
-      "inbox": "Inbox"
+      "inbox": "Inbox",
+      "reports": "Reports",
+      "correspondence": "Correspondence"
     },
     "priority": {
       "urgent": "Urgent",
@@ -1161,7 +1191,8 @@
       "people": "People",
       "history": "History",
       "tasks": "Tasks",
-      "routings": "Routings"
+      "routings": "Routings",
+      "correspondence": "Correspondence"
     },
     "empty": {
       "active": "No active work items.",
@@ -1707,7 +1738,8 @@
       "activity": "Activity",
       "routings": "Routings",
       "time": "Time",
-      "evaluation": "Evaluation"
+      "evaluation": "Evaluation",
+      "correspondence": "Correspondence"
     },
     "sections": {
       "subtasks": "Subtasks",
@@ -1963,7 +1995,9 @@
     "kind": {
       "task": "Task",
       "work_item": "Work item",
-      "event": "Event"
+      "event": "Event",
+      "report": "Report",
+      "correspondence": "Letter reply"
     },
     "type": {
       "meeting": "Meeting",
@@ -1982,7 +2016,9 @@
       "not_verified": "Not verified yet"
     },
     "entry": {
-      "workItemDue": "{reference} due"
+      "workItemDue": "{reference} due",
+      "reportDue": "{reference} due",
+      "replyDue": "Reply to {reference}"
     },
     "fields": {
       "title": "Title",
@@ -2115,7 +2151,9 @@
     },
     "kind": {
       "work_item": "Work item",
-      "task": "Task"
+      "task": "Task",
+      "report": "Report",
+      "correspondence": "Letter"
     },
     "empty": {
       "pending": "Nothing is waiting for your action.",
@@ -2130,7 +2168,11 @@
     "emptyFiltered": "No routings match your search or filters.",
     "reviewKind": {
       "task_review": "Task review",
-      "work_item_closure_approval": "Closure approval"
+      "work_item_closure_approval": "Closure approval",
+      "report_approval": "Report approval",
+      "report_revise": "Report to revise",
+      "correspondence_approval": "Letter approval",
+      "correspondence_revise": "Letter to revise"
     },
     "cancelCause": {
       "sender": "Cancelled by the sender",
@@ -2889,6 +2931,266 @@
       "addCustom": "Add custom section",
       "attachments": "Required attachments",
       "attachmentsHint": "One per line. A reminder only; it doesn't block submitting."
+    }
+  },
+  "correspondence": {
+    "title": "Correspondence",
+    "subtitle": "Letters we receive and send, their replies and approvals.",
+    "new": "Register letter",
+    "panelTitle": "Letter",
+    "openFull": "Open page",
+    "searchPlaceholder": "Search by reference, subject, party or their reference",
+    "isReply": "This is a reply",
+    "archived": "Archived",
+    "archivedBanner": "This letter is archived and read-only.",
+    "returned": "Returned with a note",
+    "noReplyNeeded": "No reply needed",
+    "approvedOn": "Approved {date}",
+    "noSummary": "No summary.",
+    "pickItem": "Choose a work item from the list, or clear this field.",
+    "thread": "Letter and replies",
+    "followUps": "Follow-up tasks",
+    "forwarding": "Forwarding",
+    "history": "History",
+    "fromLetter": "From letter",
+    "tabs": {
+      "mine": "Mine",
+      "reply": "Needs our reply",
+      "all": "All"
+    },
+    "type": {
+      "incoming": "Incoming",
+      "outgoing": "Outgoing",
+      "internal": "Internal"
+    },
+    "typeHint": {
+      "incoming": "A letter we got from outside",
+      "outgoing": "A letter we send outside",
+      "internal": "Between us and another unit"
+    },
+    "direction": {
+      "received": "received",
+      "sent": "sent"
+    },
+    "status": {
+      "registered": "Registered",
+      "in_progress": "In progress",
+      "responded": "Answered",
+      "closed": "Closed",
+      "draft": "Draft",
+      "in_approval": "In approval",
+      "approved": "Approved",
+      "sent": "Sent",
+      "cancelled": "Cancelled"
+    },
+    "fields": {
+      "reference": "Reference",
+      "type": "Type",
+      "direction": "Received or sent",
+      "subject": "Subject",
+      "party": "Other party",
+      "sender": "Sender",
+      "recipient": "Recipient",
+      "partyReference": "Their reference",
+      "letterDate": "Letter date",
+      "summary": "Summary",
+      "status": "Status",
+      "responsible": "Responsible",
+      "replyRequired": "Needs our reply",
+      "replyDueDate": "Reply due",
+      "answeredOn": "Answered on",
+      "approver": "Approver",
+      "sentOn": "Sent on",
+      "workItem": "Work item",
+      "task": "Task",
+      "createdBy": "Registered by",
+      "files": "Files"
+    },
+    "filters": {
+      "title": "Filters",
+      "sort": "Sort by",
+      "from": "Letter date from",
+      "to": "to",
+      "overdue": "Overdue replies only",
+      "archived": "Archived only",
+      "clear": "Clear filters"
+    },
+    "sort": {
+      "default": "Default",
+      "due": "Reply date",
+      "reference": "Reference",
+      "updated": "Last change",
+      "date": "Letter date"
+    },
+    "empty": {
+      "mine": "No open letters on you.",
+      "reply": "No letter is waiting for our reply.",
+      "all": "No letters yet."
+    },
+    "emptyFiltered": "No letters match your search or filters.",
+    "record": {
+      "empty": "No letters here yet."
+    },
+    "create": {
+      "title": "Register letter",
+      "replyTitle": "Reply to a letter",
+      "answerTitle": "Register the answer to our letter",
+      "replyTo": "Reply to",
+      "sameItem": "on the same work item",
+      "replySubject": "Reply: {subject}",
+      "fromTask": "From task",
+      "responsible": "Responsible (empty: you)",
+      "dateFuture": "The date of a received letter can't be in the future.",
+      "replyBefore": "Choose a date on or after the letter date.",
+      "itemHint": "A letter is as confidential as its work item. Register a confidential letter on a confidential work item.",
+      "chooseFiles": "Choose files",
+      "filesHint": "They are uploaded right after saving.",
+      "fileNeeded": "They are uploaded right after saving. A letter needs its file before it is approved or sent.",
+      "uploading": "Uploading…",
+      "saved": "{reference} is registered.",
+      "filesFailed": "Files not uploaded: {n}. The letter is saved. Try them again or add them later from its page.",
+      "save": "Register",
+      "open": "Open letter",
+      "done": "{reference} registered."
+    },
+    "next": {
+      "answered": "Answered. Close it when nothing is left to do.",
+      "noReply": "No reply needed. Close it when the work is done.",
+      "reopened": "Reopened after it was answered. Set a new reply date if it needs another reply.",
+      "replyDue": "Reply due {when} ({date}).",
+      "replyLate": "The reply is overdue: it was due {when} ({date}).",
+      "addFile": "Add the letter's file, then send it.",
+      "submit": "Draft. Submit it for approval.",
+      "sendOrSubmit": "Draft. Send it and mark it as sent, or ask for approval first.",
+      "waitingApproval": "Waiting for approval from {name}.",
+      "send": "Approved. Send it, then mark it as sent.",
+      "sent": "Sent. Nothing left to do."
+    },
+    "actions": {
+      "edit": "Edit",
+      "change_deadline": "Change reply date",
+      "start": "Start",
+      "reply": "Reply",
+      "register_answer": "Register the answer",
+      "close": "Close",
+      "reopen": "Reopen",
+      "submit": "Submit for approval",
+      "approve": "Approve",
+      "return": "Return",
+      "recall": "Take back to draft",
+      "mark_sent": "Mark as sent",
+      "cancel": "Cancel letter",
+      "change_responsible": "Change responsible",
+      "link": "Link to a work item",
+      "create_follow_up": "Create follow-up task",
+      "archive": "Archive",
+      "unarchive": "Restore from archive"
+    },
+    "decide": {
+      "title": "Approve or return",
+      "waiting": "This letter is waiting for your approval",
+      "hint": "Read the file, then approve it or return it with a note.",
+      "note": "Note",
+      "noteHint": "Say what needs to change.",
+      "done": {
+        "approve": "Approved.",
+        "return": "Returned to the responsible person."
+      }
+    },
+    "dialog": {
+      "submit": {
+        "title": "Submit for approval",
+        "body": "The letter and its files are locked until the approver decides.",
+        "none": "Nobody can approve this letter. On a confidential work item, add an approver to it first."
+      },
+      "mark_sent": {
+        "title": "Mark as sent",
+        "body": "The app doesn't send the letter itself. Record when you sent it.",
+        "final": "This is the final answer to",
+        "finalOn": "The original letter becomes answered.",
+        "finalOff": "An interim reply: the original still waits for an answer."
+      },
+      "edit": {
+        "title": "Edit letter"
+      },
+      "change_deadline": {
+        "title": "Change reply date"
+      },
+      "change_responsible": {
+        "title": "Change responsible person"
+      },
+      "link": {
+        "title": "Link to a work item",
+        "body": "The letter and its replies follow the work item's confidentiality. The link can't be changed later.",
+        "addPeople": "Some people who handle these letters are not on this confidential work item. They will be added to it.",
+        "addAndLink": "Add them and link",
+        "added": "Added to the work item: {names}"
+      },
+      "create_follow_up": {
+        "title": "Follow-up task",
+        "defaultTitle": "Follow up: {subject}",
+        "finished": "The letter's work item is finished. Choose another open one if the task needs it:",
+        "needsItem": "The letter is confidential: choose an open work item at least as confidential.",
+        "addPeople": "The assignee is not on this confidential work item. They will be added to it.",
+        "addAndCreate": "Add and create",
+        "done": "Task {reference} created."
+      },
+      "recall": {
+        "title": "Take back to draft?",
+        "body": "You can change it again. It needs a new approval before it is sent."
+      },
+      "close": {
+        "title": "Close letter",
+        "body": "Nothing more to do on this letter.",
+        "noReply": "This letter needed a reply and none was sent. Say why you close it."
+      },
+      "reopen": {
+        "title": "Reopen letter",
+        "body": "The letter goes back to in progress."
+      },
+      "cancel": {
+        "title": "Cancel letter",
+        "body": "For a letter registered by mistake or no longer needed. This can't be undone."
+      },
+      "archive": {
+        "title": "Archive letter",
+        "body": "An archived letter is read-only and leaves the lists."
+      },
+      "unarchive": {
+        "title": "Restore letter",
+        "body": "The letter shows in the lists again."
+      }
+    },
+    "activity": {
+      "noReply": "no reply needed",
+      "withoutReply": "Closed without a reply",
+      "finalAnswer": "Final answer to {reference}",
+      "registered": "{actor} registered the letter",
+      "details_changed": "{actor} edited the details",
+      "started": "{actor} started work",
+      "replied": "{actor} registered the reply {reference}",
+      "submitted": "{actor} submitted it to {person} for approval",
+      "approved": "{actor} approved it",
+      "returned": "{actor} returned it",
+      "recalled": "{actor} took it back to draft",
+      "sent": "{actor} marked it as sent on {date}",
+      "answered": "Answered by {reference}",
+      "closed": "{actor} closed it",
+      "reopened": "{actor} reopened it",
+      "cancelled": "{actor} cancelled it",
+      "responsible_changed": "{actor} made {person} responsible",
+      "deadline_changed": "{actor} changed the reply date: {to}",
+      "linked": "{actor} linked it to {reference}",
+      "attachment_added": "{actor} added {names}",
+      "attachment_removed": "{actor} removed the file {names}",
+      "attachment_restored": "{actor} restored the file {names}",
+      "follow_up_created": "{actor} created the task {reference}",
+      "archived": "{actor} archived it",
+      "unarchived": "{actor} restored it from the archive",
+      "routing_sent": "{actor} forwarded it ({reference})",
+      "routing_completed": "{actor} completed the routing {reference}",
+      "routing_returned": "{actor} returned the routing {reference}",
+      "routing_cancelled": "The routing {reference} was cancelled"
     }
   }
 }
