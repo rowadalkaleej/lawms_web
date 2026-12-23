@@ -53,6 +53,9 @@ export const P = {
     removeFromRole: 'permissions.remove_from_role',
     revoke: 'permissions.revoke',
   },
+  records: {
+    fullAccess: 'records.full_access',
+  },
   reportTemplates: {
     manage: 'report_templates.manage',
   },
@@ -138,6 +141,7 @@ export const ALL_PERMISSIONS: readonly Permission[] = [
   'permissions.read',
   'permissions.remove_from_role',
   'permissions.revoke',
+  'records.full_access',
   'report_templates.manage',
   'reports.archive',
   'reports.create',

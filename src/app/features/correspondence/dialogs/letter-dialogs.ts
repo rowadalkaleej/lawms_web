@@ -11,6 +11,8 @@ import { ApiError } from '../../../core/http/api-error';
 import { errorMessage } from '../../../core/i18n/error-message';
 import { LanguageService } from '../../../core/i18n/language.service';
 import { TranslatePipe } from '../../../core/i18n/translate.pipe';
+import { AuthStore } from '../../../core/auth/auth.store';
+import { P } from '../../../core/auth/permissions';
 import { IconComponent } from '../../../core/ui/icon.component';
 import { PersonPickerComponent } from '../../../shared/person-picker/person-picker.component';
 import { candidateLoads } from '../../kpis/data/candidate-loads';
@@ -39,7 +41,7 @@ const STYLES = `
   @media (max-width: 560px) { .grid { grid-template-columns: 1fr; } }
 `;
 
-/** People who must join a confidential work item first: null for other errors, else whether the caller may add them by confirming. */
+/** People who must join a restricted work item first: null for other errors, else whether the caller may add them by confirming. */
 export function peopleNeedItem(e: unknown): { canAdd: boolean } | null {
   return e instanceof ApiError && ['Correspondence.PeopleNeedItem', 'Task.PersonNotOnItem'].includes(e.code) ? { canAdd: e.extras['canAdd'] === true } : null;
 }
@@ -68,7 +70,7 @@ abstract class LetterDialogBase {
   }
 }
 
-/** Submit for approval: one approver out of the people who may approve this letter. */
+/** Submit for approval: one approver out of the people who may approve this letter. The department manager's own letters need none. */
 @Component({
   selector: 'lawms-letter-submit-dialog',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -76,8 +78,12 @@ abstract class LetterDialogBase {
   template: `
     <h2 mat-dialog-title>{{ 'correspondence.dialog.submit.title' | t }}</h2>
     <mat-dialog-content><div class="col">
-      <p class="hint">{{ 'correspondence.dialog.submit.body' | t }}</p>
-      @if (approvers(); as list) {
+      @if (canSkip) {
+        <p class="hint" data-testid="by-default">{{ 'correspondence.dialog.submit.byDefault' | t }}</p>
+        <label class="check"><input type="checkbox" [ngModel]="ask()" (ngModelChange)="ask.set($event)" data-testid="ask-anyway" />{{ 'correspondence.dialog.submit.askAnyway' | t }}</label>
+      }
+      @if (ask()) { <p class="hint">{{ 'correspondence.dialog.submit.body' | t }}</p> }
+      @if (!ask()) {} @else if (approvers(); as list) {
         @if (list.length) {
           <mat-form-field appearance="outline" subscriptSizing="dynamic">
             <mat-label>{{ 'correspondence.fields.approver' | t }}</mat-label>
@@ -92,7 +98,7 @@ abstract class LetterDialogBase {
     </div></mat-dialog-content>
     <mat-dialog-actions align="end">
       <button mat-button type="button" mat-dialog-close>{{ 'common.cancel' | t }}</button>
-      <button mat-flat-button type="button" [disabled]="busy() || !approverId() || !letter.attachmentsCount" (click)="ok()" data-testid="submit-confirm">{{ 'correspondence.actions.submit' | t }}</button>
+      <button mat-flat-button type="button" [disabled]="busy() || (ask() && !approverId()) || !letter.attachmentsCount" (click)="ok()" data-testid="submit-confirm">{{ 'correspondence.actions.submit' | t }}</button>
     </mat-dialog-actions>`,
   styles: STYLES,
 })
@@ -101,6 +107,9 @@ export class LetterSubmitDialogComponent extends LetterDialogBase {
   private readonly ref = inject(MatDialogRef<LetterSubmitDialogComponent>);
   protected readonly approvers = signal<PersonOption[] | null>(null);
   protected readonly approverId = signal('');
+  protected readonly canSkip = inject(AuthStore).has(P.records.fullAccess);
+  /** Ask someone: always, except for the department manager, who may still choose to. */
+  protected readonly ask = signal(!this.canSkip);
 
   constructor() {
     super();
@@ -111,7 +120,7 @@ export class LetterSubmitDialogComponent extends LetterDialogBase {
   }
   protected person(p: PersonOption): string { return this.language.pick(p.user.fullNameAr, p.user.fullNameEn); }
   protected close(r: unknown): void { this.ref.close(r); }
-  protected ok(): void { void this.save(() => this.api.submit(this.letter.id, this.approverId(), this.letter.version)); }
+  protected ok(): void { void this.save(() => this.api.submit(this.letter.id, this.ask() ? this.approverId() : null, this.letter.version)); }
 }
 
 export interface LetterDecideData { letter: LetterDetail; decision: 'approve' | 'return'; }
@@ -382,7 +391,7 @@ export class LetterLinkDialogComponent extends LetterDialogBase {
   }
 }
 
-/** A follow-up task: on the letter's work item when that is open, else on another open one at least as confidential (CR15). */
+/** A follow-up task: on the letter's work item when that is open, else on another open restricted one (CR15). */
 @Component({
   selector: 'lawms-letter-follow-up-dialog',
   changeDetection: ChangeDetectionStrategy.OnPush,

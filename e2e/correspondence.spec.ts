@@ -63,7 +63,7 @@ class Client {
   item(title: string, confidentiality: string, memberIds: string[] = []): Promise<Ref> {
     return this.call<Ref>('POST', '/api/work-items', {
       title, description: null, categoryId: lookup('work_item_categories', 'e2e_contract'), ownerId: userId(USERS.coReg.email), memberIds, viewerIds: [], priority: 'medium',
-      confidentiality, startDate: null, dueDate: null,
+      confidentiality, startDate: null, dueDate: null, onlyMe: !memberIds.length,
     });
   }
 
@@ -257,7 +257,7 @@ test('a refused file is named; the letter is saved anyway', async ({ browser }) 
 });
 
 test('a letter is not saved while its work item is unknown, and an answer to our letter is linked to it', async ({ browser }) => {
-  const item = await reg.item('Matter with its own letters', 'confidential');
+  const item = await reg.item('Matter with its own letters', 'restricted');
   const a = await as(browser, USERS.coReg.email);
   // The work item can't be loaded: saving would register the letter without it, open to everyone.
   await a.route(`**/api/work-items/${item.reference}`, (r) => r.abort());
@@ -370,7 +370,7 @@ test('a letter is forwarded for a response and answered from the inbox', async (
 });
 
 test('a follow-up task shows the letter it came from', async ({ browser }) => {
-  const item = await reg.item('Inspection follow-up', 'confidential', [respId]);
+  const item = await reg.item('Inspection follow-up', 'restricted', [respId]);
   const l = await resp.letter('Inspection findings');
   const b = await as(browser, USERS.coResp.email);
   await open(b, l.reference);
@@ -385,7 +385,7 @@ test('a follow-up task shows the letter it came from', async ({ browser }) => {
   await noRawKeys(b);
 });
 
-test('linking a letter to a confidential item takes its reply along and adds the people', async ({ browser }) => {
+test('linking a letter to a restricted item takes its reply along and adds the people', async ({ browser }) => {
   // The responder is on neither item, so the registrar must agree to add them.
   const item = await reg.item('Board dispute', 'restricted');
   const l = await reg.letter('Dispute notice', { replyDueDate: day(4) });
@@ -411,8 +411,8 @@ test('linking a letter to a confidential item takes its reply along and adds the
 });
 
 test('a letter on a finished work item is still answered; its follow-up needs another item', async ({ browser }) => {
-  const item = await reg.item('Finished contract', 'confidential', [respId, apprId]);
-  const other = await reg.item('Next contract', 'confidential', [respId]);
+  const item = await reg.item('Finished contract', 'restricted', [respId, apprId]);
+  const other = await reg.item('Next contract', 'restricted', [respId]);
   const l = await reg.letter('Late invoice claim', { workItemId: item.id, responsibleId: respId, replyDueDate: day(4) });
   psql(`UPDATE lawms.work_items SET status = 'closed', closed_at_utc = now() WHERE id = '${item.id}'`);
 

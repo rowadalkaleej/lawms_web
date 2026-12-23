@@ -99,7 +99,7 @@ async function makeData(browser: Browser, lang: 'ar' | 'en'): Promise<Data> {
     title, description: null, categoryId: lookup('work_item_categories', 'e2e_contract'), ownerId: regId, memberIds: [mgrId, respId, apprId], viewerIds: [], priority: 'high',
     confidentiality, startDate: null, dueDate: day(30),
   });
-  const work = await item(t.item, 'confidential');
+  const work = await item(t.item, 'restricted');
   const secret = await item(t.secret, 'restricted');
   const letter = (c: Client, i: number, type: string, direction: string, body: Record<string, unknown>) => c.call<Ref>('POST', '/api/correspondence', {
     type, direction, subject: t.letters[i][0], party: t.letters[i][1], partyReference: i % 2 ? null : `REF/${120 + i}`, letterDate: day(-6), summary: null, responsibleId: respId,

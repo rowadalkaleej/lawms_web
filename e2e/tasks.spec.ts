@@ -52,6 +52,7 @@ async function createItem(page: Page, title: string, members: string[] = [], lev
   await page.getByRole('option', { name: 'Contract review' }).click();
   if (level !== 'internal') await panel.getByTestId(`level-${level}`).click();
   for (const m of members) await pickPerson(panel, 'wi-members', m);
+  if (level !== 'internal' && !members.length) await panel.getByTestId('wi-only-me').click();
   await panel.getByTestId('create-save').click();
   const ref = panel.getByTestId('wi-reference');
   await expect(ref).toHaveText(/^WI-\d{4}-\d{4}$/);

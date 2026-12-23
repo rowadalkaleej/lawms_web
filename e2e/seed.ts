@@ -91,6 +91,10 @@ export const USERS = {
   coAppr: { email: 'co.appr@e2e.test', en: ['Test', 'Authorizer'], ar: ['اختبار', 'المفوض'], gender: 1 },
   /** Feature 10: every permission (screenshots, closes work items). */
   coMgr: { email: 'co.mgr@e2e.test', en: ['Test', 'Chair'], ar: ['اختبار', 'رئيس الجلسة'], gender: 2 },
+  /** Restricted records (feature 11, 09): the department manager, who opens everything and whose own work is approved by default. */
+  rrMgr: { email: 'rr.mgr@e2e.test', en: ['Test', 'Head'], ar: ['اختبار', 'مدير الإدارة'], gender: 1 },
+  /** Restricted records: no permission at all; opens only what they are assigned to. */
+  rrPlain: { email: 'rr.plain@e2e.test', en: ['Test', 'Guest'], ar: ['اختبار', 'الضيف'], gender: 2 },
   /** Feature 10: may read letters but is on no restricted item. */
   coOut: { email: 'co.out@e2e.test', en: ['Test', 'Stranger'], ar: ['اختبار', 'الغريب'], gender: 2 },
 } as const;
@@ -165,7 +169,7 @@ function user(u: (typeof USERS)[keyof typeof USERS], roleIds: string[], mustChan
 export function seed(): void {
   const db = process.env['LAWMS_E2E_DB'];
   if (!db) throw new Error('Set LAWMS_E2E_DB to a throwaway PostgreSQL database that the API under test uses.');
-  const admin = role('e2e_admin', 'E2E administrator', 'مدير الاختبار', ALL_PERMISSIONS);
+  const admin = role('e2e_admin', 'E2E administrator', 'مدير الاختبار', ALL_PERMISSIONS.filter((p) => p !== 'records.full_access'));   // the manager's role only
   const viewer = role('e2e_viewer', 'E2E viewer', 'مطلع الاختبار', ['work_items.read', 'tasks.read']);
   /** Given only through a job title in the feature 03 tests. */
   const reports = role('e2e_reports', 'E2E reports', 'تقارير الاختبار', ['reports.read']);
@@ -187,6 +191,7 @@ export function seed(): void {
   const coPermissions = ['work_items.read', 'work_items.create', 'tasks.read', 'tasks.create', 'tasks.assign', 'inbox.read', 'correspondence.read', 'correspondence.create'];
   const coWorker = role('e2e_co_worker', 'E2E letters', 'مراسلات الاختبار', coPermissions);
   const coLead = role('e2e_co_lead', 'E2E letter approver', 'معتمد مراسلات الاختبار', [...coPermissions, 'approvals.perform']);
+  const manager = role('e2e_rr_manager', 'E2E department manager', 'مدير إدارة الاختبار', ALL_PERMISSIONS);
   const tkReader = role('e2e_tk_reader', 'E2E task reader', 'قارئ مهام الاختبار', ['work_items.read', 'tasks.read']);
   const sql = [
     'BEGIN;',
@@ -241,6 +246,7 @@ export function seed(): void {
     rpLead.sql,
     coWorker.sql,
     coLead.sql,
+    manager.sql,
     user(USERS.admin, [admin.id], false),
     user(USERS.manager, [admin.id], false),
     user(USERS.viewer, [viewer.id], false),
@@ -287,6 +293,8 @@ export function seed(): void {
     user(USERS.coAppr, [coLead.id], false),
     user(USERS.coMgr, [admin.id], false),
     user(USERS.coOut, [coWorker.id], false),
+    user(USERS.rrMgr, [manager.id], false),
+    user(USERS.rrPlain, [], false),
     pendingAction(USERS.notified.email, 'TSK-118', 'Review the supply contract', 'مراجعة عقد التوريد', 'urgent', '/profile', 30, 1),
     pendingAction(USERS.notified.email, 'WI-2026-041', 'Reply to the ministry letter', 'الرد على مراسلة الوزارة', 'high', '/overview', 20, 0),
     'COMMIT;',

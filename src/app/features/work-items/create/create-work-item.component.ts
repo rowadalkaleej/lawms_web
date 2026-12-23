@@ -71,7 +71,8 @@ export class CreateWorkItemComponent {
 
   protected valid(): boolean {
     const v = this.value();
-    return !!v && v.title.trim().length >= 3 && !!v.categoryId && !!v.owner && !!v.startDate && !!v.dueDate && v.dueDate >= v.startDate;
+    return !!v && v.title.trim().length >= 3 && !!v.categoryId && !!v.owner && !!v.startDate && !!v.dueDate && v.dueDate >= v.startDate
+      && (v.onlyMe || !v.alone);
   }
 
   protected cancel(): void {
@@ -89,7 +90,7 @@ export class CreateWorkItemComponent {
       const r = await firstValueFrom(this.api.create({
         title: v.title.trim(), description: v.description?.trim() || null, categoryId: v.categoryId, ownerId: v.owner.user.id,
         memberIds: v.members.map((p) => p.user.id), viewerIds: v.confidentiality === 'internal' ? [] : v.viewers.map((p) => p.user.id),
-        priority: v.priority, confidentiality: v.confidentiality, startDate: v.startDate, dueDate: v.dueDate,
+        priority: v.priority, confidentiality: v.confidentiality, startDate: v.startDate, dueDate: v.dueDate, onlyMe: v.onlyMe,
       }));
       this.store.notifyChanged(r.reference);
       const warn = r.warnings.map((w) => this.language.t(`workItems.warnings.${w}`)).join(' ');

@@ -17,7 +17,7 @@ import { PersonOption } from '../work-items/data/work-item.models';
 import { personName } from '../work-items/shared/chips';
 
 export type HandoverKind = 'work_item' | 'report' | 'correspondence';
-/** A confidential record whose owner, author or responsible person left. The API never sends its title. */
+/** A restricted record whose owner, author or responsible person left. The API never sends its title. */
 export interface HandoverRow { kind: HandoverKind; reference: string; leftBy: UserReference | null; }
 
 /** Who can take over each kind (the server checks it again). */
@@ -69,7 +69,7 @@ export class HandoverDialogComponent {
   }
 }
 
-/** Confidential records with no active owner (feature 10, 09 §5): kind, reference and who left. Nothing here opens a record. */
+/** Restricted records with no active owner (feature 10, 09 §5): kind, reference and who left. Nothing here opens a record. */
 @Component({
   selector: 'lawms-handovers',
   changeDetection: ChangeDetectionStrategy.OnPush,

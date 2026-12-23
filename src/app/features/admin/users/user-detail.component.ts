@@ -201,7 +201,7 @@ export class UserDetailComponent {
 
   protected async addOverride(grant: boolean, permission?: string): Promise<void> {
     const ref = this.dialog.open<OverrideDialogComponent, OverrideDialogData, boolean>(OverrideDialogComponent, {
-      data: { userId: this.id(), grant, catalog: this.catalog(), permission }, width: '560px', maxWidth: '96vw',
+      data: { userId: this.id(), grant, catalog: this.catalog().map((g) => ({ ...g, permissions: g.permissions.filter((p) => !p.isProtected) })).filter((g) => g.permissions.length), permission }, width: '560px', maxWidth: '96vw',
     });
     if (await firstValueFrom(ref.afterClosed())) await this.loadPermissions();
   }

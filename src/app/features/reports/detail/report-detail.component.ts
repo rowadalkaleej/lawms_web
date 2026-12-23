@@ -153,7 +153,7 @@ export class ReportDetailComponent {
   protected templateName(r: ReportDetail): string { return r.templateNameAr || r.templateNameEn ? this.language.pick(r.templateNameAr ?? '', r.templateNameEn ?? '') : ''; }
   protected stepName(h: ApprovalHistoryItem): string { return h.stepNameAr || h.stepNameEn ? this.language.pick(h.stepNameAr ?? '', h.stepNameEn ?? '') : ''; }
   protected historyIcon(h: ApprovalHistoryItem): IconName {
-    return h.action === 'approved' || h.action === 'finalised' ? 'check' : h.action === 'returned' || h.action === 'recalled' ? 'undo' : h.action === 'approver_changed' ? 'transfer' : 'send';
+    return h.action === 'approved' || h.action === 'finalised' || h.action === 'approved_by_default' ? 'check' : h.action === 'returned' || h.action === 'recalled' ? 'undo' : h.action === 'approver_changed' ? 'transfer' : 'send';
   }
   protected sectionState(key: string): SectionState | null { return this.sections()[key] ?? null; }
   protected waiting(r: ReportDetail): string {
@@ -180,7 +180,7 @@ export class ReportDetailComponent {
         this.snapshot.set({ item: v.version, snap: v.snapshot });
       } else this.snapshot.set(null);
     } catch (e) {
-      this.notFound.set(e instanceof ApiError && e.status === 404);
+      this.notFound.set(e instanceof ApiError && (e.status === 404 || e.status === 403));
       this.error.set(errorMessage(this.language, e));
     }
   }

@@ -28,7 +28,7 @@ export class PriorityChipComponent {
   protected readonly language = inject(LanguageService);
 }
 
-const LEVEL_ICON: Record<Confidentiality, IconName> = { internal: 'globe', confidential: 'eye', restricted: 'lock' };
+const LEVEL_ICON: Record<Confidentiality, IconName> = { internal: 'globe', restricted: 'lock' };
 
 /** Confidentiality chip; `quiet` hides "internal" (lists only mark the stricter levels). */
 @Component({

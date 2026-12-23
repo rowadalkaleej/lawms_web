@@ -50,8 +50,8 @@ export class WorkItemsApi {
     return this.http.post<VersionResponse>(this.url(`/${id}/transfer`), { newOwnerId, reason, version });
   }
   setPeople(id: string, body: SetPeopleRequest): Observable<VersionResponse> { return this.http.put<VersionResponse>(this.url(`/${id}/people`), body); }
-  setConfidentiality(id: string, confidentiality: string, reason: string | null, version: number): Observable<VersionResponse> {
-    return this.http.put<VersionResponse>(this.url(`/${id}/confidentiality`), { confidentiality, reason, version });
+  setConfidentiality(id: string, confidentiality: string, reason: string | null, version: number, people: { memberIds: string[]; onlyMe: boolean }): Observable<VersionResponse> {
+    return this.http.put<VersionResponse>(this.url(`/${id}/confidentiality`), { confidentiality, reason, version, ...people });
   }
 
   activity(id: string, page = 1, pageSize = 50): Observable<PagedResult<ActivityItem>> {
@@ -110,8 +110,8 @@ export class WorkItemsApi {
   }
 
   // People picker (A12)
-  people(q: string, permission = 'work_items.read', take = 20): Observable<PersonOption[]> {
-    return this.http.get<PersonOption[]>(`${this.base}/people`, { params: { q, permission, take } });
+  people(q: string, permission: string | null = 'work_items.read', take = 20): Observable<PersonOption[]> {
+    return this.http.get<PersonOption[]>(`${this.base}/people`, { params: { q, take, ...(permission ? { permission } : {}) } });
   }
 
   // Settings (03-design §12)

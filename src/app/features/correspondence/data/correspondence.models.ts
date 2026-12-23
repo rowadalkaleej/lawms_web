@@ -45,6 +45,8 @@ export interface LetterRef { id: string; reference: string; subject: string; typ
 export interface LetterReplyInfo { required: boolean; dueDate: string | null; overdue: boolean; answeredAtUtc: string | null; }
 export interface LetterApprovalInfo {
   required: boolean; approver: UserReference | null; waitingSinceUtc: string | null; approvedAtUtc: string | null; lastNote: string | null;
+  /** The department manager's own letter: approved without asking anyone. */
+  byDefault?: boolean;
 }
 export interface LetterFollowUp { id: string; reference: string; title: string; status: string; assignee: UserReference | null; dueDate: string | null; }
 export interface LetterWorkItem { id: string; reference: string; title: string | null; confidentiality: Confidentiality; status: string; }

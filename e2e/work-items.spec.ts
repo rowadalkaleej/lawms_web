@@ -40,7 +40,7 @@ async function pickPerson(scope: Page | Locator, testId: string, search: string)
   await page.getByTestId('person-option').filter({ hasText: search }).first().click();
 }
 
-interface NewItem { title: string; level?: 'internal' | 'confidential' | 'restricted'; members?: string[]; category?: string; }
+interface NewItem { title: string; level?: 'internal' | 'restricted'; members?: string[]; category?: string; }
 
 /** Creates an item from the list's side panel and returns its reference. */
 async function createItem(page: Page, item: NewItem): Promise<string> {
@@ -54,6 +54,11 @@ async function createItem(page: Page, item: NewItem): Promise<string> {
   await page.getByRole('option', { name: item.category ?? 'Contract review' }).click();
   if (item.level && item.level !== 'internal') await panel.getByTestId(`level-${item.level}`).click();
   for (const m of item.members ?? []) await pickPerson(panel, 'wi-members', m);
+  if (item.level === 'restricted' && !item.members?.length) {
+    // Restricted with nobody named: saving waits for "only me".
+    await expect(panel.getByTestId('create-save')).toBeDisabled();
+    await panel.getByTestId('wi-only-me').click();
+  }
   await panel.getByTestId('create-save').click();
   // After saving, the panel shows the new item.
   const ref = panel.getByTestId('wi-reference');
@@ -128,8 +133,8 @@ test.describe('work items', () => {
     await lead.goto(`/work-items/${ref}`);
     await expect(lead.getByTestId('wi-missing')).toBeVisible();
 
-    // The same for a confidential item: only its people see it.
-    const conf = await createItem(owner, { title: 'Confidential board opinion', level: 'confidential', category: 'Legal opinion' });
+    // The same with nobody else on it: "only me".
+    const conf = await createItem(owner, { title: 'Private board opinion', level: 'restricted', category: 'Legal opinion' });
     await lead.goto(`/work-items/${conf}`);
     await expect(lead.getByTestId('wi-missing')).toBeVisible();
     await outsider.goto(`/work-items/${conf}`);

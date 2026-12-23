@@ -27,7 +27,7 @@ const LETTER_COLS = ['started', 'startHours', 'answered', 'answerHours', 'onTime
 
 /**
  * Team performance (design row 6 C): heatmap table, cells coloured by target or thresholds (value + icon, never colour
- * alone); tabs "Routings" (X16) and "Letters" (feature 10). Rows open the person's page; totals include confidential work; no list names a record the viewer isn't assigned to.
+ * alone); tabs "Routings" (X16) and "Letters" (feature 10). Rows open the person's page; totals include restricted work; no list names a record the viewer isn't assigned to.
  */
 @Component({
   selector: 'lawms-team-performance',

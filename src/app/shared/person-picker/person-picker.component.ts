@@ -88,8 +88,8 @@ export class PersonPickerComponent {
   readonly testId = input('person-picker');
   /** Optional state per picked person (inbox: has access / will be added / refused, 07 W1), with its translated label. */
   readonly states = input<Record<string, PickedState>>({});
-  /** Who may be picked: people holding this permission (tasks use tasks.read, reviewers reviews.perform). */
-  readonly permission = input('work_items.read');
+  /** Who may be picked: people holding this permission (tasks use tasks.read, reviewers reviews.perform); null = every active person. */
+  readonly permission = input<string | null>('work_items.read');
   /** X9: current load per person id (only given to workload.view holders), shown as a chip next to the name. */
   readonly loads = input<Record<string, PersonLoad>>({});
   /** Replaces /api/people: the list to choose from (filtered locally by name). */
