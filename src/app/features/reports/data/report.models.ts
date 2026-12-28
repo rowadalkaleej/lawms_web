@@ -10,8 +10,8 @@ export type ReportStatus = 'draft' | 'in_approval' | 'approved' | 'issued' | 'ca
 export const REPORT_STATUSES: readonly ReportStatus[] = ['draft', 'in_approval', 'approved', 'issued', 'cancelled'];
 export type ReportTab = 'mine' | 'decide' | 'all' | 'approved';
 export const REPORT_TABS: readonly ReportTab[] = ['mine', 'decide', 'all', 'approved'];
-export type ReportLevel = 'internal' | 'confidential' | 'restricted';
-export const REPORT_LEVELS: readonly ReportLevel[] = ['internal', 'confidential', 'restricted'];
+export type ReportLevel = 'internal' | 'restricted';
+export const REPORT_LEVELS: readonly ReportLevel[] = ['internal', 'restricted'];
 
 export type ReportAction =
   | 'edit' | 'manage_people' | 'change_author' | 'change_confidentiality' | 'submit' | 'finalise' | 'recall' | 'decide' | 'change_approver'
@@ -66,7 +66,7 @@ export interface ReportDetail {
 }
 export interface ApprovalHistoryItem {
   id: string; versionNumber: number; position: number | null; stepNameEn: string | null; stepNameAr: string | null;
-  action: 'submitted' | 'approved' | 'returned' | 'recalled' | 'approver_changed' | 'finalised'; actor: UserReference | null;
+  action: 'submitted' | 'approved' | 'returned' | 'recalled' | 'approver_changed' | 'finalised' | 'approved_by_default'; actor: UserReference | null;
   approver: UserReference | null; note: string | null; occurredAt: string;
 }
 export interface ReportVersionItem {
@@ -82,7 +82,7 @@ export interface ReportVersionDetail { version: ReportVersionItem; snapshot: Rep
 
 export interface CreateReportRequest {
   templateId: string; title: string; addressedTo: string | null; workItemId: string | null; taskId: string | null; level: ReportLevel | null;
-  dueDate: string | null; contributorIds: string[]; confirmAddToWorkItem: boolean;
+  dueDate: string | null; contributorIds: string[]; confirmAddToWorkItem: boolean; readerIds: string[]; onlyMe: boolean;
 }
 export interface CreateReportResponse { id: string; reference: string; version: number; addedToWorkItem: UserReference[]; }
 export interface ReportVersionResponse { version: number; addedToWorkItem: UserReference[]; }
@@ -91,7 +91,7 @@ export interface SubmitStepOption {
   position: number; nameEn: string; nameAr: string; role: LabeledOption | null; fixedUser: UserReference | null; fixedUserInvalid: boolean;
   candidates: PersonOption[]; lastApproverId: string | null;
 }
-export interface SubmitOptions { steps: SubmitStepOption[]; emptyRequiredSections: string[]; requiredAttachments: string[]; attachmentsCount: number; canFinalise: boolean; }
+export interface SubmitOptions { steps: SubmitStepOption[]; emptyRequiredSections: string[]; requiredAttachments: string[]; attachmentsCount: number; canFinalise: boolean; approvedByDefault?: boolean; }
 export interface FollowUpRequest {
   title: string; description: string | null; workItemId: string | null; typeId: string | null; assigneeId: string | null; dueDate: string | null;
   priority: string | null; complexity: string | null; requiresReview: boolean; confirmAddToWorkItem: boolean;

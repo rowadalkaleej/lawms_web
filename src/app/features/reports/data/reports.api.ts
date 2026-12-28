@@ -39,12 +39,12 @@ export class ReportsApi implements SectionSource {
   author(id: string, userId: string, reason: string | null, version: number, confirm = false): Observable<ReportVersionResponse> {
     return this.http.post<ReportVersionResponse>(this.url(`/${id}/author`), { userId, reason, version, confirmAddToWorkItem: confirm });
   }
-  level(id: string, level: ReportLevel, reason: string | null, version: number): Observable<ReportVersionResponse> {
-    return this.http.post<ReportVersionResponse>(this.url(`/${id}/confidentiality`), { level, reason, version });
+  level(id: string, level: ReportLevel, reason: string | null, version: number, readerIds: string[], onlyMe: boolean, confirm = false): Observable<ReportVersionResponse> {
+    return this.http.post<ReportVersionResponse>(this.url(`/${id}/confidentiality`), { level, reason, version, readerIds, onlyMe, confirmAddToWorkItem: confirm });
   }
   submitOptions(id: string): Observable<SubmitOptions> { return this.http.get<SubmitOptions>(this.url(`/${id}/submit/options`)); }
-  submit(id: string, approvers: Record<number, string>, version: number, confirm = false): Observable<ReportVersionResponse> {
-    return this.http.post<ReportVersionResponse>(this.url(`/${id}/submit`), { approvers, version, confirmAddToWorkItem: confirm });
+  submit(id: string, approvers: Record<number, string>, version: number, confirm = false, askForApproval = false): Observable<ReportVersionResponse> {
+    return this.http.post<ReportVersionResponse>(this.url(`/${id}/submit`), { approvers, version, confirmAddToWorkItem: confirm, askForApproval });
   }
   finalise(id: string, version: number): Observable<ReportVersionResponse> { return this.http.post<ReportVersionResponse>(this.url(`/${id}/finalise`), { version }); }
   decide(id: string, decision: 'approve' | 'return', note: string | null, version: number): Observable<ReportVersionResponse> {

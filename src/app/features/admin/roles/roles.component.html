@@ -68,12 +68,12 @@
                 <tr class="grp"><th scope="rowgroup" [attr.colspan]="columns().length + 1">{{ g.label }}</th></tr>
                 @for (row of g.rows; track row.key) {
                   <tr>
-                    <th scope="row" class="pcol"><span class="pl">{{ row.label }}</span><span class="pk ltr">{{ row.key }}</span></th>
+                    <th scope="row" class="pcol"><span class="pl">{{ row.label }}</span><span class="pk ltr">{{ row.key }}</span>@if (row.locked) { <span class="pk"><lawms-icon name="lock" [size]="12" /> {{ 'errors.Permission.Protected' | t }}</span> }</th>
                     @for (c of columns(); track c.id) {
                       <td class="cell">
                         <button type="button" class="tick" [class.on]="granted(c.id, row.key)" [class.busy]="busyCell(c.id, row.key)"
                           [style.--role-color]="c.color.bg" [style.--role-fg]="c.color.fg"
-                          [disabled]="cellDisabled(c.id, row.key)" [attr.aria-pressed]="granted(c.id, row.key)"
+                          [disabled]="row.locked || cellDisabled(c.id, row.key)" [attr.aria-pressed]="granted(c.id, row.key)"
                           [attr.aria-label]="(granted(c.id, row.key) ? 'roles.matrix.toggleRemove' : 'roles.matrix.toggleGrant') | t: { permission: row.label, role: name(c) }"
                           (click)="toggle(c, row.key, row.label)" data-testid="matrix-cell" [attr.data-role]="c.name" [attr.data-permission]="row.key">
                           @if (granted(c.id, row.key)) { <lawms-icon name="check" [size]="16" [stroke]="2.6" /> }

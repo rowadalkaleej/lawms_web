@@ -33,7 +33,7 @@ const STYLES = `
   @media (max-width: 560px) { .grid { grid-template-columns: 1fr; } }
 `;
 
-/** People not on a confidential item: the API says who and whether the caller may add them (T4). */
+/** People not on a restricted item: the API says who and whether the caller may add them (T4). */
 export function notOnItem(e: unknown): { canAdd: boolean } | null {
   return e instanceof ApiError && e.code === 'Task.PersonNotOnItem' ? { canAdd: e.extras['canAdd'] === true } : null;
 }
@@ -43,7 +43,7 @@ abstract class TaskDialogBase {
   protected readonly language = inject(LanguageService);
   protected readonly busy = signal(false);
   protected readonly error = signal('');
-  /** Set when the people must be added to the confidential work item first; the next save confirms it. */
+  /** Set when the people must be added to the restricted work item first; the next save confirms it. */
   protected readonly confirmAdd = signal(false);
   protected abstract readonly ref: MatDialogRef<unknown, TaskVersionResponse | boolean>;
 
@@ -153,7 +153,7 @@ export class TaskDeadlineDialogComponent extends TaskDialogBase {
 export type PersonDialogMode = 'assign' | 'reviewer' | 'participants' | 'submit_review';
 export interface PersonDialogData { task: TaskDetail; mode: PersonDialogMode; }
 
-/** Assign / reviewer / participants / submit for review: people pickers with the confidential-item confirm (T4). */
+/** Assign / reviewer / participants / submit for review: people pickers with the restricted-item confirm (T4). */
 @Component({
   selector: 'lawms-task-person-dialog',
   changeDetection: ChangeDetectionStrategy.OnPush,

@@ -73,6 +73,7 @@ export class TaskActivityComponent {
     const actor = a.actor ? personName(this.language, a.actor) : this.language.t('workItems.activity.system');
     const params: Record<string, string> = { actor };
     let kind = a.kind;
+    if (kind === 'status_changed' && d['approvedByDefault'] === true) kind = 'approved_by_default';
     if (kind === 'status_changed' && typeof d['to'] === 'string') params['to'] = this.language.t(`tasks.status.${d['to']}`);
     if (kind === 'deadline_changed') {
       if (typeof d['to'] === 'string') params['due'] = formatDate(`${d['to']}T00:00:00`, this.language.lang());

@@ -36,7 +36,8 @@ export interface RoleDetail extends RoleListItem { permissions: string[]; }
 export interface CreateRoleRequest { name: string; nameEn: string; nameAr: string; descriptionEn: string | null; descriptionAr: string | null; permissions: string[]; }
 export interface UpdateRoleRequest { nameEn: string; nameAr: string; descriptionEn: string | null; descriptionAr: string | null; isActive: boolean; }
 
-export interface PermissionItem { key: string; nameEn: string; nameAr: string; descriptionEn: string | null; descriptionAr: string | null; }
+/** `isProtected`: belongs to a system role; the matrix and the exceptions can't change it. */
+export interface PermissionItem { key: string; nameEn: string; nameAr: string; descriptionEn: string | null; descriptionAr: string | null; isProtected?: boolean; }
 export interface PermissionGroup { group: string; nameEn: string; nameAr: string; permissions: PermissionItem[]; }
 export interface PermissionMatrix { roles: RoleSummary[]; groups: PermissionGroup[]; grants: Record<string, string[]>; }
 

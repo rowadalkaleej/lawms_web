@@ -63,8 +63,16 @@ class Client {
   item(title: string, confidentiality: string, memberIds: string[] = []): Promise<Ref> {
     return this.call<Ref>('POST', '/api/work-items', {
       title, description: null, categoryId: lookup('work_item_categories', 'e2e_contract'), ownerId: userId(USERS.coReg.email), memberIds, viewerIds: [], priority: 'medium',
-      confidentiality, startDate: null, dueDate: null,
+      confidentiality, startDate: null, dueDate: null, onlyMe: !memberIds.length,
     });
+  }
+
+  /** Puts a letter through approval: `approver` approves what this person submits. */
+  async approved(letter: Ref, approver: Client): Promise<void> {
+    await this.upload(letter.id);
+    const { version } = await this.call<{ version: number }>('GET', `/api/correspondence/${letter.reference}`);
+    const submitted = await this.call<{ version: number }>('POST', `/api/correspondence/${letter.id}/submit`, { approverId: apprId, version });
+    await approver.call('POST', `/api/correspondence/${letter.id}/decide`, { decision: 'approve', note: null, version: submitted.version });
   }
 
   async dispose(): Promise<void> { await this.ctx.dispose(); }
@@ -124,6 +132,7 @@ test.setTimeout(120_000);
 
 let reg: Client;
 let resp: Client;
+let appr: Client;
 let respId: string;
 let apprId: string;
 
@@ -131,6 +140,7 @@ test.beforeAll(async () => {
   psql(`UPDATE lawms.users SET preferred_language = 'en' WHERE email LIKE 'co.%'`);
   reg = await Client.signIn(USERS.coReg.email);
   resp = await Client.signIn(USERS.coResp.email);
+  appr = await Client.signIn(USERS.coAppr.email);
   respId = userId(USERS.coResp.email);
   apprId = userId(USERS.coAppr.email);
 });
@@ -140,6 +150,7 @@ test.afterAll(async () => {
   pages.clear();
   await reg?.dispose();
   await resp?.dispose();
+  await appr?.dispose();
 });
 
 test('a letter is registered, answered, approved, returned once, sent and closed', async ({ browser }) => {
@@ -198,7 +209,9 @@ test('a letter is registered, answered, approved, returned once, sent and closed
   await expect(c.getByTestId('decide-confirm')).toBeDisabled();
   await c.getByTestId('decide-note').fill('Mention the fee.');
   await c.getByTestId('decide-confirm').click();
-  await expect(c.getByTestId('decide-bar')).toBeHidden();
+  // Returned: the letter is no longer theirs, so its page closes.
+  await expect(c).toHaveURL(/\/correspondence$/);
+  await expect(c.locator('body')).toContainText(`no longer assigned to ${reply}`);
 
   await open(b, reply);
   await expect(b.getByTestId('return-note')).toContainText('Mention the fee.');
@@ -244,7 +257,7 @@ test('a refused file is named; the letter is saved anyway', async ({ browser }) 
 });
 
 test('a letter is not saved while its work item is unknown, and an answer to our letter is linked to it', async ({ browser }) => {
-  const item = await reg.item('Matter with its own letters', 'confidential');
+  const item = await reg.item('Matter with its own letters', 'restricted');
   const a = await as(browser, USERS.coReg.email);
   // The work item can't be loaded: saving would register the letter without it, open to everyone.
   await a.route(`**/api/work-items/${item.reference}`, (r) => r.abort());
@@ -268,7 +281,7 @@ test('a letter is not saved while its work item is unknown, and an answer to our
 
   // Our letter went out; what comes back is registered from it.
   const ours = await reg.letter('Question to finance', { type: 'internal', direction: 'sent' });
-  await reg.upload(ours.id);
+  await reg.approved(ours, appr);
   await open(a, ours.reference);
   await action(a, 'mark_sent');
   await a.getByTestId('sent-confirm').click();
@@ -334,6 +347,10 @@ test('a letter is forwarded for a response and answered from the inbox', async (
   await dlg.getByTestId('purpose-response').click();
   await pickPerson(dlg, 'rt-recipients', 'Registrar');
   await dlg.getByTestId('rt-instructions').fill('Is the closing date fixed?');
+  // Forwarding gives access: the sender confirms who gets it.
+  const add = dlg.getByTestId('rt-add-members');
+  await expect(add).toContainText('Test Registrar');
+  await add.locator('input').check();
   await dlg.getByTestId('rt-send').click();
   await expect(dlg).toBeHidden();
   await expect(b.getByTestId('letter-routings').getByTestId('history-row')).toHaveCount(1);
@@ -353,11 +370,14 @@ test('a letter is forwarded for a response and answered from the inbox', async (
 });
 
 test('a follow-up task shows the letter it came from', async ({ browser }) => {
+  const item = await reg.item('Inspection follow-up', 'restricted', [respId]);
   const l = await resp.letter('Inspection findings');
   const b = await as(browser, USERS.coResp.email);
   await open(b, l.reference);
   await action(b, 'create_follow_up');
-  await expect(b.getByTestId('followup-title')).toHaveValue(/Inspection findings/);
+  await expect(b.getByTestId('followup-title')).toHaveValue(`Follow up: ${l.reference}`);
+  await expect(b.getByTestId('followup-create')).toBeDisabled();
+  await pickItem(b, 'followup-item', item.reference);
   await b.getByTestId('followup-create').click();
   await b.getByTestId('follow-up-task').click();
   await expect(b).toHaveURL(/\/tasks\/TSK-/);
@@ -365,7 +385,7 @@ test('a follow-up task shows the letter it came from', async ({ browser }) => {
   await noRawKeys(b);
 });
 
-test('linking a letter to a confidential item takes its reply along and adds the people', async ({ browser }) => {
+test('linking a letter to a restricted item takes its reply along and adds the people', async ({ browser }) => {
   // The responder is on neither item, so the registrar must agree to add them.
   const item = await reg.item('Board dispute', 'restricted');
   const l = await reg.letter('Dispute notice', { replyDueDate: day(4) });
@@ -391,8 +411,8 @@ test('linking a letter to a confidential item takes its reply along and adds the
 });
 
 test('a letter on a finished work item is still answered; its follow-up needs another item', async ({ browser }) => {
-  const item = await reg.item('Finished contract', 'internal', [respId, apprId]);
-  const other = await reg.item('Next contract', 'internal', [respId]);
+  const item = await reg.item('Finished contract', 'restricted', [respId, apprId]);
+  const other = await reg.item('Next contract', 'restricted', [respId]);
   const l = await reg.letter('Late invoice claim', { workItemId: item.id, responsibleId: respId, replyDueDate: day(4) });
   psql(`UPDATE lawms.work_items SET status = 'closed', closed_at_utc = now() WHERE id = '${item.id}'`);
 
@@ -424,4 +444,62 @@ test('a letter on a finished work item is still answered; its follow-up needs an
   await expect(b.getByTestId('follow-up-task')).toBeVisible();
   expect(psql(`SELECT w.reference FROM lawms.tasks t JOIN lawms.work_items w ON w.id = t.work_item_id WHERE t.source_correspondence_id = '${l.id}'`)).toBe(other.reference);
   await noRawKeys(b);
+});
+
+// Reopening is for a manager who is on the letter.
+test('reopening a letter needs a reason and a new reply date, or "no reply needed"', async ({ browser }) => {
+  const l = await reg.letter('Insurance query', { responsibleId: userId(USERS.coMgr.email) });
+  const b = await as(browser, USERS.coMgr.email);
+  await open(b, l.reference);
+  await action(b, 'close');
+  await b.getByTestId('reason-confirm').click();
+  await expect(status(b)).toHaveText('Closed');
+  await action(b, 'reopen');
+  await b.getByTestId('reopen-reason').fill('They asked again.');
+  await b.getByTestId('reopen-no-reply').uncheck();
+  await b.getByTestId('reopen-date').fill('');
+  await expect(b.getByTestId('reopen-save')).toBeDisabled();
+  await b.getByTestId('reopen-date').fill(day(4));
+  await b.getByTestId('reopen-save').click();
+  await expect(status(b)).toHaveText('In progress');
+  await expect(b.getByTestId('letter-next')).toContainText('Reply due');
+});
+
+test('every permission together opens no letter; it shows only totals, and hands over by reference', async ({ browser }) => {
+  const secret = await reg.letter('Sealed bid opening', { responsibleId: respId });
+  const left = await reg.letter('Orphaned claim', { responsibleId: userId(USERS.coOut.email) });
+  const m = await as(browser, USERS.coMgr.email);
+  await m.goto('/correspondence?tab=all');
+  await m.getByTestId('letter-search').fill(secret.reference);
+  await expect(m.getByTestId('letter-empty')).toBeVisible();
+  await m.goto(`/correspondence/${secret.reference}`);
+  await expect(m.getByTestId('letter-error')).toBeVisible();
+  await expect(m.locator('body')).not.toContainText('Sealed bid opening');
+
+  await m.goto('/performance/team');
+  await m.getByTestId('perf-tab-letters').click();
+  const report = m.getByTestId('letter-report');
+  await expect(report).toContainText('Test Responder');
+  await expect(report).not.toContainText(/COR-\d{4}/);
+  await expect(m.locator('body')).not.toContainText('Sealed bid opening');
+
+  psql(`UPDATE lawms.users SET is_active = false WHERE email = '${USERS.coOut.email}'`);
+  try {
+    await m.goto('/handovers');
+    const row = m.getByTestId('handover-row').filter({ hasText: left.reference });
+    await expect(row).toContainText('Test Stranger left');
+    await expect(m.locator('body')).not.toContainText('Orphaned claim');
+    await row.getByTestId('handover-open').click();
+    await pickPerson(m, 'handover-owner', 'Responder');
+    await m.getByTestId('handover-reason').fill('Left the company.');
+    await m.getByTestId('handover-save').click();
+    await expect(row).toHaveCount(0);
+  } finally {
+    psql(`UPDATE lawms.users SET is_active = true WHERE email = '${USERS.coOut.email}'`);
+  }
+  await m.goto(`/correspondence/${left.reference}`);
+  await expect(m.getByTestId('letter-error')).toBeVisible();
+  const b = await as(browser, USERS.coResp.email);
+  await open(b, left.reference);
+  await noRawKeys(m);
 });

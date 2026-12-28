@@ -70,7 +70,8 @@
     "jobTitles": "Job titles",
     "supervised": "Supervised activity",
     "notificationSettings": "Notifications",
-    "deletedRecords": "Deleted records"
+    "deletedRecords": "Deleted records",
+    "handovers": "Handovers"
   },
   "userMenu": {
     "account": "My account & security",
@@ -379,7 +380,8 @@
     "Permission": {
       "Missing": "You do not have permission to do this.",
       "OverrideNotFound": "The exception was not found.",
-      "Unknown": "Unknown permission."
+      "Unknown": "Unknown permission.",
+      "Protected": "This permission belongs to the department manager's role. It can't be given or taken."
     },
     "User": {
       "NotFound": "User not found.",
@@ -505,6 +507,7 @@
       "OwnerInvalid": "Choose an active user as owner.",
       "PasswordIncorrect": "The password is not correct.",
       "PersonInvalid": "One of the people chosen cannot be added.",
+      "PeopleRequired": "Choose who can open this restricted work item, or confirm that it is only you.",
       "ReasonRequired": "A reason is required.",
       "SameOwner": "This person is already the owner.",
       "SettingsInvalid": "Some settings are out of range.",
@@ -636,7 +639,7 @@
       "PurposeInvalid": "Choose a purpose.",
       "ReasonRequired": "Give a reason (3 to 1,000 characters).",
       "RecipientInvalid": "Some recipients can't receive routings.",
-      "RecipientNoAccess": "Some recipients can't open this record.",
+      "RecipientNoAccess": "Some recipients can't open this record yet. Confirm to give them access, or remove them.",
       "RecipientRequired": "Choose at least one recipient.",
       "ResponseRequired": "Write your response (3 to 4,000 characters).",
       "SettingsInvalid": "One or more settings are out of range.",
@@ -707,7 +710,8 @@
       "HasSteps": "This report needs approval. Submit it instead.",
       "InvalidState": "This action is not allowed in the report's current status.",
       "IssueDateInvalid": "The issue date can't be in the future or before the approval.",
-      "LevelInvalid": "Choose internal, confidential or restricted.",
+      "LevelInvalid": "Choose internal or restricted.",
+      "PeopleRequired": "Choose who can open this restricted report, or confirm that it is only you.",
       "LevelLower": "The level can't go down, or below the work item's.",
       "MentionInvalid": "You can only mention people who can see this report.",
       "NoRecommendationsSection": "This report has no recommendations section.",
@@ -720,7 +724,7 @@
       "NoteTooLong": "The note can be at most 2,000 characters.",
       "PasswordIncorrect": "The password is not correct.",
       "PeopleInvalid": "Some of these people can't be added to the report.",
-      "PersonNotOnItem": "Some people are not on this confidential work item.",
+      "PersonNotOnItem": "Some people are not on this restricted work item.",
       "ReasonRequired": "Give a reason (3 to 1,000 characters).",
       "RecommendationNotFound": "This recommendation was not found.",
       "RecommendationsInvalid": "Check the recommendations: each one needs text.",
@@ -767,18 +771,26 @@
       "DateInvalid": "Check the date. A received letter or a sent date can't be in the future, a sent date can't be before the approval, and a reply date can't be before the letter date.",
       "LinkInvalid": "The work item or task doesn't exist or you don't have access to it.",
       "ReplyInvalid": "This letter can't be answered: it is cancelled or you can't see it.",
-      "ResponsibleInvalid": "Choose another active person who can register letters and can see this one. On a confidential work item, add them to it first.",
-      "ApproverInvalid": "The approver must be an active person who can approve and can see this letter. On a confidential work item, add them to it first.",
-      "SelfDecision": "Whoever registered the letter, is responsible for it or submits it can't approve it.",
+      "ResponsibleInvalid": "Choose another active person who can register letters and can see this one. On a restricted work item, add them to it first.",
+      "ApproverInvalid": "The approver must be an active person who can approve and can see this letter. On a restricted work item, add them to it first.",
+      "SelfDecision": "Whoever registered the letter, changed it or its files, is responsible for it or submits it can't approve it.",
       "DecisionInvalid": "Choose approve or return.",
       "ReasonRequired": "Give a reason (at least 3 characters).",
       "NoteRequired": "Say what needs to change.",
       "FileRequired": "Add the letter's file first.",
-      "ApprovalRequired": "An outgoing letter must be approved before it is marked as sent.",
+      "ApprovalRequired": "A letter must be approved before it is marked as sent.",
       "WorkItemNotOpen": "Choose an open work item.",
       "AlreadyLinked": "This letter is already on a work item, and that can't be changed.",
-      "FollowUpNeedsItem": "Choose an open work item at least as confidential as the letter's.",
-      "PeopleNeedItem": "Some people who handle these letters are not on this confidential work item, and you can't add them. Ask the item's owner."
+      "FollowUpNeedsItem": "Choose an open restricted work item.",
+      "PeopleNeedItem": "Some people who handle these letters are not on this restricted work item, and you can't add them. Ask the item's owner.",
+      "ThreadNotVisible": "This letter has replies you are not assigned to. Someone assigned to all of them must link it.",
+      "ReopenNeedsReplyChoice": "Give a new reply date, or say that no reply is needed."
+    },
+    "Handover": {
+      "NotFound": "There is no record with this reference that needs a new owner.",
+      "NotYourself": "Choose someone else. You can't hand a record over to yourself.",
+      "ReasonRequired": "Give a reason (3 to 1,000 characters).",
+      "NewOwnerInvalid": "Choose an active person who can own this kind of record. On a restricted work item, choose someone already on it."
     }
   },
   "paginator": {
@@ -1251,13 +1263,11 @@
     },
     "level": {
       "internal": "Internal",
-      "confidential": "Confidential",
       "restricted": "Restricted"
     },
     "levelHelp": {
       "internal": "Every app user with access to work items can see it.",
-      "confidential": "Only the people on the item, plus holders of the 'view confidential records' permission.",
-      "restricted": "Only the people on the item. Nobody else, whatever their role."
+      "restricted": "Only the people on the item and the department manager."
     },
     "role": {
       "owner": "Owner",
@@ -1355,7 +1365,8 @@
       "descriptionHint": "What is this about and what is needed.",
       "dueHint": "Default: {days} days after the start date.",
       "membersHint": "People who work on the item with the owner.",
-      "viewersHint": "People who can only read the item."
+      "viewersHint": "People who can only read the item.",
+      "onlyMe": "Only me (and the department manager)"
     },
     "edit": {
       "title": "Edit work item"
@@ -1382,12 +1393,11 @@
       "whoTitle": "Who can see it now",
       "who": {
         "internal": "Every app user with access to work items.",
-        "confidential": "{count} people on the item, plus holders of 'view confidential records'.",
-        "restricted": "Only these {count} people."
+        "restricted": "Only these {count} people, and the department manager."
       },
       "lowerReason": "Why open it to more people?",
       "lowerHint": "Opening an item to more people needs a reason. It is kept in the history.",
-      "restrictedWarn": "Managers and supervisors who are not on the item will lose access.",
+      "restrictedWarn": "Everyone who is not on the item loses access, except the department manager.",
       "removeCreator": "Also remove the creator",
       "removeReason": "Why remove these people?"
     },
@@ -1537,8 +1547,6 @@
       "approvalOne": "Needs approval (one approver)",
       "approvalNone": "No approval needed",
       "defaultDueDays": "Default days until due",
-      "restrictedViewAuditMinutes": "Log views of restricted items (minutes between entries)",
-      "restrictedViewAuditHint": "0 logs every view.",
       "deleteAfterArchiveDays": "Days in archive before delete",
       "deleteAfterArchiveHint": "An archived item can be deleted only after this many days.",
       "files": "Files",
@@ -1871,6 +1879,7 @@
       "created": "{actor} created the task",
       "scheduled": "{actor} scheduled the task",
       "released": "The task was shown to the assignee",
+      "approved_by_default": "{actor} finished it · approved by default",
       "release_failed": "The task could not be shown to the assignee",
       "details_changed": "{actor} edited the details",
       "status_changed": "{actor} changed the status to {to}",
@@ -2072,7 +2081,7 @@
     "subtitle": "Work routed to you and by you: act on it, answer it, or pass it on.",
     "route": "Route",
     "all": "All",
-    "confidential": "Confidential record",
+    "confidential": "Restricted record",
     "needsAck": "Acknowledgment",
     "forwarded": "Forwarded to you",
     "forwardedCount": "Forwarded {n}",
@@ -2202,7 +2211,7 @@
     },
     "access": {
       "ok": "Has access",
-      "will_be_added": "Will be added",
+      "will_be_added": "Will get access",
       "refused": "Can't receive"
     },
     "refusal": {
@@ -2234,8 +2243,8 @@
       "instructionsRequired": "Write the instructions (at least 3 characters).",
       "instructionsTooLong": "Instructions are too long.",
       "removeRefused": "Remove the people who can't receive it.",
-      "confirmAdd": "Confirm adding them to the record, or remove them.",
-      "addAsMembers": "Add {n} person(s) to the record so they can open it",
+      "confirmAdd": "Confirm giving them access, or remove them.",
+      "addAsMembers": "Give access to this record to: {names}",
       "requiresAck": "Ask them to acknowledge receipt"
     },
     "delegation": {
@@ -2390,7 +2399,7 @@
     "mineTitle": "My performance",
     "mineSubtitle": "Your numbers count all of your work.",
     "teamTitle": "Team performance",
-    "teamSubtitle": "Counted only from records you can see.",
+    "teamSubtitle": "Totals include restricted work. Lists name only the records you are assigned to.",
     "tabMine": "Mine",
     "tabTeam": "Team",
     "tabTasks": "Tasks",
@@ -2438,6 +2447,25 @@
       "period": "Period: {from} to {to}",
       "generated": "Printed on {date}",
       "footer": "Generated from the app's indicators. Not an HR record."
+    },
+    "tabLetters": "Letters",
+    "lt": {
+      "hint": "Time in working hours between the steps. Totals only: letters are never named here.",
+      "team": "Team",
+      "started": "Started",
+      "startHours": "To start",
+      "answered": "Answered",
+      "answerHours": "To answer",
+      "onTime": "On time",
+      "decisions": "Approval decisions",
+      "decisionHours": "Per decision",
+      "approved": "Approved",
+      "returns": "Returns before approval",
+      "sent": "Sent",
+      "sendHours": "Approval to sent",
+      "deadlineChanges": "Reply date changes",
+      "reopened": "Reopened",
+      "overdueNow": "Overdue now"
     }
   },
   "kpi": {
@@ -2740,7 +2768,8 @@
       "returned": "{name} returned it for changes: {step}",
       "recalled": "{name} recalled it",
       "approver_changed": "{name} changed the approver to {approver}",
-      "finalised": "{name} finalised it"
+      "finalised": "{name} finalised it",
+      "approved_by_default": "{name} submitted it · approved by default"
     },
     "versions": {
       "title": "Versions",
@@ -2771,10 +2800,12 @@
       "fixedInvalid": "This person can no longer approve. Ask a template manager to update the template.",
       "noCandidates": "Nobody with this role can see the report.",
       "emptySections": "Fill in the required sections first:",
-      "attachments": "Reminder: the template asks for these attachments (attached now: {n})"
+      "attachments": "Reminder: the template asks for these attachments (attached now: {n})",
+      "byDefault": "Your reports are approved by default. The steps are skipped.",
+      "askAnyway": "Ask for approval anyway"
     },
     "t4": {
-      "confirm": "Some people are not on this confidential work item. They will be added when you save.",
+      "confirm": "Some people are not on this restricted work item. They will be added when you save.",
       "addAndSave": "Add them and save",
       "added": "Added to the work item: {names}"
     },
@@ -2868,7 +2899,6 @@
       "approvals": "Approval",
       "notApproved": "Not approved yet.",
       "level": {
-        "confidential": "Confidential",
         "restricted": "Restricted"
       }
     },
@@ -2945,6 +2975,7 @@
     "archivedBanner": "This letter is archived and read-only.",
     "returned": "Returned with a note",
     "noReplyNeeded": "No reply needed",
+    "byDefault": "Approved by default",
     "approvedOn": "Approved {date}",
     "noSummary": "No summary.",
     "pickItem": "Choose a work item from the list, or clear this field.",
@@ -3042,7 +3073,7 @@
       "responsible": "Responsible (empty: you)",
       "dateFuture": "The date of a received letter can't be in the future.",
       "replyBefore": "Choose a date on or after the letter date.",
-      "itemHint": "A letter is as confidential as its work item. Register a confidential letter on a confidential work item.",
+      "itemHint": "Every letter is restricted. Only the people assigned to it see it; on a restricted work item, they must be on that item too.",
       "chooseFiles": "Choose files",
       "filesHint": "They are uploaded right after saving.",
       "fileNeeded": "They are uploaded right after saving. A letter needs its file before it is approved or sent.",
@@ -3061,7 +3092,6 @@
       "replyLate": "The reply is overdue: it was due {when} ({date}).",
       "addFile": "Add the letter's file, then send it.",
       "submit": "Draft. Submit it for approval.",
-      "sendOrSubmit": "Draft. Send it and mark it as sent, or ask for approval first.",
       "waitingApproval": "Waiting for approval from {name}.",
       "send": "Approved. Send it, then mark it as sent.",
       "sent": "Sent. Nothing left to do."
@@ -3100,8 +3130,10 @@
     "dialog": {
       "submit": {
         "title": "Submit for approval",
-        "body": "The letter and its files are locked until the approver decides.",
-        "none": "Nobody can approve this letter. On a confidential work item, add an approver to it first."
+        "body": "The approver gets access to the letter. It and its files are locked until they decide.",
+        "none": "Nobody can approve this letter. On a restricted work item, add an approver to it first.",
+        "byDefault": "Your letters are approved by default. Nobody is asked.",
+        "askAnyway": "Ask for approval anyway"
       },
       "mark_sent": {
         "title": "Mark as sent",
@@ -3122,16 +3154,16 @@
       "link": {
         "title": "Link to a work item",
         "body": "The letter and its replies follow the work item's confidentiality. The link can't be changed later.",
-        "addPeople": "Some people who handle these letters are not on this confidential work item. They will be added to it.",
+        "addPeople": "Some people who handle these letters are not on this restricted work item. They will be added to it.",
         "addAndLink": "Add them and link",
         "added": "Added to the work item: {names}"
       },
       "create_follow_up": {
         "title": "Follow-up task",
-        "defaultTitle": "Follow up: {subject}",
+        "defaultTitle": "Follow up: {reference}",
         "finished": "The letter's work item is finished. Choose another open one if the task needs it:",
-        "needsItem": "The letter is confidential: choose an open work item at least as confidential.",
-        "addPeople": "The assignee is not on this confidential work item. They will be added to it.",
+        "needsItem": "Letters are restricted: choose an open restricted work item for the task.",
+        "addPeople": "The assignee is not on this restricted work item. They will be added to it.",
         "addAndCreate": "Add and create",
         "done": "Task {reference} created."
       },
@@ -3146,7 +3178,7 @@
       },
       "reopen": {
         "title": "Reopen letter",
-        "body": "The letter goes back to in progress."
+        "body": "The letter goes back to in progress. Give a new reply date, or say that no reply is needed."
       },
       "cancel": {
         "title": "Cancel letter",
@@ -3171,6 +3203,7 @@
       "replied": "{actor} registered the reply {reference}",
       "submitted": "{actor} submitted it to {person} for approval",
       "approved": "{actor} approved it",
+      "approved_by_default": "{actor} submitted it · approved by default",
       "returned": "{actor} returned it",
       "recalled": "{actor} took it back to draft",
       "sent": "{actor} marked it as sent on {date}",
@@ -3190,7 +3223,24 @@
       "routing_sent": "{actor} forwarded it ({reference})",
       "routing_completed": "{actor} completed the routing {reference}",
       "routing_returned": "{actor} returned the routing {reference}",
-      "routing_cancelled": "The routing {reference} was cancelled"
+      "routing_cancelled": "The routing {reference} was cancelled",
+      "attachment_renamed": "{actor} renamed a file: {names}"
+    },
+    "accessEnded": "You are no longer assigned to {reference}, so it has closed."
+  },
+  "handovers": {
+    "subtitle": "Restricted records whose owner has left. Give each one to someone else by its reference; you do not see what it holds.",
+    "dialogTitle": "Hand over",
+    "dialogBody": "You can't choose yourself, and you don't get access. The handover is recorded and raises a security alert.",
+    "newOwner": "New owner",
+    "action": "Hand over",
+    "left": "{name} left",
+    "empty": "Every restricted record has an active owner.",
+    "done": "{reference} was handed over.",
+    "kind": {
+      "work_item": "Work item",
+      "report": "Report",
+      "correspondence": "Letter"
     }
   }
 }

@@ -37,7 +37,7 @@ export const USERS = {
   wiOwner: { email: 'wi.owner@e2e.test', en: ['Test', 'Owner'], ar: ['اختبار', 'المسؤول'], gender: 1 },
   /** Feature 05: added to items as a member. */
   wiMember: { email: 'wi.member@e2e.test', en: ['Test', 'Member'], ar: ['اختبار', 'العضو'], gender: 2 },
-  /** Feature 05: approves closing, sees confidential items, archives (lead role). */
+  /** Feature 05: approves closing, archives (lead role). */
   wiLead: { email: 'wi.lead@e2e.test', en: ['Test', 'Lead'], ar: ['اختبار', 'القائد'], gender: 1 },
   /** Feature 05: every permission; deletes archived items and changes the work item settings. */
   wiManager: { email: 'wi.manager@e2e.test', en: ['Test', 'Chief'], ar: ['اختبار', 'الرئيس'], gender: 2 },
@@ -91,6 +91,10 @@ export const USERS = {
   coAppr: { email: 'co.appr@e2e.test', en: ['Test', 'Authorizer'], ar: ['اختبار', 'المفوض'], gender: 1 },
   /** Feature 10: every permission (screenshots, closes work items). */
   coMgr: { email: 'co.mgr@e2e.test', en: ['Test', 'Chair'], ar: ['اختبار', 'رئيس الجلسة'], gender: 2 },
+  /** Restricted records (feature 11, 09): the department manager, who opens everything and whose own work is approved by default. */
+  rrMgr: { email: 'rr.mgr@e2e.test', en: ['Test', 'Head'], ar: ['اختبار', 'مدير الإدارة'], gender: 1 },
+  /** Restricted records: no permission at all; opens only what they are assigned to. */
+  rrPlain: { email: 'rr.plain@e2e.test', en: ['Test', 'Guest'], ar: ['اختبار', 'الضيف'], gender: 2 },
   /** Feature 10: may read letters but is on no restricted item. */
   coOut: { email: 'co.out@e2e.test', en: ['Test', 'Stranger'], ar: ['اختبار', 'الغريب'], gender: 2 },
 } as const;
@@ -165,21 +169,21 @@ function user(u: (typeof USERS)[keyof typeof USERS], roleIds: string[], mustChan
 export function seed(): void {
   const db = process.env['LAWMS_E2E_DB'];
   if (!db) throw new Error('Set LAWMS_E2E_DB to a throwaway PostgreSQL database that the API under test uses.');
-  const admin = role('e2e_admin', 'E2E administrator', 'مدير الاختبار', ALL_PERMISSIONS);
+  const admin = role('e2e_admin', 'E2E administrator', 'مدير الاختبار', ALL_PERMISSIONS.filter((p) => p !== 'records.full_access'));   // the manager's role only
   const viewer = role('e2e_viewer', 'E2E viewer', 'مطلع الاختبار', ['work_items.read', 'tasks.read']);
   /** Given only through a job title in the feature 03 tests. */
   const reports = role('e2e_reports', 'E2E reports', 'تقارير الاختبار', ['reports.read']);
   const wiWorker = role('e2e_wi_worker', 'E2E work items', 'أعمال الاختبار', ['work_items.read', 'work_items.create']);
   const wiLead = role('e2e_wi_lead', 'E2E work item lead', 'قائد أعمال الاختبار',
-    ['work_items.read', 'work_items.create', 'work_items.transfer', 'work_items.archive', 'approvals.perform', 'records.view_confidential']);
+    ['work_items.read', 'work_items.create', 'work_items.transfer', 'work_items.archive', 'approvals.perform']);
   const tkWorker = role('e2e_tk_worker', 'E2E tasks', 'مهام الاختبار', ['work_items.read', 'work_items.create', 'tasks.read', 'tasks.create']);
   const tkLead = role('e2e_tk_lead', 'E2E task lead', 'قائد مهام الاختبار',
-    ['work_items.read', 'work_items.create', 'tasks.read', 'tasks.create', 'tasks.assign', 'reviews.perform', 'records.view_confidential']);
+    ['work_items.read', 'work_items.create', 'tasks.read', 'tasks.create', 'tasks.assign', 'reviews.perform']);
   const tkReviewer = role('e2e_tk_reviewer', 'E2E task reviewer', 'مراجع مهام الاختبار', ['work_items.read', 'tasks.read', 'tasks.create', 'reviews.perform']);
   const inboxWorker = role('e2e_inbox', 'E2E inbox', 'وارد الاختبار',
     ['work_items.read', 'work_items.create', 'tasks.read', 'tasks.create', 'tasks.assign', 'inbox.read']);
   const kpiLead = role('e2e_kpi_lead', 'E2E KPI lead', 'قائد مؤشرات الاختبار',
-    ['work_items.read', 'work_items.create', 'tasks.read', 'tasks.create', 'tasks.assign', 'tasks.evaluate', 'reviews.perform', 'records.view_confidential',
+    ['work_items.read', 'work_items.create', 'tasks.read', 'tasks.create', 'tasks.assign', 'tasks.evaluate', 'reviews.perform',
       'workload.view', 'performance.view_team', 'dashboard.view']);
   const rpWorker = role('e2e_rp_worker', 'E2E report writer', 'كاتب تقارير الاختبار',
     ['work_items.read', 'work_items.create', 'tasks.read', 'tasks.create', 'reports.read', 'reports.create']);
@@ -187,6 +191,7 @@ export function seed(): void {
   const coPermissions = ['work_items.read', 'work_items.create', 'tasks.read', 'tasks.create', 'tasks.assign', 'inbox.read', 'correspondence.read', 'correspondence.create'];
   const coWorker = role('e2e_co_worker', 'E2E letters', 'مراسلات الاختبار', coPermissions);
   const coLead = role('e2e_co_lead', 'E2E letter approver', 'معتمد مراسلات الاختبار', [...coPermissions, 'approvals.perform']);
+  const manager = role('e2e_rr_manager', 'E2E department manager', 'مدير إدارة الاختبار', ALL_PERMISSIONS);
   const tkReader = role('e2e_tk_reader', 'E2E task reader', 'قارئ مهام الاختبار', ['work_items.read', 'tasks.read']);
   const sql = [
     'BEGIN;',
@@ -241,6 +246,7 @@ export function seed(): void {
     rpLead.sql,
     coWorker.sql,
     coLead.sql,
+    manager.sql,
     user(USERS.admin, [admin.id], false),
     user(USERS.manager, [admin.id], false),
     user(USERS.viewer, [viewer.id], false),
@@ -287,6 +293,8 @@ export function seed(): void {
     user(USERS.coAppr, [coLead.id], false),
     user(USERS.coMgr, [admin.id], false),
     user(USERS.coOut, [coWorker.id], false),
+    user(USERS.rrMgr, [manager.id], false),
+    user(USERS.rrPlain, [], false),
     pendingAction(USERS.notified.email, 'TSK-118', 'Review the supply contract', 'مراجعة عقد التوريد', 'urgent', '/profile', 30, 1),
     pendingAction(USERS.notified.email, 'WI-2026-041', 'Reply to the ministry letter', 'الرد على مراسلة الوزارة', 'high', '/overview', 20, 0),
     'COMMIT;',

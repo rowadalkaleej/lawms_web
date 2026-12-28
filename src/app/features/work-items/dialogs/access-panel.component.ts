@@ -6,6 +6,7 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatRadioModule } from '@angular/material/radio';
 import { firstValueFrom } from 'rxjs';
+import { AuthStore } from '../../../core/auth/auth.store';
 import { errorMessage } from '../../../core/i18n/error-message';
 import { LanguageService } from '../../../core/i18n/language.service';
 import { TranslatePipe } from '../../../core/i18n/translate.pipe';
@@ -15,7 +16,7 @@ import { Confidentiality, LEVELS, PersonOption, WorkItemDetail, WorkItemPerson }
 import { PersonComponent } from '../shared/chips';
 import { PersonPickerComponent } from '../../../shared/person-picker/person-picker.component';
 
-const LEVEL_ICON = { internal: 'globe', confidential: 'eye', restricted: 'lock' } as const;
+const LEVEL_ICON = { internal: 'globe', restricted: 'lock' } as const;
 const rank = (l: Confidentiality) => LEVELS.indexOf(l);
 
 /**
@@ -50,9 +51,9 @@ const rank = (l: Confidentiality) => LEVELS.indexOf(l);
     @if (canPeople()) {
       <section class="box">
         <h3>{{ 'workItems.people.title' | t }}</h3>
-        <lawms-wi-person-picker label="workItems.people.members" [selected]="members()" (selectedChange)="members.set($event)" [exclude]="excludeFor('members')" testId="access-members" />
+        <lawms-wi-person-picker label="workItems.people.members" [selected]="members()" (selectedChange)="members.set($event)" [exclude]="excludeFor('members')" [permission]="pickPermission()" testId="access-members" />
         @if (level() !== 'internal') {
-          <lawms-wi-person-picker label="workItems.people.viewers" [selected]="viewers()" (selectedChange)="viewers.set($event)" [exclude]="excludeFor('viewers')" testId="access-viewers" />
+          <lawms-wi-person-picker label="workItems.people.viewers" [selected]="viewers()" (selectedChange)="viewers.set($event)" [exclude]="excludeFor('viewers')" [permission]="pickPermission()" testId="access-viewers" />
         }
         @if (creatorRemovable()) {
           <mat-checkbox [ngModel]="removeCreator()" (ngModelChange)="removeCreator.set($event)" data-testid="access-remove-creator">{{ 'workItems.access.removeCreator' | t }}</mat-checkbox>
@@ -64,6 +65,9 @@ const rank = (l: Confidentiality) => LEVELS.indexOf(l);
           </mat-form-field>
         }
       </section>
+    }
+    @if (alone()) {
+      <mat-checkbox [ngModel]="onlyMe()" (ngModelChange)="onlyMe.set($event)" data-testid="access-only-me">{{ 'workItems.create.onlyMe' | t }}</mat-checkbox>
     }
     <section class="box" data-testid="who-can-see">
       <h3>{{ 'workItems.access.whoTitle' | t }}</h3>
@@ -89,12 +93,12 @@ const rank = (l: Confidentiality) => LEVELS.indexOf(l);
     .ref { margin: 0; color: var(--lawms-muted); font-size: 13px; }
     .box { border: 1px solid var(--lawms-line); border-radius: 18px; padding: 14px 16px; display: flex; flex-direction: column; gap: 10px; }
     h3 { margin: 0; font-size: 16px; }
-    .lv-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .lv-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
     .lv { display: flex; gap: 2px; align-items: flex-start; border: 1px solid #c9d3e3; border-radius: 16px; padding: 8px 6px 10px 2px; cursor: pointer; }
     .lv.on { border: 2px solid var(--lawms-navy); background: #f6f9fe; }
     .lt { display: flex; flex-direction: column; gap: 2px; padding-top: 10px; }
     .ln { display: inline-flex; gap: 5px; align-items: center; font-weight: 600; }
-    .lv-confidential .ln { color: #8a4300; } .lv-restricted .ln { color: var(--lawms-red-text); }
+    .lv-restricted .ln { color: var(--lawms-red-text); }
     .lt small { font-size: 12px; color: var(--lawms-muted); line-height: 1.5; }
     mat-form-field { width: 100%; }
     .who { margin: 0; color: var(--lawms-muted); font-size: 14px; line-height: 1.6; }
@@ -111,6 +115,7 @@ export class AccessPanelComponent {
 
   private readonly api = inject(WorkItemsApi);
   private readonly language = inject(LanguageService);
+  private readonly auth = inject(AuthStore);
   protected readonly LEVELS = LEVELS;
   protected readonly LEVEL_ICON = LEVEL_ICON;
   protected readonly level = signal<Confidentiality>('internal');
@@ -155,6 +160,12 @@ export class AccessPanelComponent {
     return rows;
   });
 
+  protected readonly pickPermission = computed(() => (this.level() === 'internal' ? 'work_items.read' : null));
+  protected readonly onlyMe = signal(false);
+  /** Made restricted with nobody else on it: "only me" must be confirmed. */
+  protected readonly alone = computed(() => this.level() === 'restricted' && this.item().confidentiality !== 'restricted'
+    && !this.whoList().some((p) => p.id !== this.auth.user()?.id));
+
   constructor() {
     queueMicrotask(() => this.init());
   }
@@ -165,6 +176,7 @@ export class AccessPanelComponent {
   }
 
   protected valid(): boolean {
+    if (this.alone() && !this.onlyMe()) return false;
     if (this.lowering() && this.reason().trim().length < 3) return false;
     if (this.removeCreator() && this.removeReason().trim().length < 3) return false;
     return true;
@@ -178,7 +190,8 @@ export class AccessPanelComponent {
       let version = item.version;
       const setLevel = async () => {
         if (this.level() !== item.confidentiality) {
-          version = (await firstValueFrom(this.api.setConfidentiality(item.id, this.level(), this.lowering() ? this.reason().trim() : null, version))).version;
+          version = (await firstValueFrom(this.api.setConfidentiality(item.id, this.level(), this.lowering() ? this.reason().trim() : null, version,
+            { memberIds: this.members().map((p) => p.user.id), onlyMe: this.onlyMe() || this.viewers().length > 0 }))).version;
         }
       };
       const setPeople = async () => {

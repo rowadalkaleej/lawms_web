@@ -1,7 +1,7 @@
 import ar from '../../../core/i18n/ar.json';
 import { LetterAction, LetterDetail, LetterStatus } from '../data/correspondence.models';
 import {
-  RegisterForm, actionLabel, asksFinalAnswer, closeNeedsReason, daysBetween, directionOf, letterActions, letterThread, nextStep, partyLabel, registerProblems, replyKind,
+  RegisterForm, actionLabel, asksFinalAnswer, closeNeedsReason, daysBetween, directionOf, letterActions, letterThread, nextStep, partyLabel, registerProblems, reopenProblem, replyKind,
 } from './letter-rules';
 
 const letter = (p: Partial<LetterDetail>): LetterDetail => ({
@@ -44,6 +44,15 @@ describe('letter rules', () => {
     expect(asksFinalAnswer(outgoing({}))).toBe(false);
   });
 
+  it('reopens only with a reason and either a later reply date or "no reply needed"', () => {
+    const form = { reason: 'They asked again', noReply: false, date: '2026-12-30' };
+    expect(reopenProblem(form, '2026-12-23')).toBe(false);
+    expect(reopenProblem({ ...form, date: '' }, '2026-12-23')).toBe(true);
+    expect(reopenProblem({ ...form, date: '2026-12-22' }, '2026-12-23')).toBe(true);
+    expect(reopenProblem({ ...form, date: '', noReply: true }, '2026-12-23')).toBe(false);
+    expect(reopenProblem({ ...form, reason: ' ' }, '2026-12-23')).toBe(true);
+  });
+
   it('needs a reason to close only without the reply that was due', () => {
     expect(closeNeedsReason(letter({ reply: due() }))).toBe(true);
     expect(closeNeedsReason(letter({}))).toBe(false);
@@ -71,7 +80,7 @@ describe('letter rules', () => {
     expect(key(letter({ status: 'responded' }))).toBe('answered');
     expect(key(outgoing({ status: 'draft', attachmentsCount: 0 }))).toBe('addFile');
     expect(key(outgoing({ status: 'draft' }))).toBe('submit');
-    expect(key(letter({ type: 'internal', direction: 'sent', status: 'draft' }))).toBe('sendOrSubmit');
+    expect(key(letter({ type: 'internal', direction: 'sent', status: 'draft' }))).toBe('submit');   // Q10: internal letters need approval too
     expect(nextStep(outgoing({ status: 'in_approval' }))).toMatchObject({ key: 'correspondence.next.waitingApproval', person: 'approver' });
     expect(key(outgoing({ status: 'approved' }))).toBe('send');
     expect(key(letter({ status: 'cancelled' }))).toBeNull();
@@ -111,7 +120,7 @@ describe('letter rules', () => {
     ];
     expect(actions.filter((a) => !c['actions'][a])).toEqual([]);
     const kinds = ['registered', 'details_changed', 'started', 'replied', 'submitted', 'approved', 'returned', 'recalled', 'sent', 'answered', 'closed', 'reopened',
-      'cancelled', 'responsible_changed', 'deadline_changed', 'linked', 'attachment_added', 'attachment_removed', 'attachment_restored', 'follow_up_created',
+      'cancelled', 'responsible_changed', 'deadline_changed', 'linked', 'attachment_added', 'attachment_renamed', 'attachment_removed', 'attachment_restored', 'follow_up_created',
       'archived', 'unarchived', 'routing_sent', 'routing_completed', 'routing_returned', 'routing_cancelled'];
     expect(kinds.filter((k) => !c['activity'][k])).toEqual([]);
   });

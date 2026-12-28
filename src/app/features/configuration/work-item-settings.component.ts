@@ -40,11 +40,6 @@ export const ATTACHMENT_KINDS = ['pdf', 'word', 'excel', 'powerpoint', 'markdown
             <input matInput type="number" formControlName="defaultDueDays" min="1" max="365" data-testid="wi-set-due-days" />
           </mat-form-field>
           <mat-form-field appearance="outline">
-            <mat-label>{{ 'workItems.settings.restrictedViewAuditMinutes' | t }}</mat-label>
-            <input matInput type="number" formControlName="restrictedViewAuditMinutes" min="0" max="1440" />
-            <mat-hint>{{ 'workItems.settings.restrictedViewAuditHint' | t }}</mat-hint>
-          </mat-form-field>
-          <mat-form-field appearance="outline">
             <mat-label>{{ 'workItems.settings.deleteAfterArchiveDays' | t }}</mat-label>
             <input matInput type="number" formControlName="deleteAfterArchiveDays" min="0" max="365" data-testid="wi-set-delete-days" />
             <mat-hint>{{ 'workItems.settings.deleteAfterArchiveHint' | t }}</mat-hint>
@@ -116,7 +111,6 @@ export class WorkItemSettingsComponent {
   protected readonly form = inject(FormBuilder).nonNullable.group({
     closureApproval: ['one_stage' as 'none' | 'one_stage'],
     defaultDueDays: [14, [Validators.required, Validators.min(1), Validators.max(365)]],
-    restrictedViewAuditMinutes: [60, [Validators.required, Validators.min(0), Validators.max(1440)]],
     deleteAfterArchiveDays: [30, [Validators.required, Validators.min(0), Validators.max(365)]],
     attachmentsEnabled: [true],
     attachmentMaxFileMb: [25, [Validators.required, Validators.min(1), Validators.max(100)]],
@@ -153,7 +147,7 @@ export class WorkItemSettingsComponent {
 
   private apply(s: WorkItemSettings): void {
     const { attachmentDisabledKinds, updatedBy } = s;
-    this.form.reset({ closureApproval: s.closureApproval, defaultDueDays: s.defaultDueDays, restrictedViewAuditMinutes: s.restrictedViewAuditMinutes,
+    this.form.reset({ closureApproval: s.closureApproval, defaultDueDays: s.defaultDueDays,
       deleteAfterArchiveDays: s.deleteAfterArchiveDays, attachmentsEnabled: s.attachmentsEnabled, attachmentMaxFileMb: s.attachmentMaxFileMb,
       attachmentMaxFilesPerUpload: s.attachmentMaxFilesPerUpload, attachmentItemQuotaMb: s.attachmentItemQuotaMb, attachmentKeepRemovedDays: s.attachmentKeepRemovedDays });
     this.disabled.set(new Set(attachmentDisabledKinds));

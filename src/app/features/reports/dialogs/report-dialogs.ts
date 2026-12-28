@@ -8,6 +8,7 @@ import { MatInputModule } from '@angular/material/input';
 import { MatRadioModule } from '@angular/material/radio';
 import { MatSelectModule } from '@angular/material/select';
 import { Observable, firstValueFrom } from 'rxjs';
+import { AuthStore } from '../../../core/auth/auth.store';
 import { ApiError } from '../../../core/http/api-error';
 import { errorMessage } from '../../../core/i18n/error-message';
 import { LanguageService } from '../../../core/i18n/language.service';
@@ -30,6 +31,8 @@ const STYLES = `
   .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
   .col { display: flex; flex-direction: column; gap: 12px; padding-top: 4px; }
   .hint { color: var(--lawms-muted); font-size: 13.5px; margin: 0; line-height: 1.7; }
+  .check { display: inline-flex; align-items: flex-start; gap: 8px; font-size: 14.5px; line-height: 1.6; }
+  .check input { margin-top: 5px; }
   .danger { --mat-button-filled-container-color: var(--lawms-red-text); }
   .stage { border: 1px solid var(--lawms-line); border-radius: 14px; padding: 10px 14px; display: flex; flex-direction: column; gap: 8px; }
   .stage h3 { margin: 0; font-size: 14.5px; display: flex; gap: 8px; align-items: center; }
@@ -85,8 +88,12 @@ abstract class ReportDialogBase {
     <h2 mat-dialog-title>{{ 'reports.submit.title' | t }}</h2>
     <mat-dialog-content><div class="col">
       @if (options(); as o) {
-        <p class="hint">{{ 'reports.submit.body' | t }}</p>
-        @for (s of o.steps; track s.position) {
+        @if (o.approvedByDefault) {
+          <p class="hint" data-testid="by-default">{{ 'reports.submit.byDefault' | t }}</p>
+          <label class="check"><input type="checkbox" [ngModel]="askAnyway()" (ngModelChange)="askAnyway.set($event)" data-testid="ask-anyway" />{{ 'reports.submit.askAnyway' | t }}</label>
+        }
+        @if (asks()) { <p class="hint">{{ 'reports.submit.body' | t }}</p> }
+        @for (s of asks() ? o.steps : []; track s.position) {
           <div class="stage" data-testid="submit-step">
             <h3><span class="num">{{ s.position }}</span>{{ language.pick(s.nameAr, s.nameEn) }}</h3>
             @if (s.fixedUser; as u) {
@@ -124,10 +131,13 @@ export class ReportSubmitDialogComponent extends ReportDialogBase {
   private readonly ref = inject(MatDialogRef<ReportSubmitDialogComponent>);
   protected readonly options = signal<SubmitOptions | null>(null);
   protected readonly picked = signal<Record<number, string>>({});
+  /** The department manager's own reports skip the steps, unless they ask for approval anyway. */
+  protected readonly askAnyway = signal(false);
+  protected readonly asks = computed(() => !this.options()?.approvedByDefault || this.askAnyway());
   protected readonly ready = computed(() => {
     const o = this.options();
     if (!o || o.emptyRequiredSections.length) return false;
-    return o.steps.every((s) => (s.fixedUser ? !s.fixedUserInvalid : !!this.picked()[s.position]));
+    return !this.asks() || o.steps.every((s) => (s.fixedUser ? !s.fixedUserInvalid : !!this.picked()[s.position]));
   });
 
   constructor() {
@@ -141,7 +151,7 @@ export class ReportSubmitDialogComponent extends ReportDialogBase {
   }
   protected pick(position: number, id: string): void { this.picked.update((p) => ({ ...p, [position]: id })); }
   protected close(r: unknown): void { this.ref.close(r); }
-  protected ok(): void { void this.save((c) => this.api.submit(this.report.id, this.picked(), this.report.version, c)); }
+  protected ok(): void { void this.save((c) => this.api.submit(this.report.id, this.asks() ? this.picked() : {}, this.report.version, c, this.askAnyway())); }
 }
 
 export interface DecideData { report: ReportDetail; decision?: 'approve' | 'return'; }
@@ -206,10 +216,10 @@ export type PersonMode = 'approver' | 'author' | 'people' | 'distribute';
       @switch (data.mode) {
         @case ('people') {
           <lawms-wi-person-picker label="reports.fields.contributors" permission="reports.read" [(selected)]="contributors" [max]="20" testId="report-contributors" />
-          <lawms-wi-person-picker label="reports.fields.readers" permission="reports.read" [(selected)]="readers" [max]="50" testId="report-readers" />
+          <lawms-wi-person-picker label="reports.fields.readers" [permission]="recipientPermission" [(selected)]="readers" [max]="50" testId="report-readers" />
         }
         @case ('distribute') {
-          <lawms-wi-person-picker label="reports.fields.recipients" permission="reports.read" [(selected)]="picked" [max]="20" testId="report-recipients" />
+          <lawms-wi-person-picker label="reports.fields.recipients" [permission]="recipientPermission" [(selected)]="picked" [max]="20" testId="report-recipients" />
           <mat-form-field appearance="outline"><mat-label>{{ 'reports.fields.message' | t }} ({{ 'common.optional' | t }})</mat-label>
             <textarea matInput rows="2" maxlength="1000" [ngModel]="text()" (ngModelChange)="text.set($event)"></textarea></mat-form-field>
         }
@@ -232,6 +242,8 @@ export type PersonMode = 'approver' | 'author' | 'people' | 'distribute';
 })
 export class ReportPersonDialogComponent extends ReportDialogBase {
   protected readonly data = inject<{ report: ReportDetail; mode: PersonMode }>(MAT_DIALOG_DATA);
+  /** Being sent a restricted report is enough to read it; an internal one needs the permission. */
+  protected readonly recipientPermission = this.data.report.effectiveLevel === 'internal' ? 'reports.read' : null;
   private readonly ref = inject(MatDialogRef<ReportPersonDialogComponent>);
   protected readonly picked = signal<PersonOption[]>([]);
   protected readonly contributors = signal<PersonOption[]>(this.data.report.contributors.map((u) => ({ user: u, jobTitleEn: null, jobTitleAr: null, isAvailable: true })));
@@ -292,11 +304,11 @@ export class ReportEditDialogComponent extends ReportDialogBase {
   }
 }
 
-/** Make the report stricter (never lower than now or than its work item). */
+/** Make the report restricted: name who can read it, or confirm "only me" (feature 11, 09 RR1). */
 @Component({
   selector: 'lawms-report-level-dialog',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [...COMMON],
+  imports: [...COMMON, PersonPickerComponent],
   template: `
     <h2 mat-dialog-title>{{ 'reports.dialog.level.title' | t }}</h2>
     <mat-dialog-content><div class="col">
@@ -305,11 +317,14 @@ export class ReportEditDialogComponent extends ReportDialogBase {
         <mat-select [(ngModel)]="level">@for (l of levels; track l) { <mat-option [value]="l">{{ 'workItems.level.' + l | t }}</mat-option> }</mat-select></mat-form-field>
       <mat-form-field appearance="outline"><mat-label>{{ 'workItems.fields.reason' | t }} ({{ 'common.optional' | t }})</mat-label>
         <textarea matInput rows="2" maxlength="1000" [(ngModel)]="reason"></textarea></mat-form-field>
+      <lawms-wi-person-picker label="reports.fields.readers" [permission]="null" [(selected)]="readers" [exclude]="onReport" [max]="50" testId="level-readers" />
+      @if (alone()) { <label class="check"><input type="checkbox" [ngModel]="onlyMe()" (ngModelChange)="onlyMe.set($event)" data-testid="level-only-me" />{{ 'workItems.create.onlyMe' | t }}</label> }
+      @if (confirmAdd()) { <div class="warn">{{ 'reports.t4.confirm' | t }}</div> }
       @if (error()) { <div class="lawms-alert error" role="alert">{{ error() }}</div> }
     </div></mat-dialog-content>
     <mat-dialog-actions align="end">
       <button mat-button type="button" mat-dialog-close>{{ 'common.cancel' | t }}</button>
-      <button mat-flat-button type="button" [disabled]="busy() || level === report.level" (click)="ok()">{{ 'common.save' | t }}</button>
+      <button mat-flat-button type="button" [disabled]="busy() || level === report.level || (alone() && !onlyMe())" (click)="ok()" data-testid="level-save">{{ (confirmAdd() ? 'reports.t4.addAndSave' : 'common.save') | t }}</button>
     </mat-dialog-actions>`,
   styles: STYLES,
 })
@@ -319,8 +334,17 @@ export class ReportLevelDialogComponent extends ReportDialogBase {
   protected readonly levels = REPORT_LEVELS.filter((l) => REPORT_LEVELS.indexOf(l) > REPORT_LEVELS.indexOf(this.report.level));
   protected level: ReportLevel = this.levels[0] ?? this.report.level;
   protected reason = '';
+  protected readonly readers = signal<PersonOption[]>([]);
+  protected readonly onlyMe = signal(false);
+  protected readonly onReport = [this.report.author, ...this.report.contributors, ...this.report.readers].flatMap((u) => (u ? [u.id] : []));
+  /** Nobody else is named. Someone on the report's restricted work item counts too, but only the server knows them. */
+  protected readonly alone = computed(() => !this.readers().length && !this.report.contributors.length && !this.report.readers.length
+    && this.report.author?.id === this.me);
+  private readonly me = inject(AuthStore).user()?.id;
   protected close(r: unknown): void { this.ref.close(r); }
-  protected ok(): void { void this.save(() => this.api.level(this.report.id, this.level, this.reason.trim() || null, this.report.version)); }
+  protected ok(): void {
+    void this.save((c) => this.api.level(this.report.id, this.level, this.reason.trim() || null, this.report.version, this.readers().map((p) => p.user.id), this.onlyMe(), c));
+  }
 }
 
 /** Issue an approved report: date, optional people to send it to for information, and a message. */
@@ -334,7 +358,7 @@ export class ReportLevelDialogComponent extends ReportDialogBase {
       <p class="hint">{{ 'reports.dialog.issue.body' | t }}</p>
       <mat-form-field appearance="outline" subscriptSizing="dynamic"><mat-label>{{ 'reports.fields.issuedOn' | t }}</mat-label>
         <input matInput type="date" [(ngModel)]="issuedOn" [max]="today" data-testid="issue-date" /></mat-form-field>
-      <lawms-wi-person-picker label="reports.fields.recipients" permission="reports.read" [(selected)]="recipients" [max]="20" testId="issue-recipients" />
+      <lawms-wi-person-picker label="reports.fields.recipients" [permission]="recipientPermission" [(selected)]="recipients" [max]="20" testId="issue-recipients" />
       <mat-form-field appearance="outline"><mat-label>{{ 'reports.fields.message' | t }} ({{ 'common.optional' | t }})</mat-label>
         <textarea matInput rows="2" maxlength="1000" [(ngModel)]="message"></textarea></mat-form-field>
       @if (error()) { <div class="lawms-alert error" role="alert">{{ error() }}</div> }
@@ -347,6 +371,7 @@ export class ReportLevelDialogComponent extends ReportDialogBase {
 })
 export class ReportIssueDialogComponent extends ReportDialogBase {
   protected readonly report = inject<ReportDetail>(MAT_DIALOG_DATA);
+  protected readonly recipientPermission = this.report.effectiveLevel === 'internal' ? 'reports.read' : null;
   private readonly ref = inject(MatDialogRef<ReportIssueDialogComponent>);
   protected readonly today = inject(ReportsStore).meta()?.today ?? new Date().toISOString().slice(0, 10);
   protected issuedOn = this.today;

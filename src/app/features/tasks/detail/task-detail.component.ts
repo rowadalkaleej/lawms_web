@@ -190,7 +190,7 @@ export class TaskDetailComponent {
       this.task.set(t);
       this.notFound.set(false);
     } catch (e) {
-      this.notFound.set(e instanceof ApiError && e.status === 404);
+      this.notFound.set(e instanceof ApiError && (e.status === 404 || e.status === 403));
       this.error.set(errorMessage(this.language, e));
     }
   }

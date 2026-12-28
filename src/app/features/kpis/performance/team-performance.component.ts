@@ -1,3 +1,4 @@
+import { NgTemplateOutlet } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, effect, inject, signal } from '@angular/core';
 import { HttpParams } from '@angular/common/http';
 import { toSignal } from '@angular/core/rxjs-interop';
@@ -11,7 +12,7 @@ import { IconComponent } from '../../../core/ui/icon.component';
 import { SidePanel } from '../../../layout/side-panel/side-panel.service';
 import { AvatarComponent } from '../../../shared/avatar/avatar.component';
 import { KpiApi, periodParams } from '../data/kpi.api';
-import { KpiDefinitions, KpiPerson, PerformanceTeam, PeriodQuery, RoutingReport } from '../data/kpi.models';
+import { KpiDefinitions, KpiPerson, LetterReport, LetterReportRow, PerformanceTeam, PeriodQuery, RoutingReport } from '../data/kpi.models';
 import { KpiAwayComponent, KpiRateComponent } from '../shared/kpi-chips';
 import { num, toneOf } from '../shared/kpi-format';
 import { ExportMenuComponent } from '../shared/export-menu.component';
@@ -22,14 +23,16 @@ import { PerformanceTabsComponent } from './performance-tabs.component';
 
 const COLS = ['completed', 'on_time_rate', 'first_pass_rate', 'review_turnaround', 'routing_response', 'quality'];
 
+const LETTER_COLS = ['started', 'startHours', 'answered', 'answerHours', 'onTime', 'decisions', 'decisionHours', 'approved', 'returns', 'sent', 'sendHours', 'deadlineChanges', 'reopened', 'overdueNow'];
+
 /**
  * Team performance (design row 6 C): heatmap table, cells coloured by target or thresholds (value + icon, never colour
- * alone); tab "Routings" (X16). Rows open the person's page; numbers come only from records the viewer can see (rule V).
+ * alone); tabs "Routings" (X16) and "Letters" (feature 10). Rows open the person's page; totals include restricted work; no list names a record the viewer isn't assigned to.
  */
 @Component({
   selector: 'lawms-team-performance',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [MatButtonModule, MatTooltipModule, IconComponent, AvatarComponent, KpiAwayComponent, KpiRateComponent, ExportMenuComponent, PeriodPickerComponent, PerformanceTabsComponent],
+  imports: [NgTemplateOutlet, MatButtonModule, MatTooltipModule, IconComponent, AvatarComponent, KpiAwayComponent, KpiRateComponent, ExportMenuComponent, PeriodPickerComponent, PerformanceTabsComponent],
   template: `
     <div class="lawms-page-head">
       <div><h1>{{ t('performance.teamTitle') }}</h1><p>{{ t('performance.teamSubtitle') }}</p></div>
@@ -43,6 +46,7 @@ const COLS = ['completed', 'on_time_rate', 'first_pass_rate', 'review_turnaround
     <nav class="sub" role="tablist">
       <button type="button" role="tab" [class.on]="tab() === 'tasks'" [attr.aria-selected]="tab() === 'tasks'" (click)="tab.set('tasks')">{{ t('performance.tabTasks') }}</button>
       <button type="button" role="tab" [class.on]="tab() === 'routings'" [attr.aria-selected]="tab() === 'routings'" (click)="openRoutings()" data-testid="perf-tab-routings">{{ t('performance.tabRoutings') }}</button>
+      <button type="button" role="tab" [class.on]="tab() === 'letters'" [attr.aria-selected]="tab() === 'letters'" (click)="openLetters()" data-testid="perf-tab-letters">{{ t('performance.tabLetters') }}</button>
     </nav>
     @if (error()) { <div class="lawms-alert error" role="alert"><span>{{ error() }}</span></div> }
     @if (tab() === 'tasks') {
@@ -73,6 +77,27 @@ const COLS = ['completed', 'on_time_rate', 'first_pass_rate', 'review_turnaround
           </div>
         </section>
       } @else if (!error()) { <p class="muted">{{ t('common.loading') }}</p> }
+    } @else if (tab() === 'letters') {
+      @if (letters(); as lr) {
+        <section class="lawms-card box">
+          <p class="muted hint">{{ t('performance.lt.hint') }}</p>
+          <div class="scroll">
+            <table class="tbl" data-testid="letter-report">
+              <thead><tr><th class="sticky">{{ t('workload.col.person') }}</th>@for (c of LETTER_COLS; track c) { <th>{{ t('performance.lt.' + c) }}</th> }</tr></thead>
+              <tbody>
+                @for (r of lr.rows; track r.person!.user.id) {
+                  <tr><td class="sticky"><span class="who"><lawms-avatar [userId]="r.person!.user.id" [name]="pname(r.person!)" [gender]="r.person!.user.gender" [photoVersion]="r.person!.user.photoVersion" [size]="30" [decorative]="true" /><span>{{ pname(r.person!) }}</span></span></td>
+                    <ng-container *ngTemplateOutlet="letterCells; context: { $implicit: r }" /></tr>
+                } @empty { <tr><td [attr.colspan]="LETTER_COLS.length + 1" class="muted">{{ t('performance.noPeople') }}</td></tr> }
+              </tbody>
+              @if (lr.rows.length) { <tfoot><tr class="total"><th class="sticky">{{ t('performance.lt.team') }}</th><ng-container *ngTemplateOutlet="letterCells; context: { $implicit: lr.team }" /></tr></tfoot> }
+            </table>
+          </div>
+        </section>
+      } @else if (!error()) { <p class="muted">{{ t('common.loading') }}</p> }
+      <ng-template #letterCells let-r>
+        @for (c of letterCellsOf(r); track $index) { <td [class.red]="c.late">{{ c.text }}</td> }
+      </ng-template>
     } @else {
       @if (routings(); as rr) {
         <section class="lawms-card box">
@@ -121,7 +146,7 @@ const COLS = ['completed', 'on_time_rate', 'first_pass_rate', 'review_turnaround
     .tbl th { text-align: start; font-weight: 500; color: var(--lawms-muted); font-size: 13px; padding: 10px; border-bottom: 1px solid var(--lawms-line); white-space: nowrap; }
     .tbl td { padding: 10px; border-bottom: 1px solid var(--lawms-line); }
     .red { color: var(--lawms-red-text); font-weight: 700; }
-    .muted { color: var(--lawms-muted); }
+    .muted { color: var(--lawms-muted); } .hint { margin: 0; font-size: 13px; } .total td, .total th { font-weight: 700; color: #1d2433; border-bottom: 0; }
   `,
 })
 export class TeamPerformanceComponent {
@@ -134,7 +159,9 @@ export class TeamPerformanceComponent {
   protected readonly period = computed(() => periodFromParams(this.params(), this.defs()?.defaultPeriod));
   protected readonly data = signal<PerformanceTeam | null>(null);
   protected readonly routings = signal<RoutingReport | null>(null);
-  protected readonly tab = signal<'tasks' | 'routings'>('tasks');
+  protected readonly letters = signal<LetterReport | null>(null);
+  protected readonly LETTER_COLS = LETTER_COLS;
+  protected readonly tab = signal<'tasks' | 'routings' | 'letters'>('tasks');
   protected readonly error = signal('');
   protected readonly cols = COLS;
 
@@ -161,7 +188,7 @@ export class TeamPerformanceComponent {
   }
 
   protected readonly excel = () => this.api.export('performance/team', periodParams(this.period(), new HttpParams()), this.language.lang());
-  protected setPeriod(p: PeriodQuery): void { this.routings.set(null); void this.router.navigate([], { queryParams: periodToParams(p), queryParamsHandling: 'merge', replaceUrl: true }); if (this.tab() === 'routings') this.openRoutings(); }
+  protected setPeriod(p: PeriodQuery): void { this.routings.set(null); this.letters.set(null); void this.router.navigate([], { queryParams: periodToParams(p), queryParamsHandling: 'merge', replaceUrl: true }); if (this.tab() === 'routings') this.openRoutings(); if (this.tab() === 'letters') this.openLetters(); }
   protected openPerson(p: KpiPerson): void { void this.router.navigate(['/performance', p.user.id], { queryParamsHandling: 'preserve' }); }
   protected targets(): void {
     this.panel.open({ component: TargetsEditorComponent, title: 'kpi.targets.title', fullPageUrl: ['/admin/configuration'], onClose: () => void this.load(this.period()) });
@@ -170,6 +197,20 @@ export class TeamPerformanceComponent {
     this.tab.set('routings');
     if (this.routings()) return;
     firstValueFrom(this.api.teamRoutings(this.period())).then((r) => this.routings.set(r)).catch((e) => this.error.set(errorMessage(this.language, e)));
+  }
+
+  protected openLetters(): void {
+    this.tab.set('letters');
+    if (this.letters()) return;
+    firstValueFrom(this.api.teamLetters(this.period())).then((r) => this.letters.set(r)).catch((e) => this.error.set(errorMessage(this.language, e)));
+  }
+  /** One text per column of LETTER_COLS. */
+  protected letterCellsOf(r: LetterReportRow): { text: string; late?: boolean }[] {
+    const n = (v: number) => ({ text: num(v, this.language.lang()) });
+    const h = (v: number | null) => ({ text: this.hours(v) });
+    return [n(r.started), h(r.startHours.median), n(r.answered), h(r.answerHours.median), { text: r.onTimeRate.value === null ? '—' : `${num(r.onTimeRate.value, this.language.lang())}%` },
+      n(r.decisions), h(r.decisionHours.median), n(r.approved), n(r.returns), n(r.sent), h(r.sendHours.median), n(r.deadlineChanges), n(r.reopened),
+      { ...n(r.overdueNow), late: r.overdueNow > 0 }];
   }
 
   private async load(p: PeriodQuery): Promise<void> {

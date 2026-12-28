@@ -238,9 +238,9 @@ test('print page shows a draft watermark and the cover page', async ({ browser }
   await noRawKeys(page);
 });
 
-test('a confidential report stays hidden from someone not on it; an internal one is open to report readers', async ({ browser }) => {
+test('a restricted report stays hidden from someone not on it; an internal one is open to report readers', async ({ browser }) => {
   const body = { templateId: noSteps, addressedTo: null, workItemId: null, taskId: null, dueDate: null, contributorIds: [], confirmAddToWorkItem: false };
-  const secret = await mgr.call<Ref>('POST', '/api/reports', { ...body, title: 'Private memo', level: 'confidential' });
+  const secret = await mgr.call<Ref>('POST', '/api/reports', { ...body, title: 'Private memo', level: 'restricted', onlyMe: true });
   await mgr.call<Ref>('POST', '/api/reports', { ...body, title: 'Open memo', level: null });
   const page = await asUser(browser, USERS.rpOut.email);
   await page.goto(`/reports/${secret.reference}`);
