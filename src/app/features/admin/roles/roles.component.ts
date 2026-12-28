@@ -20,7 +20,7 @@ import { ConfirmDialogComponent, ConfirmData } from '../shared/confirm-dialog.co
 import { swatchAt } from '../shared/role-colors';
 import { RoleFormData, RoleFormDialogComponent } from './role-form-dialog.component';
 
-interface MatrixRow { key: string; label: string; }
+interface MatrixRow { key: string; label: string; locked: boolean; }
 interface MatrixGroup { group: string; label: string; rows: MatrixRow[]; }
 
 @Component({
@@ -57,9 +57,9 @@ export class RolesComponent {
     const out: MatrixGroup[] = [];
     for (const g of this.matrix()?.groups ?? []) {
       const rows = g.permissions
-        .map((p) => ({ key: p.key, label: this.language.pick(p.nameAr, p.nameEn), en: p.nameEn, ar: p.nameAr }))
+        .map((p) => ({ key: p.key, label: this.language.pick(p.nameAr, p.nameEn), en: p.nameEn, ar: p.nameAr, locked: !!p.isProtected }))
         .filter((p) => !q || p.key.includes(q) || p.en.toLowerCase().includes(q) || p.ar.includes(q))
-        .map(({ key, label }) => ({ key, label }));
+        .map(({ key, label, locked }) => ({ key, label, locked }));
       if (rows.length) out.push({ group: g.group, label: this.language.pick(g.nameAr, g.nameEn), rows });
     }
     return out;

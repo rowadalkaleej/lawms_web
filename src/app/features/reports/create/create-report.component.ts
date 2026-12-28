@@ -8,6 +8,7 @@ import { MatSelectModule } from '@angular/material/select';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { Router, RouterLink } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
+import { ApiError } from '../../../core/http/api-error';
 import { errorMessage, fieldErrors } from '../../../core/i18n/error-message';
 import { LanguageService } from '../../../core/i18n/language.service';
 import { TranslatePipe } from '../../../core/i18n/translate.pipe';
@@ -62,6 +63,13 @@ export class CreateReportComponent {
   protected readonly level = signal<ReportLevel>('internal');
   protected readonly dueDate = signal('');
   protected readonly contributors = signal<PersonOption[]>([]);
+  protected readonly readers = signal<PersonOption[]>([]);
+  protected readonly onlyMe = signal(false);
+  protected readonly contributorIds = computed(() => this.contributors().map((p) => p.user.id));
+  /** Restricted and nobody named: "only me" must be confirmed. On a restricted work item its people see the report too. */
+  protected readonly alone = computed(() => this.level() !== 'internal' && !this.contributors().length && !this.readers().length
+    && (this.item()?.level !== 'restricted' || this.askOnlyMe()));
+  private readonly askOnlyMe = signal(false);
   protected readonly busy = signal(false);
   protected readonly error = signal('');
   protected readonly errors = signal<Record<string, string>>({});
@@ -71,7 +79,7 @@ export class CreateReportComponent {
   protected readonly templates = computed(() => this.store.meta()?.templates ?? []);
   protected readonly template = computed(() => this.templates().find((t) => t.id === this.templateId()) ?? null);
   protected readonly today = computed(() => this.store.meta()?.today ?? new Date().toISOString().slice(0, 10));
-  protected readonly valid = computed(() => !!this.templateId() && this.title().trim().length >= 3);
+  protected readonly valid = computed(() => !!this.templateId() && this.title().trim().length >= 3 && (!this.alone() || this.onlyMe()));
   /** A report is never below its work item's level. */
   protected readonly levels = computed(() => {
     const min = this.item()?.level;
@@ -120,13 +128,15 @@ export class CreateReportComponent {
       const r = await firstValueFrom(this.api.create({
         templateId: this.templateId(), title: this.title().trim(), addressedTo: this.addressedTo().trim() || null, workItemId: this.item()?.id ?? null,
         taskId: this.task()?.id ?? null, level: this.level(), dueDate: this.dueDate() || null, contributorIds: this.contributors().map((p) => p.user.id),
-        confirmAddToWorkItem: this.confirmAdd(),
+        confirmAddToWorkItem: this.confirmAdd(), readerIds: this.level() === 'internal' ? [] : this.readers().map((p) => p.user.id),
+        onlyMe: this.alone() && this.onlyMe(),
       }));
       this.store.notifyChanged(r.reference);
       this.snack.open(this.language.t('reports.create.done', { reference: r.reference }), undefined, { duration: 6000 });
       if (this.inPanel()) this.panel.close();
       void this.router.navigate(['/reports', r.reference], { replaceUrl: !this.inPanel() });
     } catch (e) {
+      if (e instanceof ApiError && e.code === 'Report.PeopleRequired') this.askOnlyMe.set(true);
       const t4 = reportNotOnItem(e);
       if (t4?.canAdd && !this.confirmAdd()) this.confirmAdd.set(true);
       else { this.error.set(errorMessage(this.language, e)); this.errors.set(fieldErrors(e)); }

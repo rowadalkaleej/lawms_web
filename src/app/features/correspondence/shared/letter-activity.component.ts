@@ -78,7 +78,8 @@ export class LetterActivityComponent {
       to: a.kind === 'deadline_changed' ? (text('to') ? this.date(text('to')) : this.language.t('correspondence.activity.noReply')) : '',
       date: text('sentOn') ? this.date(text('sentOn')) : '',
     };
-    return this.language.t(`correspondence.activity.${a.kind}`, params);
+    const kind = a.kind === 'approved' && d['byDefault'] === true ? 'approved_by_default' : a.kind;
+    return this.language.t(`correspondence.activity.${kind}`, params);
   }
 
   protected details(a: ActivityItem): string[] {

@@ -28,7 +28,7 @@ export const routes: Routes = [
   },
   {
     // The print layout has no app chrome (06-frontend §1).
-    path: 'reports/:reference/print', canMatch: [authGuard, passwordChangeGuard, permissionGuard], data: { title: 'nav.reports', permissions: [P.reports.read] },
+    path: 'reports/:reference/print', canMatch: [authGuard, passwordChangeGuard], data: { title: 'nav.reports' },
     loadComponent: () => import('./features/reports/print/report-print.component').then((m) => m.ReportPrintComponent),
   },
   {
@@ -120,8 +120,10 @@ export const routes: Routes = [
         data: { title: 'nav.notificationSettings', anyPermissions: [P.notifications.configure, P.notifications.viewDeliveries] },
         loadComponent: () => import('./features/admin/notifications/notification-settings.component').then((m) => m.NotificationSettingsComponent),
       },
+      // Record pages carry no permission: being assigned to a restricted record is enough, so the API decides. The lists match
+      // their own address only, or their permission would close the record pages too.
       {
-        path: 'work-items', canMatch: [permissionGuard], data: { title: 'nav.workItems', permissions: [P.workItems.read] },
+        path: 'work-items', pathMatch: 'full', canMatch: [permissionGuard], data: { title: 'nav.workItems', permissions: [P.workItems.read] },
         loadComponent: () => import('./features/work-items/list/work-items-list.component').then((m) => m.WorkItemsListComponent),
       },
       {
@@ -129,7 +131,7 @@ export const routes: Routes = [
         loadComponent: () => import('./features/work-items/create/create-work-item.component').then((m) => m.CreateWorkItemComponent),
       },
       {
-        path: 'work-items/:reference', canMatch: [permissionGuard], data: { title: 'nav.workItems', permissions: [P.workItems.read] },
+        path: 'work-items/:reference', data: { title: 'nav.workItems' },
         loadComponent: () => import('./features/work-items/detail/work-item-detail.component').then((m) => m.WorkItemDetailComponent),
       },
       {
@@ -141,7 +143,7 @@ export const routes: Routes = [
         loadComponent: () => import('./features/inbox/routing-detail/routing-detail.component').then((m) => m.RoutingDetailComponent),
       },
       {
-        path: 'reports', canMatch: [permissionGuard], data: { title: 'nav.reports', permissions: [P.reports.read] },
+        path: 'reports', pathMatch: 'full', canMatch: [permissionGuard], data: { title: 'nav.reports', permissions: [P.reports.read] },
         loadComponent: () => import('./features/reports/list/reports-list.component').then((m) => m.ReportsListComponent),
       },
       {
@@ -149,15 +151,15 @@ export const routes: Routes = [
         loadComponent: () => import('./features/reports/create/create-report.component').then((m) => m.CreateReportComponent),
       },
       {
-        path: 'reports/:reference', canMatch: [permissionGuard], data: { title: 'nav.reports', permissions: [P.reports.read] },
+        path: 'reports/:reference', data: { title: 'nav.reports' },
         loadComponent: () => import('./features/reports/detail/report-detail.component').then((m) => m.ReportDetailComponent),
       },
       {
-        path: 'reports/:reference/versions/:n', canMatch: [permissionGuard], data: { title: 'nav.reports', permissions: [P.reports.read] },
+        path: 'reports/:reference/versions/:n', data: { title: 'nav.reports' },
         loadComponent: () => import('./features/reports/detail/report-detail.component').then((m) => m.ReportDetailComponent),
       },
       {
-        path: 'correspondence', canMatch: [permissionGuard], data: { title: 'nav.correspondence', permissions: [P.correspondence.read] },
+        path: 'correspondence', pathMatch: 'full', canMatch: [permissionGuard], data: { title: 'nav.correspondence', permissions: [P.correspondence.read] },
         loadComponent: () => import('./features/correspondence/list/correspondence-list.component').then((m) => m.CorrespondenceListComponent),
       },
       {
@@ -165,7 +167,7 @@ export const routes: Routes = [
         loadComponent: () => import('./features/correspondence/create/register-letter.component').then((m) => m.RegisterLetterComponent),
       },
       {
-        path: 'correspondence/:reference', canMatch: [permissionGuard], data: { title: 'nav.correspondence', permissions: [P.correspondence.read] },
+        path: 'correspondence/:reference', data: { title: 'nav.correspondence' },
         loadComponent: () => import('./features/correspondence/detail/letter-detail.component').then((m) => m.LetterDetailComponent),
       },
       {
@@ -173,7 +175,7 @@ export const routes: Routes = [
         loadComponent: () => import('./features/reports/templates/report-templates.component').then((m) => m.ReportTemplatesComponent),
       },
       {
-        path: 'tasks', canMatch: [permissionGuard], data: { title: 'nav.tasks', permissions: [P.tasks.read] },
+        path: 'tasks', pathMatch: 'full', canMatch: [permissionGuard], data: { title: 'nav.tasks', permissions: [P.tasks.read] },
         loadComponent: () => import('./features/tasks/list/tasks-list.component').then((m) => m.TasksListComponent),
       },
       {
@@ -185,7 +187,7 @@ export const routes: Routes = [
         loadComponent: () => import('./features/tasks/create/create-task.component').then((m) => m.CreateTaskComponent),
       },
       {
-        path: 'tasks/:reference', canMatch: [permissionGuard], data: { title: 'nav.tasks', permissions: [P.tasks.read] },
+        path: 'tasks/:reference', data: { title: 'nav.tasks' },
         loadComponent: () => import('./features/tasks/detail/task-detail.component').then((m) => m.TaskDetailComponent),
       },
       {

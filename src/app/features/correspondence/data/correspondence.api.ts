@@ -45,7 +45,7 @@ export class CorrespondenceApi implements SectionSource {
     return this.http.post<LetterVersionResponse>(this.url(`/${id}/link`), { workItemId, taskId, confirmAddToWorkItem: confirm, version });
   }
   approvers(id: string): Observable<PersonOption[]> { return this.http.get<PersonOption[]>(this.url(`/${id}/approvers`)); }
-  submit(id: string, approverId: string, version: number): Observable<LetterVersionResponse> {
+  submit(id: string, approverId: string | null, version: number): Observable<LetterVersionResponse> {
     return this.http.post<LetterVersionResponse>(this.url(`/${id}/submit`), { approverId, version });
   }
   decide(id: string, decision: 'approve' | 'return', note: string | null, version: number): Observable<LetterVersionResponse> {

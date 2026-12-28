@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, effect, inject, input, output, signal, untracked } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { MatCheckboxModule } from '@angular/material/checkbox';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatRadioModule } from '@angular/material/radio';
@@ -15,15 +16,17 @@ import { PersonPickerComponent } from '../../../shared/person-picker/person-pick
 export interface WorkItemFormValue {
   title: string; description: string | null; categoryId: string; priority: WorkItemPriority; startDate: string; dueDate: string;
   confidentiality: Confidentiality; owner: PersonOption | null; members: PersonOption[]; viewers: PersonOption[];
+  /** Restricted with nobody else on it: the writer must confirm "only me" (feature 11, 09 RR1). */
+  alone: boolean; onlyMe: boolean;
 }
 
-const LEVEL_ICON = { internal: 'globe', confidential: 'eye', restricted: 'lock' } as const;
+const LEVEL_ICON = { internal: 'globe', restricted: 'lock' } as const;
 
 /** The work item fields, for "New work item" (panel or page) and "Edit details" (dialog: no owner, people or level). */
 @Component({
   selector: 'lawms-wi-form',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [FormsModule, MatFormFieldModule, MatInputModule, MatRadioModule, MatSelectModule, TranslatePipe, IconComponent, PersonPickerComponent],
+  imports: [FormsModule, MatCheckboxModule, MatFormFieldModule, MatInputModule, MatRadioModule, MatSelectModule, TranslatePipe, IconComponent, PersonPickerComponent],
   template: `
     <div class="form">
       <mat-form-field appearance="outline">
@@ -71,11 +74,12 @@ const LEVEL_ICON = { internal: 'globe', confidential: 'eye', restricted: 'lock' 
             }
           </mat-radio-group>
         </fieldset>
-        <lawms-wi-person-picker label="workItems.people.members" [selected]="v().members" (selectedChange)="patch({ members: $event })" [exclude]="taken('members')" testId="wi-members" />
+        <lawms-wi-person-picker label="workItems.people.members" [selected]="v().members" (selectedChange)="patch({ members: $event })" [exclude]="taken('members')" [permission]="pickPermission()" testId="wi-members" />
         <p class="hint">{{ 'workItems.create.membersHint' | t }}</p>
         @if (v().confidentiality !== 'internal') {
-          <lawms-wi-person-picker label="workItems.people.viewers" [selected]="v().viewers" (selectedChange)="patch({ viewers: $event })" [exclude]="taken('viewers')" testId="wi-viewers" />
+          <lawms-wi-person-picker label="workItems.people.viewers" [selected]="v().viewers" (selectedChange)="patch({ viewers: $event })" [exclude]="taken('viewers')" [permission]="pickPermission()" testId="wi-viewers" />
           <p class="hint">{{ 'workItems.create.viewersHint' | t }}</p>
+          @if (v().alone) { <mat-checkbox [ngModel]="v().onlyMe" (ngModelChange)="patch({ onlyMe: $event })" data-testid="wi-only-me">{{ 'workItems.create.onlyMe' | t }}</mat-checkbox> }
         }
       }
     </div>
@@ -89,12 +93,12 @@ const LEVEL_ICON = { internal: 'globe', confidential: 'eye', restricted: 'lock' 
     .date small { font-size: 12px; }
     .levels { border: 0; padding: 0; margin: 0; }
     .levels legend { font-size: 14px; font-weight: 500; margin-bottom: 6px; }
-    .lv-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .lv-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
     .lv { display: flex; gap: 4px; align-items: flex-start; border: 1px solid #c9d3e3; border-radius: 16px; padding: 8px 8px 10px 4px; cursor: pointer; }
     .lv.on { border: 2px solid var(--lawms-navy); background: #f6f9fe; }
     .lt { display: flex; flex-direction: column; gap: 2px; padding-top: 10px; }
     .ln { display: inline-flex; gap: 5px; align-items: center; font-weight: 600; }
-    .lv-confidential .ln { color: #8a4300; } .lv-restricted .ln { color: var(--lawms-red-text); }
+    .lv-restricted .ln { color: var(--lawms-red-text); }
     .lt small { font-size: 12.5px; color: var(--lawms-muted); line-height: 1.5; }
     .hint { margin: -6px 0 0; font-size: 12.5px; color: var(--lawms-muted); }
     @media (max-width: 560px) { .two, .lv-grid { grid-template-columns: 1fr; } }
@@ -115,6 +119,8 @@ export class WorkItemFormComponent {
   protected readonly categories = computed(() => this.store.categories());
   protected readonly defaultDays = computed(() => this.store.meta()?.defaultDueDays ?? 30);
   protected readonly v = signal<WorkItemFormValue>(this.blank());
+  /** Being named on a restricted item is enough to read it; an internal one needs the permission. */
+  protected readonly pickPermission = computed(() => (this.v().confidentiality === 'internal' ? 'work_items.read' : null));
   protected readonly ownerList = computed(() => (this.v().owner ? [this.v().owner!] : []));
 
   constructor() {
@@ -132,7 +138,11 @@ export class WorkItemFormComponent {
   }
 
   protected patch(p: Partial<WorkItemFormValue>): void {
-    this.v.update((v) => ({ ...v, ...p }));
+    this.v.update((v) => {
+      const n = { ...v, ...p };
+      const alone = n.confidentiality !== 'internal' && !n.members.length && !n.viewers.length && n.owner?.user.id === this.auth.user()?.id;
+      return { ...n, alone, onlyMe: alone && n.onlyMe };
+    });
     this.value.emit(this.v());
   }
 
@@ -157,7 +167,7 @@ export class WorkItemFormComponent {
       user: { id: me.id, fullNameEn: `${me.firstNameEn} ${me.lastNameEn}`, fullNameAr: `${me.firstNameAr} ${me.lastNameAr}`, gender: me.gender, photoVersion: me.photoVersion },
       jobTitleEn: me.jobTitleEn, jobTitleAr: me.jobTitleAr, isAvailable: me.isAvailable ?? true,
     } : null;
-    return { title: '', description: null, categoryId: '', priority: 'medium', startDate: '', dueDate: '', confidentiality: 'internal', owner, members: [], viewers: [] };
+    return { title: '', description: null, categoryId: '', priority: 'medium', startDate: '', dueDate: '', confidentiality: 'internal', owner, members: [], viewers: [], alone: false, onlyMe: false };
   }
 }
 

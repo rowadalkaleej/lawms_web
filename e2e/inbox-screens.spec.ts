@@ -86,7 +86,7 @@ async function makeData(lang: 'ar' | 'en'): Promise<Record<string, Ref>> {
   });
   const item2 = await mgr.call<Ref>('POST', '/api/work-items', {
     title: t.item2, description: null, categoryId: lookup('work_item_categories', 'e2e_case'), ownerId: id.mgr, memberIds: [id.b, id.c],
-    viewerIds: [], priority: 'urgent', confidentiality: 'confidential', startDate: day(-5), dueDate: day(15),
+    viewerIds: [], priority: 'urgent', confidentiality: 'restricted', startDate: day(-5), dueDate: day(15),
   });
   const r1 = (await send(a, 'work_item', item.id, 'action', [id.mgr], t.i1, day(2), 'high')).routings[0];
   const r2 = (await send(b, 'work_item', item.id, 'response', [id.mgr], t.i2, day(1))).routings[0];

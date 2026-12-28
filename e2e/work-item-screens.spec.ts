@@ -107,7 +107,7 @@ async function makeData(lang: 'ar' | 'en'): Promise<Record<string, { id: string;
   await owner.attach(a.id, lang === 'ar' ? 'مسودة-العقد.pdf' : 'contract-draft.pdf', 'application/pdf', tinyPdf());
   await owner.attach(a.id, lang === 'ar' ? 'ملاحظات.md' : 'notes.md', 'text/markdown', Buffer.from(t.md));
 
-  const b = await owner.create({ title: t.b, description: t.desc, categoryId: opinion, ownerId: ids.member, priority: 'high', confidentiality: 'confidential', dueDate: day(10) });
+  const b = await owner.create({ title: t.b, description: t.desc, categoryId: opinion, ownerId: ids.member, priority: 'high', confidentiality: 'restricted', dueDate: day(10) });
   const c = await owner.create({ title: t.c, description: t.desc, categoryId: kase, ownerId: ids.owner, memberIds: [ids.lead], priority: 'medium', confidentiality: 'restricted', startDate: day(-30), dueDate: day(-2) });
   await owner.step(c, 'start', { reason: null });
   await owner.step(c, 'close', { outcome: t.outcome, exceptionReason: null, approverId: ids.lead });
@@ -200,7 +200,7 @@ for (const lang of ['ar', 'en'] as const) {
     await owner.goto('/work-items?new=1');
     await expect(owner.getByTestId('side-panel').getByTestId('wi-title')).toBeVisible();
     await owner.getByTestId('wi-title').fill(TEXT[lang].g);
-    await owner.getByTestId('level-confidential').click();
+    await owner.getByTestId('level-restricted').click();
     await shot(owner, 'desktop-13-create');
     await owner.context().close();
 

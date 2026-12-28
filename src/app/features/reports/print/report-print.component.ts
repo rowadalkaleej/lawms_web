@@ -17,7 +17,7 @@ interface PrintSection { key: string; title: string; kind: string; body: string 
 
 /**
  * Print layout (design row 9 B: a cover page, then the body). No app chrome; A4 with the reference, version and
- * status on every page and "page n of m" at the foot. Drafts carry a "Draft, not approved" watermark; confidential
+ * status on every page and "page n of m" at the foot. Drafts carry a "Draft, not approved" watermark; restricted
  * and restricted reports a banner. Printing a non-internal report is logged first (`/print-log`).
  */
 @Component({
@@ -55,7 +55,7 @@ export class ReportPrintComponent {
   });
   protected readonly recommendations = computed(() => this.version()?.snapshot.recommendations ?? this.report()?.recommendations.map((r) => ({ id: r.id, number: r.number ?? 0, text: r.text })) ?? []);
   /** The approvals of the printed version, in order (the approval block on the cover). */
-  protected readonly approvals = computed(() => this.history().filter((h) => (h.action === 'approved' || h.action === 'finalised') && h.versionNumber === this.versionNumber())
+  protected readonly approvals = computed(() => this.history().filter((h) => (h.action === 'approved' || h.action === 'finalised' || h.action === 'approved_by_default') && h.versionNumber === this.versionNumber())
     .sort((a, b) => a.occurredAt.localeCompare(b.occurredAt)));
 
   constructor() {

@@ -58,6 +58,12 @@
     </mat-form-field>
   </div>
   <lawms-wi-person-picker label="reports.fields.contributors" permission="reports.read" [(selected)]="contributors" [max]="store.meta()?.maxContributors ?? 20" testId="report-contributors" />
+  @if (level() !== 'internal') {
+    <lawms-wi-person-picker label="reports.fields.readers" [permission]="null" [(selected)]="readers" [exclude]="contributorIds()" [max]="50" testId="report-readers" />
+    @if (alone()) {
+      <label class="only-me"><input type="checkbox" [ngModel]="onlyMe()" (ngModelChange)="onlyMe.set($event)" data-testid="report-only-me" />{{ 'workItems.create.onlyMe' | t }}</label>
+    }
+  }
 
   @if (confirmAdd()) {
     <div class="lawms-alert warn" role="alert" data-testid="report-confirm-add"><lawms-icon name="alert" [size]="16" /><span>{{ 'reports.t4.confirm' | t }}</span></div>

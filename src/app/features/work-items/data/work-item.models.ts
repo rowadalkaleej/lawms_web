@@ -4,7 +4,7 @@ import { UserReference } from '../../admin/admin.models';
 
 export type WorkItemStatus = 'open' | 'in_progress' | 'in_review' | 'on_hold' | 'closed' | 'cancelled';
 export type WorkItemPriority = 'low' | 'medium' | 'high' | 'urgent';
-export type Confidentiality = 'internal' | 'confidential' | 'restricted';
+export type Confidentiality = 'internal' | 'restricted';
 export type WorkItemRole = 'owner' | 'member' | 'viewer' | 'creator';
 export type WorkItemTab = 'active' | 'mine' | 'in_review' | 'on_hold' | 'closed' | 'all' | 'archived';
 export type WorkItemSort = 'due' | '-due' | 'priority' | '-updated' | 'reference';
@@ -13,7 +13,7 @@ export type UpdateKind = 'update' | 'obstacle' | 'delay';
 export const TABS: readonly WorkItemTab[] = ['active', 'mine', 'in_review', 'on_hold', 'closed', 'all', 'archived'];
 export const STATUSES: readonly WorkItemStatus[] = ['open', 'in_progress', 'in_review', 'on_hold', 'closed', 'cancelled'];
 export const PRIORITIES: readonly WorkItemPriority[] = ['low', 'medium', 'high', 'urgent'];
-export const LEVELS: readonly Confidentiality[] = ['internal', 'confidential', 'restricted'];
+export const LEVELS: readonly Confidentiality[] = ['internal', 'restricted'];
 export const UPDATE_KINDS: readonly UpdateKind[] = ['update', 'obstacle', 'delay'];
 
 /** Keys of `allowedActions` (Domain WorkItemActions). The UI shows a button only when the server allows it. */
@@ -74,7 +74,7 @@ export interface WorkItemQuery {
 
 export interface CreateWorkItemRequest {
   title: string; description: string | null; categoryId: string; ownerId: string; memberIds: string[]; viewerIds: string[];
-  priority: WorkItemPriority; confidentiality: Confidentiality; startDate: string | null; dueDate: string | null;
+  priority: WorkItemPriority; confidentiality: Confidentiality; startDate: string | null; dueDate: string | null; onlyMe: boolean;
 }
 export interface CreateWorkItemResponse { id: string; reference: string; warnings: string[]; }
 
