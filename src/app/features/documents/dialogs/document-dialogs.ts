@@ -203,7 +203,7 @@ export class DocumentEditDialogComponent extends DocumentDialogBase {
       @if (record()) {
         @if (asks()) { <div class="warn" data-testid="link-restricts">{{ 'documents.dialog.link.restricts' | t }}</div> }
         @else if (staysRestricted) { <p class="hint">{{ 'documents.dialog.link.staysRestricted' | t }}</p> }
-        @if (!staysRestricted) { <lawms-document-audience [level]="asks() ? 'restricted' : 'internal'" [record]="record()" [locked]="locked" [(audience)]="audience" [(people)]="people" [(onlyMe)]="onlyMe" /> }
+        @if (!staysRestricted) { <lawms-document-audience [documentId]="doc.id" [level]="asks() ? 'restricted' : 'internal'" [record]="record()" [locked]="locked" [(audience)]="audience" [(people)]="people" [(onlyMe)]="onlyMe" /> }
       }
       @if (error()) { <div class="lawms-alert error" role="alert">{{ error() }}</div> }
     </div></mat-dialog-content>
@@ -244,7 +244,7 @@ export class DocumentLinkDialogComponent extends DocumentDialogBase {
     <h2 mat-dialog-title>{{ 'documents.dialog.change_people.title' | t }}</h2>
     <mat-dialog-content><div class="col">
       <p class="hint">{{ (restricted ? 'documents.dialog.change_people.body' : 'documents.dialog.change_people.internalBody') | t }}</p>
-      <lawms-document-audience level="restricted" [record]="restricted ? record : null" [hiddenRecord]="keepsRecord" [askOnlyMe]="false" [locked]="locked"
+      <lawms-document-audience [documentId]="doc.id" level="restricted" [record]="restricted ? record : null" [hiddenRecord]="keepsRecord" [askOnlyMe]="false" [locked]="locked"
         [(audience)]="audience" [(people)]="people" [showWho]="restricted" />
       @if (removesCreator()) {
         <mat-form-field appearance="outline" subscriptSizing="dynamic"><mat-label>{{ 'documents.dialog.change_people.reason' | t }}</mat-label>
@@ -298,7 +298,7 @@ export class DocumentPeopleDialogComponent extends DocumentDialogBase {
     <h2 mat-dialog-title>{{ (raising ? 'documents.actions.make_restricted' : 'documents.actions.make_internal') | t }}</h2>
     <mat-dialog-content><div class="col">
       <p class="hint">{{ (raising ? 'documents.dialog.change_level.raise' : 'documents.dialog.change_level.lower') | t }}</p>
-      <lawms-document-audience [level]="raising ? 'restricted' : 'internal'" [record]="record" [hiddenRecord]="!!doc.link?.hidden" [locked]="locked" [(audience)]="audience" [(people)]="people" [(onlyMe)]="onlyMe" />
+      <lawms-document-audience [documentId]="doc.id" [level]="raising ? 'restricted' : 'internal'" [record]="record" [hiddenRecord]="!!doc.link?.hidden" [locked]="locked" [(audience)]="audience" [(people)]="people" [(onlyMe)]="onlyMe" />
       @if (!raising) {
         <mat-form-field appearance="outline" subscriptSizing="dynamic"><mat-label>{{ 'workItems.fields.reason' | t }}</mat-label>
           <textarea matInput rows="2" [maxlength]="LIMITS.reasonMax" [ngModel]="reason()" (ngModelChange)="reason.set($event)" data-testid="level-reason"></textarea></mat-form-field>

@@ -31,10 +31,12 @@ export class DocumentsApi {
     return this.http.get<DocumentListItem[]>(`${this.base}/${RECORD_PATH[kind]}/${recordId}/documents`);
   }
   /** People who can be named, and how many are on the record. */
-  people(q: string, link: { kind: DocumentLinkKind; id: string } | null): Observable<DocumentPeopleOptions> {
+  people(q: string, link: { kind: DocumentLinkKind; id: string } | null, documentId?: string | null): Observable<DocumentPeopleOptions> {
     let p = new HttpParams();
     if (q) p = p.set('q', q);
     if (link) p = p.set('linkKind', link.kind).set('linkId', link.id);
+    // An existing document: whoever may change its people can search, also without documents.create.
+    if (documentId) p = p.set('documentId', documentId);
     return this.http.get<DocumentPeopleOptions>(this.url('/people'), { params: p });
   }
 

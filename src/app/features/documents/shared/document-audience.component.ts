@@ -59,6 +59,8 @@ export class DocumentAudienceComponent {
   protected readonly name = `document-audience-${++DocumentAudienceComponent.seq}`;
   readonly level = input.required<Confidentiality | null>();
   readonly record = input<AudienceRecord | null>(null);
+  /** The existing document whose people are edited; not set while a new one is added. */
+  readonly documentId = input<string | null>(null);
   /** The document is on a record this person can't open: "the record's people" stays possible without naming it. */
   readonly hiddenRecord = input(false);
   /** The person who is adding the document is always one of its people and is not in the list. */
@@ -110,7 +112,7 @@ export class DocumentAudienceComponent {
   }
 
   /** People who can be named; someone who can't shows as such, without the reason. */
-  protected readonly search = (q: string): Observable<PickOption[]> => this.api.people(q, this.record()).pipe(map((r) => {
+  protected readonly search = (q: string): Observable<PickOption[]> => this.api.people(q, this.record(), this.documentId()).pipe(map((r) => {
     this.learn(r);
     return r.people.map((p) => ({ ...p, blocked: !p.canBeNamed }));
   }));
@@ -123,7 +125,7 @@ export class DocumentAudienceComponent {
   private answered(): boolean { return this.audience() === 'record' || !this.askOnlyMe() || this.others() > 0 || this.onlyMe(); }
 
   private async count(record: AudienceRecord): Promise<void> {
-    const r = await firstValueFrom(this.api.people('', record)).catch(() => null);
+    const r = await firstValueFrom(this.api.people('', record, this.documentId())).catch(() => null);
     if (!r || this.record()?.id !== record.id) return;
     this.learn(r);
     this.recordPeople.set(r.recordPeople);

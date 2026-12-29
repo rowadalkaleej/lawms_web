@@ -464,13 +464,13 @@ test('8. a document is sent for information and the recipient marks it as read',
   await b.goto('/inbox?tab=information&kind=document');
   const line = b.getByTestId('inbox-row').filter({ hasText: 'New leave policy' });
   await expect(line).toContainText('Please read before Sunday.');
-  await line.getByRole('link', { name: 'New leave policy' }).click();
-  await expect(b.getByTestId('document-reference')).toHaveText(d.reference);
-  await expect(b.getByTestId('document-version')).toHaveText('Version 2');   // the current one, not the one that was sent
-  await b.goto('/inbox?tab=information&kind=document');
+  // The button on the row; following the title link marks it as read too, which the next test covers.
   await line.getByTestId('row-mark_read').click();
   await expect(line).toHaveCount(0);
   await noRawKeys(b);
+  await open(b, d.reference);
+  await expect(b.getByTestId('document-reference')).toHaveText(d.reference);
+  await expect(b.getByTestId('document-version')).toHaveText('Version 2');   // the current one, not the one that was sent
 
   await open(a, d.reference);
   await expect(sent).toContainText('Completed');
@@ -493,6 +493,39 @@ test('8. a document is sent for information and the recipient marks it as read',
   await expect(c.getByText("Remove the people who can't receive it.")).toBeVisible();
   await c.keyboard.press('Escape');
   await isHidden(b, secret.reference);
+});
+
+test('opening the document from the inbox marks the send as read', async ({ browser }) => {
+  const [plain, ack] = [await emp.document('Travel guide'), await emp.document('Safety rules')];
+  for (const [d, requiresAck] of [[plain, false], [ack, true]] as const) {
+    await emp.call('POST', '/api/routings', {
+      subjectKind: 'document', subjectId: d.id, purpose: 'information', recipientIds: [out.id], instructions: null, priority: 'medium', dueDate: null,
+      requiresAck, addAsMembers: false,
+    });
+  }
+  const status = (d: Ref) => psql(`SELECT status FROM lawms.routings WHERE subject_id = '${d.id}'`);
+
+  const b = await as(browser, USERS.dcOut.email);
+  const line = (title: string) => b.getByTestId('inbox-row').filter({ hasText: title });
+  const follow = async (d: Ref, title: string) => {
+    await b.goto('/inbox?tab=information&kind=document');
+    await line(title).getByRole('link', { name: title }).click();
+    await expect(b.getByTestId('document-reference')).toHaveText(d.reference);
+  };
+  await b.goto('/inbox?tab=information&kind=document');
+  await expect(line('Travel guide')).toBeVisible();
+  await expect(b.getByTestId('count-information')).toBeVisible();
+  const before = Number(await b.getByTestId('count-information').textContent());
+
+  await follow(plain, 'Travel guide');
+  await expect.poll(() => status(plain)).toBe('completed');
+  await follow(ack, 'Safety rules');   // acknowledgment was asked for: opening the document is not enough
+  await b.goto('/inbox?tab=information&kind=document');
+  await expect(line('Safety rules').getByTestId('row-acknowledge')).toBeVisible();
+  await expect(line('Travel guide')).toHaveCount(0);
+  await expect(b.getByTestId('count-information')).toHaveText(String(before - 1));
+  expect(status(ack)).toBe('received');
+  await noRawKeys(b);
 });
 
 test('9. a letter with a document is linked to a restricted work item, and the document follows it', async ({ browser }) => {
