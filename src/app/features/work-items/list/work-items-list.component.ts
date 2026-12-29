@@ -105,7 +105,10 @@ export class WorkItemsListComponent {
     return c ? c[COUNT_KEY[tab]] : null;
   }
 
-  protected setTab(tab: WorkItemTab): void { this.navigate({ ...this.query(), tab, page: 1, status: [] }); }
+  /** Status and closing dates belong to the tab they were set on: kept, they would leave most other tabs empty. */
+  protected setTab(tab: WorkItemTab): void {
+    this.navigate({ ...this.query(), tab, page: 1, status: [], closedFrom: undefined, closedTo: undefined });
+  }
 
   protected onSearch(value: string): void {
     this.searchText.set(value);

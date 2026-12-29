@@ -250,6 +250,47 @@ test('own and team performance, dashboard and overview show the numbers', async 
   await noRawKeys(lp);
 });
 
+test('the work item tiles open the items they count', async ({ browser }) => {
+  const close = async (title: string): Promise<Ref> => {
+    const w = await item(title);
+    const version = (await mgr.call<{ version: number }>('GET', `/api/work-items/${w.reference}`)).version;
+    const r = await mgr.call<{ status: string }>('POST', `/api/work-items/${w.id}/close`, { outcome: 'Done.', exceptionReason: null, approverId: null, version });
+    expect(r.status).toBe('closed');
+    return w;
+  };
+  const active = await item('KPI tile active');
+  const closed = await close('KPI tile closed');
+  const old = await close('KPI tile closed long ago');
+  psql(`UPDATE lawms.work_items SET closed_at_utc = now() - interval '400 days' WHERE id = '${old.id}'`);
+  const cancelled = await item('KPI tile cancelled');
+  const version = (await mgr.call<{ version: number }>('GET', `/api/work-items/${cancelled.reference}`)).version;
+  await mgr.call('POST', `/api/work-items/${cancelled.id}/cancel`, { reason: 'Not needed.', version });
+
+  const page = await asUser(browser, USERS.kpiLead.email);
+  const rows = page.getByTestId('wi-row');
+  const openTile = async (code: string): Promise<number> => {
+    await page.goto('/dashboard');
+    const tile = page.getByTestId(`tile-${code}`);
+    const n = Number(await tile.locator('strong').textContent());
+    await tile.click();
+    await expect(page).toHaveURL(/\/work-items/);
+    return n;
+  };
+
+  // The lead can open every item here, so the list is as long as the number on the tile.
+  const activeCount = await openTile('active_items');
+  await expect(rows.filter({ hasText: active.reference })).toBeVisible();
+  await expect(rows).toHaveCount(activeCount);
+  await expect(rows.filter({ hasText: closed.reference })).toHaveCount(0);
+
+  const closedCount = await openTile('items_closed');
+  await expect(rows.filter({ hasText: closed.reference })).toBeVisible();
+  await expect(rows).toHaveCount(closedCount);
+  await expect(rows.filter({ hasText: old.reference })).toHaveCount(0);
+  await expect(rows.filter({ hasText: cancelled.reference })).toHaveCount(0);
+  await expect(page.locator('[role="alert"]')).toHaveCount(0);
+});
+
 test('manager changes the KPI settings and deletes a task keeping its KPI history', async ({ browser }) => {
   const id = ids();
   const t = await mgr.task({ title: 'KPI delete me', assigneeId: id.mgr, dueDate: day(1) });

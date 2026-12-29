@@ -73,7 +73,8 @@ export interface WorkItemCounts { active: number; mine: number; inReview: number
 
 export interface WorkItemQuery {
   tab: WorkItemTab; q?: string; categoryId?: string[]; status?: string[]; priority?: string[]; confidentiality?: string[];
-  ownerId?: string; dueFrom?: string; dueTo?: string; overdue?: boolean; sort?: WorkItemSort; page: number; pageSize: number;
+  ownerId?: string; dueFrom?: string; dueTo?: string; closedFrom?: string; closedTo?: string; overdue?: boolean; sort?: WorkItemSort;
+  page: number; pageSize: number;
 }
 
 export interface CreateWorkItemRequest {

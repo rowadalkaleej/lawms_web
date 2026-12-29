@@ -143,6 +143,8 @@ function listParams(q: WorkItemQuery, withTab: boolean): HttpParams {
   if (q.ownerId) p = p.set('ownerId', q.ownerId);
   if (q.dueFrom) p = p.set('dueFrom', q.dueFrom);
   if (q.dueTo) p = p.set('dueTo', q.dueTo);
+  if (q.closedFrom) p = p.set('closedFrom', q.closedFrom);
+  if (q.closedTo) p = p.set('closedTo', q.closedTo);
   if (q.overdue) p = p.set('overdue', true);
   return p;
 }
