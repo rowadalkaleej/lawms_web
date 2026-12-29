@@ -54,8 +54,22 @@
           @for (c of store.meta()?.types ?? []; track c.id) { <mat-option [value]="c.id">{{ language.pick(c.nameAr, c.nameEn) }}</mat-option> }
         </mat-select>
       </mat-form-field>
+      <mat-form-field appearance="outline" subscriptSizing="dynamic">
+        <mat-label>{{ 'tasks.filters.category' | t }}</mat-label>
+        <mat-select multiple [value]="query().categoryId" (selectionChange)="setFilter('categoryId', $event.value)" data-testid="filter-category">
+          @for (c of categories(); track c.id) { <mat-option [value]="c.id">{{ language.pick(c.nameAr, c.nameEn) }}</mat-option> }
+        </mat-select>
+      </mat-form-field>
+      @if (store.meta()?.canReadAll) {
+        <lawms-wi-person-picker [max]="1" label="tasks.fields.assignee" permission="tasks.read" [selected]="assignee()" (selectedChange)="setAssignee($event)" testId="filter-assignee" />
+      }
       <label class="date"><span>{{ 'tasks.filters.dueFrom' | t }}</span><input type="date" [value]="query().dueFrom ?? ''" (change)="setFilter('dueFrom', $any($event.target).value || undefined)" /></label>
       <label class="date"><span>{{ 'tasks.filters.dueTo' | t }}</span><input type="date" [value]="query().dueTo ?? ''" (change)="setFilter('dueTo', $any($event.target).value || undefined)" /></label>
+      <label class="date"><span>{{ 'tasks.filters.dueWithin' | t }}</span><input type="number" min="0" [max]="DUE_WITHIN_MAX" step="1" [value]="query().dueWithin ?? ''" (change)="setDueWithin($any($event.target).value)" data-testid="filter-due-within" /></label>
+      <label class="date"><span>{{ 'tasks.filters.completedFrom' | t }}</span><input type="date" [value]="query().completedFrom ?? ''" (change)="setFilter('completedFrom', $any($event.target).value || undefined)" data-testid="filter-completed-from" /></label>
+      <label class="date"><span>{{ 'tasks.filters.completedTo' | t }}</span><input type="date" [value]="query().completedTo ?? ''" (change)="setFilter('completedTo', $any($event.target).value || undefined)" data-testid="filter-completed-to" /></label>
+      <label class="check"><input type="checkbox" [checked]="!!query().overdue" (change)="setFilter('overdue', $any($event.target).checked || undefined)" data-testid="filter-overdue" />{{ 'tasks.filters.overdue' | t }}</label>
+      <label class="check"><input type="checkbox" [checked]="!!query().unassigned" (change)="setFilter('unassigned', $any($event.target).checked || undefined)" data-testid="filter-unassigned" />{{ 'tasks.filters.unassigned' | t }}</label>
       <label class="check"><input type="checkbox" [checked]="!!query().noDueDate" (change)="setFilter('noDueDate', $any($event.target).checked || undefined)" />{{ 'tasks.filters.noDueDate' | t }}</label>
       <label class="check"><input type="checkbox" [checked]="!!query().archived" (change)="setFilter('archived', $any($event.target).checked || undefined)" data-testid="filter-archived" />{{ 'tasks.filters.archived' | t }}</label>
       @if (filters()) { <button mat-button type="button" (click)="clearFilters()">{{ 'tasks.filters.clear' | t }}</button> }

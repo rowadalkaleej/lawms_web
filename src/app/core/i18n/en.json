@@ -1716,6 +1716,12 @@
       "dueFrom": "Due from",
       "dueTo": "Due to",
       "noDueDate": "Only without a due date",
+      "category": "Work item category",
+      "overdue": "Overdue only",
+      "unassigned": "Only not assigned",
+      "dueWithin": "Due within (days)",
+      "completedFrom": "Completed from",
+      "completedTo": "Completed to",
       "archived": "Show archived"
     },
     "fields": {

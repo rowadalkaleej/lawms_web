@@ -1716,6 +1716,12 @@
       "dueFrom": "الاستحقاق من",
       "dueTo": "الاستحقاق إلى",
       "noDueDate": "بلا تاريخ استحقاق فقط",
+      "category": "تصنيف العمل",
+      "overdue": "المتأخرة فقط",
+      "unassigned": "غير المسندة فقط",
+      "dueWithin": "تستحق خلال (أيام)",
+      "completedFrom": "الإنجاز من",
+      "completedTo": "الإنجاز إلى",
       "archived": "إظهار المؤرشفة"
     },
     "fields": {
