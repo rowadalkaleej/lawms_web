@@ -5,7 +5,7 @@ const counts = (c: Partial<InboxCounts>): InboxCounts => ({ pending: 0, informat
 
 describe('inbox query', () => {
   it('reads defaults and drops unknown values', () => {
-    const q = inboxQueryFromParams({ tab: 'nope', purpose: 'action,review', kind: 'document', sort: 'x', page: '-1', pageSize: '7' });
+    const q = inboxQueryFromParams({ tab: 'nope', purpose: 'action,review', kind: 'invoice', sort: 'x', page: '-1', pageSize: '7' });
     expect(q).toMatchObject({ tab: 'pending', tabGiven: false, purpose: ['action'], kind: undefined, sort: undefined, page: 1, pageSize: 25 });
   });
 
@@ -19,7 +19,7 @@ describe('inbox query', () => {
   });
 
   it('keeps every kind of record that can be routed', () => {
-    for (const kind of ['work_item', 'task', 'report', 'correspondence']) expect(inboxQueryFromParams({ kind }).kind).toBe(kind);
+    for (const kind of ['work_item', 'task', 'report', 'correspondence', 'document']) expect(inboxQueryFromParams({ kind }).kind).toBe(kind);
   });
 
   it('shows counts only on the tabs that have one', () => {

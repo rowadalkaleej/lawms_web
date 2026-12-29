@@ -128,12 +128,28 @@ export class InboxPageComponent {
     this.panel.open({ component: RoutingDetailComponent, inputs: { reference, inPanel: true }, title: 'inbox.detail.panelTitle', fullPageUrl: ['/inbox', reference] });
   }
 
-  /** The record link opens the work item / task page instead of the routing. */
-  protected openRecord(e: MouseEvent, link: string): void {
+  /** The record link opens the page of the record instead of the routing; for a document sent to read, that is reading it. */
+  protected openRecord(e: MouseEvent, link: string, row?: InboxRow): void {
     e.preventDefault();
     e.stopPropagation();
     const safe = safeLink(link);
-    if (safe) void this.router.navigateByUrl(safe);
+    if (!safe) return;
+    void this.router.navigateByUrl(safe);
+    if (row && this.readWithDocument(row)) void this.read(row);
+  }
+
+  /** `mark_read` is offered to the recipient of an unread information routing only. */
+  private readWithDocument(r: InboxRow): boolean {
+    return r.subject.kind === 'document' && !r.requiresAck && r.allowedActions.includes('mark_read');
+  }
+
+  /** Loading a routing is what marks it as read on the server (Q18), the same as opening its row. */
+  private async read(r: InboxRow): Promise<void> {
+    try {
+      await firstValueFrom(this.api.get(r.reference));
+      void this.countsService.refresh();
+      this.countsService.changed$.next();
+    } catch { /* the document is open; the send stays unread in the inbox */ }
   }
 
   protected openReview(a: PendingAction): void {

@@ -36,6 +36,9 @@ import {
   PersonMode, ReportDecideComponent, ReportDeleteDialogComponent, ReportEditDialogComponent, ReportFollowUpDialogComponent, ReportIssueDialogComponent,
   ReportLevelDialogComponent, ReportPersonDialogComponent, ReportSubmitDialogComponent,
 } from '../dialogs/report-dialogs';
+import { AuthStore } from '../../../core/auth/auth.store';
+import { P } from '../../../core/auth/permissions';
+import { RecordDocumentsComponent } from '../../documents/record/record-documents.component';
 import { REPORT_CHIPS } from '../shared/report-chips';
 
 /** One big button, in this order of preference; the rest sit next to it or in "More". `decide` has its own bar. */
@@ -69,7 +72,7 @@ export interface SectionState { body: string; version: number; state: 'saved' | 
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     NgTemplateOutlet, FormsModule, CdkDropList, CdkDrag, CdkDragHandle, MatButtonModule, MatMenuModule, RouterLink, TranslatePipe, IconComponent,
-    ...CHIPS, ...REPORT_CHIPS, MarkdownViewComponent, MarkdownEditorComponent, CommentsComponent, AttachmentsComponent,
+    ...CHIPS, ...REPORT_CHIPS, MarkdownViewComponent, MarkdownEditorComponent, CommentsComponent, AttachmentsComponent, RecordDocumentsComponent,
   ],
   templateUrl: './report-detail.component.html',
   styleUrls: ['./report-detail.component.scss', './report-detail.editors.scss'],
@@ -122,6 +125,9 @@ export class ReportDetailComponent {
   protected readonly textSections = computed(() => (this.report()?.sections ?? []).filter((s) => s.kind === 'text'));
   protected readonly hasRecsSection = computed(() => (this.report()?.sections ?? []).some((s) => s.kind === 'recommendations'));
   protected readonly unsaved = computed(() => Object.values(this.sections()).some((s) => s.state === 'dirty' || s.state === 'saving') || this.recsDirty());
+  /** Feature 11: the API offers `add_document` on an open report to people who may add documents. */
+  protected readonly canReadDocuments = inject(AuthStore).has(P.documents.read);
+  protected readonly documentRecord = computed(() => { const r = this.report(); return r && this.allowed().has('add_document') ? { kind: 'report' as const, reference: r.reference } : null; });
   private readonly timers = new Map<string, ReturnType<typeof setTimeout>>();
 
   constructor() {

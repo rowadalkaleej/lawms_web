@@ -5,7 +5,7 @@ import { LanguageService } from '../../../core/i18n/language.service';
 import { TranslatePipe } from '../../../core/i18n/translate.pipe';
 import { IconComponent } from '../../../core/ui/icon.component';
 import { IconName } from '../../../core/ui/icons';
-import { formatDate, formatRelative } from '../../../core/util/format';
+import { formatDate, formatRelative, isolateLtr } from '../../../core/util/format';
 import { UserReference } from '../../admin/admin.models';
 import { ActivityItem } from '../../work-items/data/work-item.models';
 import { personName } from '../../work-items/shared/chips';
@@ -17,7 +17,7 @@ const ICONS: Record<string, IconName> = {
   review_withdrawn: 'undo', deadline_changed: 'calendar', checklist_changed: 'checks', participants_changed: 'users', subtask_added: 'plus',
   update_posted: 'message', effort_changed: 'clock', series_changed: 'refresh', cancelled_by_item: 'ban', attachment_added: 'paperclip',
   attachment_renamed: 'edit', attachment_removed: 'trash', attachment_restored: 'undo', archived: 'archive', unarchived: 'archive',
-  added_to_item_as_member: 'user',
+  added_to_item_as_member: 'user', document_added: 'folder',
 };
 
 /** A task's history, newest first (09 §8). */
@@ -88,6 +88,7 @@ export class TaskActivityComponent {
     if (kind === 'update_posted' && typeof d['kind'] === 'string') params['kind'] = this.language.t(`workItems.updateKind.${d['kind']}`);
     if (kind === 'series_changed' && d['stopped']) kind = 'series_stopped';
     if (kind === 'subtask_added' && typeof d['reference'] === 'string') params['ref'] = d['reference'];
+    if (kind === 'document_added') params['reference'] = isolateLtr(String(d['reference'] ?? ''));
     if (typeof d['name'] === 'string') params['name'] = d['name'];
     if (Array.isArray(d['files'])) params['name'] = (d['files'] as { name: string }[]).map((f) => f.name).join('، ');
     const key = `tasks.activity.${kind}`;

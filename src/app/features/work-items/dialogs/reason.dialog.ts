@@ -18,6 +18,8 @@ export interface ReasonDialogData {
   required?: boolean;
   danger?: boolean;
   max?: number;
+  /** Shortest accepted text when it is required (3 when left out). */
+  min?: number;
   /** Does the call; an error stays in the dialog. */
   run: (text: string | null) => Promise<unknown>;
 }
@@ -40,7 +42,7 @@ export interface ReasonDialogData {
     </mat-dialog-content>
     <mat-dialog-actions align="end">
       <button mat-button type="button" mat-dialog-close>{{ 'common.cancel' | t }}</button>
-      <button mat-flat-button type="button" [class.danger]="data.danger" [disabled]="busy() || (data.required && text().trim().length < 3)" (click)="ok()" data-testid="reason-confirm">{{ data.confirm | t }}</button>
+      <button mat-flat-button type="button" [class.danger]="data.danger" [disabled]="busy() || (data.required && text().trim().length < (data.min ?? 3))" (click)="ok()" data-testid="reason-confirm">{{ data.confirm | t }}</button>
     </mat-dialog-actions>
   `,
   styles: `.body { margin: 0 0 12px; line-height: 1.7; } .danger { --mat-button-filled-container-color: var(--lawms-red-text); } mat-form-field { width: 100%; }`,

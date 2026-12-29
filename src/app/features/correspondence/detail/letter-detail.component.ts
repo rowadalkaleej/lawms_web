@@ -24,6 +24,7 @@ import { UserReference } from '../../admin/admin.models';
 import { ConfirmDialogComponent } from '../../admin/shared/confirm-dialog.component';
 import { RouteButtonComponent } from '../../inbox/record/record-routing.component';
 import { RoutingHistoryComponent } from '../../inbox/record/routing-history.component';
+import { RecordDocumentsComponent } from '../../documents/record/record-documents.component';
 import { AttachmentsComponent } from '../../work-items/detail/sections/attachments.component';
 import { ReasonDialogComponent, ReasonDialogData } from '../../work-items/dialogs/reason.dialog';
 import { CHIPS, personName } from '../../work-items/shared/chips';
@@ -56,7 +57,7 @@ const ICON: Partial<Record<LetterAction, IconName>> = {
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     NgTemplateOutlet, MatButtonModule, MatMenuModule, RouterLink, TranslatePipe, IconComponent, ...CHIPS, ...LETTER_CHIPS, AttachmentsComponent,
-    LetterActivityComponent, LetterPreviewComponent, RouteButtonComponent, RoutingHistoryComponent,
+    LetterActivityComponent, LetterPreviewComponent, RouteButtonComponent, RoutingHistoryComponent, RecordDocumentsComponent,
   ],
   templateUrl: './letter-detail.component.html',
   styleUrl: './letter-detail.component.scss',
@@ -75,6 +76,9 @@ export class LetterDetailComponent {
   private readonly crumb = inject(PageCrumb);
   private readonly notifications = inject(NotificationsStore);
   protected readonly canRoute = inject(AuthStore).has(P.inbox.read);
+  /** Feature 11: the API offers `add_document` on an open letter to people who may add documents. */
+  protected readonly canReadDocuments = inject(AuthStore).has(P.documents.read);
+  protected readonly documentRecord = computed(() => { const l = this.letter(); return l?.allowedActions.includes('add_document') ? { kind: 'correspondence' as const, reference: l.reference } : null; });
   protected readonly viewport = inject(Viewport);
   protected readonly language = inject(LanguageService);
 

@@ -146,8 +146,14 @@
       </section>
       <section class="box">
         <div class="sh"><h4>{{ 'workItems.files.title' | t }} ({{ counts().files }})</h4><a [routerLink]="full()" [queryParams]="fullQuery('files')">{{ 'workItems.sections.showAll' | t }}</a></div>
-        <lawms-wi-attachments [itemId]="i.id" [compact]="true" />
+        <lawms-wi-attachments [itemId]="i.id" [compact]="true" [documentRecord]="documentRecord()" />
       </section>
+      @if (canReadDocuments) {
+        <section class="box" data-testid="wi-documents-section">
+          <div class="sh"><h4>{{ 'documents.title' | t }}</h4><a [routerLink]="full()" [queryParams]="fullQuery('documents')">{{ 'workItems.sections.showAll' | t }}</a></div>
+          <lawms-record-documents kind="work_item" [recordId]="i.id" [reference]="i.reference" [canAdd]="canAddDocument()" [reloadKey]="reloadKey()" />
+        </section>
+      }
       @if (canRoute) {
         <section class="box" data-testid="wi-routings-section">
           <div class="sh"><h4>{{ 'inbox.history.title' | t }}</h4><a [routerLink]="full()" [queryParams]="fullQuery('routings')">{{ 'workItems.sections.showAll' | t }}</a></div>
@@ -200,7 +206,8 @@
           @case ('correspondence') { <lawms-record-letters kind="work_item" [recordId]="i.id" [reference]="i.reference" [canAdd]="canAddLetter()" [reloadKey]="reloadKey()" /> }
           @case ('updates') { <lawms-wi-updates [itemId]="i.id" [canPost]="allowed().has('post_update')" [reloadKey]="reloadKey()" (posted)="updatePosted()" /> }
           @case ('comments') { <lawms-wi-comments [itemId]="i.id" [canComment]="allowed().has('comment')" /> }
-          @case ('files') { <lawms-wi-attachments [itemId]="i.id" (changed)="filesChanged($event)" /> }
+          @case ('files') { <lawms-wi-attachments [itemId]="i.id" [documentRecord]="documentRecord()" (changed)="filesChanged($event)" /> }
+          @case ('documents') { <lawms-record-documents kind="work_item" [recordId]="i.id" [reference]="i.reference" [canAdd]="canAddDocument()" [reloadKey]="reloadKey()" /> }
           @case ('people') {
             <div class="sh"><span class="muted">{{ 'workItems.access.who.' + i.confidentiality | t: { count: people().length } }}</span>
               @if (allowed().has('manage_people') || allowed().has('change_confidentiality')) { <button mat-stroked-button type="button" (click)="run('manage_people')" data-testid="manage-people"><lawms-icon name="users" [size]="16" class="gap" />{{ 'workItems.people.manage' | t }}</button> }</div>

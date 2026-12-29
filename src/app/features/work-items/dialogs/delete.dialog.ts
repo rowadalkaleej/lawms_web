@@ -37,6 +37,7 @@ export interface DeleteDialogData {
         <ul>
           <li>{{ 'workItems.delete.peopleUpdatesComments' | t: { people: data.counts.people, updates: data.counts.updates, comments: data.counts.comments } }}</li>
           <li>{{ 'workItems.delete.files' | t: { count: data.counts.files, size: size() } }}</li>
+          @if (data.item.archive?.documents; as n) { <li data-testid="delete-documents">{{ 'documents.goWith' | t: { n } }}</li> }
           <li>{{ 'workItems.delete.history' | t }}</li>
         </ul>
         <small>{{ 'workItems.delete.tombstone' | t }}</small>

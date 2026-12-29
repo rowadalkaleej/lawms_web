@@ -16,12 +16,12 @@ import { UserReference } from '../admin/admin.models';
 import { PersonOption } from '../work-items/data/work-item.models';
 import { personName } from '../work-items/shared/chips';
 
-export type HandoverKind = 'work_item' | 'report' | 'correspondence';
-/** A restricted record whose owner, author or responsible person left. The API never sends its title. */
+export type HandoverKind = 'work_item' | 'report' | 'correspondence' | 'document';
+/** A restricted record whose owner, author or responsible person left, or a document that nobody assigned can open. The API never sends its title. */
 export interface HandoverRow { kind: HandoverKind; reference: string; leftBy: UserReference | null; }
 
-/** Who can take over each kind (the server checks it again). */
-const NEEDS: Record<HandoverKind, string> = { work_item: 'work_items.read', report: 'reports.create', correspondence: 'correspondence.create' };
+/** Who can take over each kind (the server checks it again). Being named is enough to read a document, so any active person can. */
+const NEEDS: Record<HandoverKind, string | null> = { work_item: 'work_items.read', report: 'reports.create', correspondence: 'correspondence.create', document: null };
 
 /** New owner and reason, for a record that the caller can't open. */
 @Component({

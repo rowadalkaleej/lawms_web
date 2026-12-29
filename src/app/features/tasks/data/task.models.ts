@@ -11,7 +11,7 @@ export type TaskSort = 'due' | '-due' | 'priority' | '-updated' | 'reference';
 export type TaskAction =
   | 'edit' | 'start' | 'complete' | 'submit_review' | 'withdraw_review' | 'approve' | 'request_changes' | 'hold' | 'resume' | 'reopen'
   | 'cancel' | 'reassign' | 'change_reviewer' | 'change_deadline' | 'checklist_tick' | 'checklist_edit' | 'checklist_add' | 'participants'
-  | 'add_subtask' | 'post_update' | 'comment' | 'effort' | 'series' | 'stop_series' | 'release' | 'attach' | 'archive' | 'unarchive' | 'delete';
+  | 'add_subtask' | 'post_update' | 'comment' | 'effort' | 'series' | 'stop_series' | 'release' | 'attach' | 'archive' | 'unarchive' | 'delete' | 'add_document';
 
 export const SCOPES: readonly TaskScope[] = ['mine', 'created', 'review', 'my_items', 'participating', 'overdue', 'unassigned', 'scheduled', 'all'];
 /** Scopes that need a permission the caller may lack (the counts answer null for them). */
@@ -35,7 +35,11 @@ export interface TaskListItem {
   checklist: ChecklistProgress; recurring: boolean; releaseAt: string | null; isArchived: boolean; version: number;
 }
 
-export interface TaskArchiveInfo { archivedAt: string; archivedBy: UserReference | null; reason: string | null; deleteAvailableFrom: string; }
+export interface TaskArchiveInfo {
+  archivedAt: string; archivedBy: UserReference | null; reason: string | null; deleteAvailableFrom: string;
+  /** Feature 11: documents that go with the task when it is deleted. */
+  documents?: number;
+}
 
 /** Feature 09: the report recommendation a follow-up task came from. */
 export interface TaskSourceReport { id: string; reference: string; title: string; recommendationNumber: number | null; }

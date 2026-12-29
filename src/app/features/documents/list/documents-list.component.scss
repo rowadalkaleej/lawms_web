@@ -1,0 +1,58 @@
+:host { display: flex; flex-direction: column; gap: 18px; }
+.gap { margin-inline-end: 6px; }
+.list-card { padding: 8px 20px 12px; min-width: 0; }
+.list-card.over { outline: 3px dashed var(--lawms-navy); outline-offset: -6px; background: #f6f9fe; }
+
+.tabs { display: flex; gap: 4px; overflow-x: auto; border-bottom: 1px solid var(--lawms-line); scrollbar-width: none; }
+.tab { all: unset; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; padding: 14px 12px 12px; font-size: 15px; color: var(--lawms-muted); white-space: nowrap; border-bottom: 3px solid transparent; }
+.tab.on { color: var(--lawms-navy); font-weight: 700; border-bottom-color: var(--lawms-orange); }
+.tab:focus-visible { outline: 3px solid var(--lawms-sky); }
+.tab .n { background: var(--lawms-tint); color: var(--lawms-navy); border-radius: 999px; padding: 0 8px; font-size: 12px; font-weight: 600; }
+.tab.on .n { background: var(--lawms-navy); color: #fff; }
+
+.toolbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding: 14px 0 10px; }
+.cat { flex: 0 1 200px; width: auto; }
+.search { flex: 1 1 260px; display: flex; align-items: center; gap: 8px; height: 44px; padding: 0 14px; border: 1px solid #c9d3e3; border-radius: 14px; background: #fff; color: var(--lawms-muted); }
+.search input { flex: 1; border: 0; outline: 0; font: inherit; font-size: 15px; background: transparent; color: var(--lawms-ink); min-width: 0; }
+.search:focus-within { outline: 3px solid var(--lawms-sky); }
+.fbtn { all: unset; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; height: 40px; padding: 0 14px; border-radius: 999px; border: 1px solid #c9d3e3; font-size: 14px; color: var(--lawms-navy); background: #fff; }
+.fbtn.on { background: var(--lawms-tint); border-color: var(--lawms-navy); }
+.fbtn .n { background: var(--lawms-navy); color: #fff; border-radius: 999px; padding: 0 7px; font-size: 12px; }
+.fbtn:focus-visible { outline: 3px solid var(--lawms-sky); }
+
+.filters { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 10px; align-items: center; padding: 4px 0 12px; }
+.date { display: flex; flex-direction: column; gap: 4px; font-size: 13px; color: var(--lawms-muted); }
+.date input { height: 40px; border: 1px solid #c9d3e3; border-radius: 10px; padding: 0 10px; font: inherit; color: var(--lawms-ink); }
+.check { display: inline-flex; align-items: center; gap: 8px; font-size: 14px; }
+.pad { margin: 8px 0; }
+
+.scroll { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font-size: 14.5px; }
+th { text-align: start; font-weight: 500; font-size: 13.5px; color: var(--lawms-muted); padding: 10px 12px; border-bottom: 1px solid var(--lawms-line); white-space: nowrap; }
+td { padding: 12px; border-bottom: 1px solid var(--lawms-line); vertical-align: middle; }
+tr.selected td { background: #f6f9fe; }
+.ref { color: var(--lawms-muted); white-space: nowrap; font-size: 13.5px; }
+.ttl-cell { min-width: 220px; }
+.ttl { color: var(--lawms-ink); font-weight: 600; text-decoration: none; overflow-wrap: anywhere; }
+.ttl:hover { color: var(--lawms-navy); text-decoration: underline; }
+.sub { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-top: 4px; }
+.muted { color: var(--lawms-muted); }
+.small { font-size: 13px; white-space: nowrap; }
+.empty { text-align: center; color: var(--lawms-muted); padding: 36px 12px; list-style: none; }
+.empty strong { display: block; color: var(--lawms-ink); margin-bottom: 6px; }
+.empty .why { display: block; max-width: 620px; margin: 0 auto 4px; line-height: 1.8; }
+
+.cards { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+.rcard { display: flex; flex-direction: column; gap: 8px; padding: 14px 16px; border: 1px solid var(--lawms-line); border-radius: 18px; color: var(--lawms-ink); text-decoration: none; background: #fff; }
+.rcard:focus-visible { outline: 3px solid var(--lawms-sky); }
+.rcard .top, .rcard .meta { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.rcard .ttl { font-size: 15.5px; }
+.rcard .meta { font-size: 13.5px; }
+.fab { position: fixed; inset-inline-end: 18px; bottom: calc(84px + env(safe-area-inset-bottom)); z-index: 5; }
+/* Foldables and small tablets: the linked record and the person are on the document. */
+@media (max-width: 1100px) { .c-link, .c-person { display: none; } th, td { padding-inline: 8px; } }
+@media (max-width: 700px) {
+  .list-card { padding: 4px 12px 8px; }
+  .lawms-page-head h1 { font-size: 24px; }
+  .cat { flex: 1 1 100%; }
+}

@@ -21,7 +21,7 @@ export const LETTER_SORTS: readonly LetterSort[] = ['due', 'reference', 'updated
 /** Keys of `allowedActions` (Domain CorrespondenceActions). The UI shows a button only when the server allows it. */
 export type LetterAction =
   | 'edit' | 'change_deadline' | 'start' | 'reply' | 'close' | 'reopen' | 'submit' | 'decide' | 'recall' | 'mark_sent' | 'cancel'
-  | 'change_responsible' | 'link' | 'forward' | 'attach' | 'manage_files' | 'create_follow_up' | 'archive' | 'unarchive';
+  | 'change_responsible' | 'link' | 'forward' | 'attach' | 'manage_files' | 'create_follow_up' | 'archive' | 'unarchive' | 'add_document';
 
 export interface LetterMeta {
   types: LabeledOption[]; directions: LabeledOption[]; statuses: LabeledOption[]; today: string; defaultReplyDate: string;

@@ -791,6 +791,43 @@
       "NotYourself": "Choose someone else. You can't hand a record over to yourself.",
       "ReasonRequired": "Give a reason (3 to 1,000 characters).",
       "NewOwnerInvalid": "Choose an active person who can own this kind of record. On a restricted work item, choose someone already on it."
+    },
+    "Document": {
+      "NotFound": "This document doesn't exist or you don't have access to it.",
+      "NotAllowed": "You can't do this on this document.",
+      "Concurrency": "Someone else changed this document. Reload and try again.",
+      "Archived": "This document is archived and read-only. Restore it first.",
+      "NotArchived": "This document is not archived.",
+      "RecordArchived": "The record of this document is archived, so the document is read-only.",
+      "VersionOutdated": "Someone added a version in the meantime. Look at it before you add yours.",
+      "SameFile": "This file is identical to the current version.",
+      "VersionLimit": "This document has the most versions allowed.",
+      "VersionWithdrawn": "This version was withdrawn.",
+      "VersionApproved": "This version is marked as approved. Remove the mark first.",
+      "OwnVersion": "You can't approve a version you uploaded.",
+      "FileRequired": "Choose one file.",
+      "CategoryInvalid": "Choose an active category.",
+      "LinkInvalid": "Choose one work item, task, report or letter that exists and that you have access to.",
+      "RecordNotOpen": "Documents can only be added to an open record.",
+      "AlreadyLinked": "This document is already linked to a record, and that can't be changed.",
+      "LevelRequired": "Choose whether the document is internal or restricted.",
+      "LevelBelowRecord": "A document on a restricted record is always restricted.",
+      "PeopleRequired": "Choose who can open this restricted document, or confirm that it is only you.",
+      "PersonNotAllowed": "One of these people can't be added.",
+      "LastPerson": "At least one active person must keep access to this document.",
+      "ReasonRequired": "Give a reason (2 to 1,000 characters).",
+      "OnHold": "This document is under legal hold.",
+      "NotOnHold": "This document is not under legal hold.",
+      "ScanPending": "A version of this document is still being checked for viruses. Try again later.",
+      "ConfirmMismatch": "Type the document's reference exactly to confirm.",
+      "PasswordIncorrect": "The password is not correct.",
+      "DeleteTooEarly": "This document can't be deleted yet.",
+      "HasHiddenDocuments": "This record has restricted documents you can't open."
+    },
+    "DeleteBlockedBy": {
+      "held": "Documents under legal hold: {references}.",
+      "has_letters": "It has letters.",
+      "has_documents": "It has documents."
     }
   },
   "paginator": {
@@ -952,7 +989,8 @@
       "Configuration": "Configuration lists",
       "Audit": "Audit",
       "WorkItems": "Work items",
-      "Notifications": "Notifications"
+      "Notifications": "Notifications",
+      "Documents": "Documents"
     },
     "detail": {
       "panelTitle": "Audit entry",
@@ -1055,7 +1093,8 @@
       "tasks": "Tasks and calendar",
       "inbox": "Inbox",
       "reports": "Reports",
-      "correspondence": "Correspondence"
+      "correspondence": "Correspondence",
+      "documents": "Documents"
     },
     "priority": {
       "urgent": "Urgent",
@@ -1204,7 +1243,8 @@
       "history": "History",
       "tasks": "Tasks",
       "routings": "Routings",
-      "correspondence": "Correspondence"
+      "correspondence": "Correspondence",
+      "documents": "Documents"
     },
     "empty": {
       "active": "No active work items.",
@@ -1386,7 +1426,8 @@
       "add": "Add people",
       "manage": "Manage",
       "members": "Members",
-      "viewers": "Viewers (read only)"
+      "viewers": "Viewers (read only)",
+      "cantBeAdded": "Can't be added"
     },
     "access": {
       "title": "Who can see this item?",
@@ -1493,7 +1534,8 @@
         "attachment_restored": "{actor} restored the file {names}",
         "archived": "{actor} archived the item",
         "unarchived": "{actor} restored the item from the archive",
-        "tasks_cancelled": "{actor}'s closing cancelled the open tasks {names}"
+        "tasks_cancelled": "{actor}'s closing cancelled the open tasks {names}",
+        "document_added": "{actor} added the document {reference}"
       }
     },
     "files": {
@@ -1568,7 +1610,10 @@
     "panelTitle": "Deleted record",
     "noTitle": "Title hidden",
     "kind": {
-      "work_item": "Work item"
+      "work_item": "Work item",
+      "task": "Task",
+      "report": "Report",
+      "document": "Document"
     },
     "created": "Created",
     "archived": "Archived",
@@ -1579,7 +1624,9 @@
     "counts": "{people} people, {updates} updates, {comments} comments, {files} files ({size})",
     "files": "Stored files",
     "purged": "Erased from disk on {date}",
-    "purgePending": "Waiting to be erased from disk"
+    "purgePending": "Waiting to be erased from disk",
+    "documentCounts": "Versions: {versions} ({size}), named people: {people}",
+    "deletedWith": "Deleted with"
   },
   "tasks": {
     "title": "Tasks",
@@ -1747,7 +1794,8 @@
       "routings": "Routings",
       "time": "Time",
       "evaluation": "Evaluation",
-      "correspondence": "Correspondence"
+      "correspondence": "Correspondence",
+      "documents": "Documents"
     },
     "sections": {
       "subtasks": "Subtasks",
@@ -1910,7 +1958,8 @@
       "attachment_restored": "{actor} restored the file {name}",
       "archived": "{actor} archived the task",
       "unarchived": "{actor} restored the task from the archive",
-      "added_to_item_as_member": "{actor} was added to the work item"
+      "added_to_item_as_member": "{actor} was added to the work item",
+      "document_added": "{actor} added the document {reference}"
     },
     "dialog": {
       "edit": {
@@ -2162,7 +2211,8 @@
       "work_item": "Work item",
       "task": "Task",
       "report": "Report",
-      "correspondence": "Letter"
+      "correspondence": "Letter",
+      "document": "Document"
     },
     "empty": {
       "pending": "Nothing is waiting for your action.",
@@ -2212,7 +2262,8 @@
     "access": {
       "ok": "Has access",
       "will_be_added": "Will get access",
-      "refused": "Can't receive"
+      "refused": "Can't receive",
+      "document_will_be_added": "Will be able to open this document"
     },
     "refusal": {
       "not_found": "not found",
@@ -2221,7 +2272,8 @@
       "self": "that is you",
       "no_record_access": "can't open this record and you can't add them",
       "cannot_add": "can't be added to this record",
-      "already_responsible": "already responsible for this record"
+      "already_responsible": "already responsible for this record",
+      "cannot_open_document": "can't open this document and you can't add them"
     },
     "warnings": {
       "away": "{name} is not available now.",
@@ -2245,7 +2297,9 @@
       "removeRefused": "Remove the people who can't receive it.",
       "confirmAdd": "Confirm giving them access, or remove them.",
       "addAsMembers": "Give access to this record to: {names}",
-      "requiresAck": "Ask them to acknowledge receipt"
+      "requiresAck": "Ask them to acknowledge receipt",
+      "titleDocument": "Send this document",
+      "addAsReaders": "Will be able to open this document: {names}"
     },
     "delegation": {
       "to": "Delegated to {name}",
@@ -3224,7 +3278,8 @@
       "routing_completed": "{actor} completed the routing {reference}",
       "routing_returned": "{actor} returned the routing {reference}",
       "routing_cancelled": "The routing {reference} was cancelled",
-      "attachment_renamed": "{actor} renamed a file: {names}"
+      "attachment_renamed": "{actor} renamed a file: {names}",
+      "document_added": "{actor} added the document {reference}"
     },
     "accessEnded": "You are no longer assigned to {reference}, so it has closed."
   },
@@ -3240,7 +3295,259 @@
     "kind": {
       "work_item": "Work item",
       "report": "Report",
-      "correspondence": "Letter"
+      "correspondence": "Letter",
+      "document": "Document"
     }
+  },
+  "documents": {
+    "title": "Documents",
+    "subtitle": "Signed agreements, forms, evidence and memorandums, with every version.",
+    "new": "Add document",
+    "panelTitle": "Document",
+    "openFull": "Open page",
+    "searchPlaceholder": "Search by reference, title, description or file name",
+    "onHold": "Legal hold",
+    "archived": "Archived",
+    "approved": "Approved",
+    "approvedVersion": "Approved: version {n}",
+    "approvedByDefault": "Approved by default",
+    "approvedBy": "Approved by {name} on {date}",
+    "versionN": "Version {n}",
+    "versions": "Versions",
+    "current": "Current",
+    "noCurrent": "No current file",
+    "noCurrentHint": "Every version was withdrawn. Add a new version.",
+    "withdrawn": "Withdrawn",
+    "withdrawnBy": "Withdrawn by {name} on {date}",
+    "scanPending": "Being checked for viruses",
+    "infected": "Found infected and deleted",
+    "history": "History",
+    "noDescription": "No description.",
+    "noLink": "Not linked to a record",
+    "linkHidden": "Linked to a record you can't open",
+    "pickRecord": "Choose a record from the list, or clear this field.",
+    "accessEnded": "You can no longer open {reference}, so it has closed.",
+    "holdBanner": "Legal hold: this document can't be deleted.",
+    "holdBy": "Placed on {date} by {name}",
+    "archivedBanner": "This document is archived and read-only.",
+    "recordArchivedBanner": "Its record is archived, so this document is read-only.",
+    "tabs": {
+      "all": "All",
+      "mine": "Added by me"
+    },
+    "linkKind": {
+      "none": "Nothing",
+      "work_item": "Work item",
+      "task": "Task",
+      "report": "Report",
+      "correspondence": "Letter"
+    },
+    "fields": {
+      "reference": "Reference",
+      "title": "Title",
+      "category": "Category",
+      "description": "Description",
+      "link": "Linked to",
+      "linkKind": "Kind of record",
+      "linkSearch": "Link to: reference or title",
+      "note": "Version note: what changed",
+      "confidentiality": "Who can open it",
+      "version": "Version",
+      "updated": "Updated",
+      "by": "By",
+      "added": "Added on",
+      "addedBy": "Added by"
+    },
+    "levelHelp": {
+      "internal": "Everyone who reads documents. On a record, they must be able to open the record too.",
+      "restricted": "Only the people you choose and the department manager."
+    },
+    "filters": {
+      "title": "Filters",
+      "sort": "Sort by",
+      "from": "Last version from",
+      "to": "to",
+      "approved": "With an approved version",
+      "archived": "Archived only",
+      "clear": "Clear filters"
+    },
+    "sort": {
+      "updated": "Last change",
+      "title": "Title",
+      "reference": "Reference"
+    },
+    "empty": {
+      "all": "No documents yet.",
+      "mine": "You have not added a document yet.",
+      "why": "A document is a file the team must keep and find again: it has a reference number, a category and all its versions. Files attached to a work item, task, report or letter are working files and stay there.",
+      "how": "Add one with the button, or drop a file here."
+    },
+    "emptyFiltered": "No documents match your search or filters.",
+    "record": {
+      "empty": "No documents here yet.",
+      "failed": "The documents could not be loaded.",
+      "more": "Showing {n} of {total} documents."
+    },
+    "saveAs": "Save as document",
+    "goWith": "Documents that will be deleted with it: {n}",
+    "file": {
+      "drop": "Drop the file here",
+      "choose": "or choose a file",
+      "change": "Change file",
+      "limits": "One file, up to {size}",
+      "uploading": "Uploading… {n}%",
+      "oneOnly": "Add one file at a time."
+    },
+    "audience": {
+      "title": "Who is it for?",
+      "record": "The people on {reference}",
+      "recordHidden": "The people on its record",
+      "named": "Named people only",
+      "people": "People who can open it",
+      "alsoPeople": "Other people who can open it",
+      "youToo": "You are always included.",
+      "onlyMe": "Only me (and the department manager)"
+    },
+    "who": {
+      "title": "Will be able to open it:",
+      "everyone": "Everyone who reads documents",
+      "everyoneOnRecord": "Everyone who reads documents and can open {reference}",
+      "everyoneOnHiddenRecord": "Everyone who reads documents and can open its record",
+      "record": "Only the people on {reference} ({n})",
+      "recordPlus": "Only the people on {reference} ({n}), plus {more} named",
+      "recordUncounted": "Only the people on {reference}",
+      "recordHidden": "Only the people on its record and the named people",
+      "named": "Only {n} named people",
+      "namedOne": "Only 1 named person",
+      "onlyYou": "Only you",
+      "manager": ", and the department manager"
+    },
+    "people": {
+      "title": "Who can open this document",
+      "chip": "{n} people",
+      "chipOne": "1 person",
+      "chipRecord": "people on {reference}",
+      "chipHidden": "people on its record",
+      "addedIt": "Added the document",
+      "record": "and the people on {reference}",
+      "recordHidden": "and the people on its record",
+      "manager": "and the department manager"
+    },
+    "create": {
+      "title": "Add document",
+      "fromFileTitle": "Save a file as a document",
+      "copyOf": "A copy of the file",
+      "levelFixed": "The record is restricted, so the document is too.",
+      "save": "Add",
+      "done": "{reference} added."
+    },
+    "actions": {
+      "add_version": "New version",
+      "edit": "Edit details",
+      "link": "Link to a record",
+      "change_people": "Change people",
+      "make_restricted": "Make restricted",
+      "make_internal": "Make internal",
+      "place_hold": "Place legal hold",
+      "release_hold": "Release legal hold",
+      "archive": "Archive",
+      "unarchive": "Restore from archive",
+      "delete": "Delete"
+    },
+    "versionActions": {
+      "preview": "Preview version {n}",
+      "download": "Download version {n}",
+      "approve": "Mark as approved",
+      "unapprove": "Remove approval",
+      "withdraw": "Withdraw"
+    },
+    "dialog": {
+      "add_version": {
+        "title": "New version",
+        "next": "This becomes version {n}. Earlier versions are kept.",
+        "confirm": "Add version {n}",
+        "outdated": "{name} added version {n} in the meantime.",
+        "outdatedUnnamed": "Someone added version {n} in the meantime.",
+        "outdatedHint": "Your file is still here. Look at the new version, then send yours again if it is still needed.",
+        "look": "Look at version {n}"
+      },
+      "edit": {
+        "title": "Edit details"
+      },
+      "link": {
+        "title": "Link to a record",
+        "body": "A document is linked once, to one open record. The link can't be changed later.",
+        "restricts": "This record is restricted, so the document becomes restricted. People who are not assigned to it can no longer open it.",
+        "staysRestricted": "The document stays restricted to the people who can open it now."
+      },
+      "change_people": {
+        "title": "Change people",
+        "body": "A person you remove loses access at once. People you add get a notice.",
+        "internalBody": "The document is not limited to these people. Someone you add can open it even when they could not before.",
+        "reason": "Why remove the person who added the document?"
+      },
+      "change_level": {
+        "raise": "Only the people you choose and the department manager will be able to open it.",
+        "lower": "More people will be able to open it. Say why; the reason is kept in the history."
+      },
+      "unapprove": {
+        "title": "Remove approval",
+        "body": "The version is no longer marked as approved. The reason is kept in the history.",
+        "confirm": "Remove approval"
+      },
+      "withdraw": {
+        "title": "Withdraw version",
+        "body": "Readers still see that it was withdrawn, by whom and why, but can't open it. This can't be undone: upload the file again if needed.",
+        "confirm": "Withdraw"
+      },
+      "place_hold": {
+        "title": "Place legal hold",
+        "body": "Nobody can delete this document or its record while it is held. New versions, edits and archiving still work. The hold does not cover the files attached to the record or its other documents.",
+        "confirm": "Place hold"
+      },
+      "release_hold": {
+        "title": "Release legal hold",
+        "body": "The normal delete rules apply again.",
+        "confirm": "Release hold"
+      },
+      "archive": {
+        "title": "Archive document",
+        "body": "The document becomes read-only and leaves the list. It stays on its record's page.",
+        "confirm": "Archive"
+      },
+      "unarchive": {
+        "title": "Restore document",
+        "body": "The document shows in the list again and can be changed.",
+        "confirm": "Restore"
+      },
+      "delete": {
+        "title": "Delete document for good",
+        "body": "Every version is destroyed ({versions}, {size}), with the history and the list of people. This can't be undone. A short record of the deletion is kept for the audit.",
+        "held": "Under legal hold since {date} ({name}): {reason}. It can't be deleted until the hold is released.",
+        "from": "It can be deleted from {date}.",
+        "confirm": "Delete for good",
+        "done": "{reference} deleted."
+      }
+    },
+    "activity": {
+      "added": "{actor} added the document",
+      "details_changed": "{actor} edited the details",
+      "version_added": "{actor} added version {n}",
+      "version_withdrawn": "{actor} withdrew version {n}",
+      "approved": "{actor} approved version {n}",
+      "approved_by_default": "Version {n} by {actor} · approved by default",
+      "approval_removed": "{actor} removed the approval of version {n}",
+      "linked": "{actor} linked it to a record: {kind}",
+      "hold_placed": "{actor} placed a legal hold",
+      "hold_released": "{actor} released the legal hold",
+      "people_changed": "{actor} changed who can open it",
+      "people_added": "Added: {names}",
+      "people_removed": "Removed: {names}",
+      "level_changed": "{actor} changed the level to {to}",
+      "sent": "{actor} sent it",
+      "archived": "{actor} archived it",
+      "unarchived": "{actor} restored it from the archive"
+    },
+    "sentTo": "Sent to"
   }
 }

@@ -3,7 +3,7 @@ import { authGuard, guestGuard, passwordChangeGuard, permissionGuard } from './c
 import { P } from './core/auth/permissions';
 import { NAV } from './layout/nav';
 
-const BUILT = new Set(['/work-items', '/admin/deleted-records', '/overview', '/admin/users', '/admin/roles', '/admin/job-titles', '/admin/configuration', '/admin/audit', '/audit/supervised', '/admin/notifications', '/tasks', '/inbox', '/dashboard', '/workload', '/performance', '/reports', '/admin/templates', '/correspondence', '/handovers']);
+const BUILT = new Set(['/work-items', '/admin/deleted-records', '/overview', '/admin/users', '/admin/roles', '/admin/job-titles', '/admin/configuration', '/admin/audit', '/audit/supervised', '/admin/notifications', '/tasks', '/inbox', '/dashboard', '/workload', '/performance', '/reports', '/admin/templates', '/correspondence', '/documents', '/handovers']);
 
 /** Screens of later features: same route and permission as the menu, showing a "coming soon" page (06-frontend §5). */
 const placeholders: Route[] = NAV.flatMap((g) => g.items)
@@ -62,7 +62,7 @@ export const routes: Routes = [
       },
       {
         path: 'handovers', canMatch: [permissionGuard],
-        data: { title: 'nav.handovers', anyPermissions: [P.workItems.transfer, P.correspondence.manage, P.reports.manage] },
+        data: { title: 'nav.handovers', anyPermissions: [P.workItems.transfer, P.correspondence.manage, P.reports.manage, P.documents.manage] },
         loadComponent: () => import('./features/handovers/handovers.component').then((m) => m.HandoversComponent),
       },
       { path: 'profile', data: { title: 'userMenu.account' }, loadComponent: () => import('./features/profile/profile.component').then((m) => m.ProfileComponent) },
@@ -169,6 +169,18 @@ export const routes: Routes = [
       {
         path: 'correspondence/:reference', data: { title: 'nav.correspondence' },
         loadComponent: () => import('./features/correspondence/detail/letter-detail.component').then((m) => m.LetterDetailComponent),
+      },
+      {
+        path: 'documents', pathMatch: 'full', canMatch: [permissionGuard], data: { title: 'nav.documents', permissions: [P.documents.read] },
+        loadComponent: () => import('./features/documents/list/documents-list.component').then((m) => m.DocumentsListComponent),
+      },
+      {
+        path: 'documents/new', canMatch: [permissionGuard], data: { title: 'documents.create.title', permissions: [P.documents.read, P.documents.create] },
+        loadComponent: () => import('./features/documents/create/add-document.component').then((m) => m.AddDocumentComponent),
+      },
+      {
+        path: 'documents/:reference', data: { title: 'nav.documents' },
+        loadComponent: () => import('./features/documents/detail/document-detail.component').then((m) => m.DocumentDetailComponent),
       },
       {
         path: 'admin/templates', canMatch: [permissionGuard], data: { title: 'nav.templates', permissions: [P.reportTemplates.manage] },

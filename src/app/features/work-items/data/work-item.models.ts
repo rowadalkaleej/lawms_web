@@ -21,7 +21,7 @@ export type WorkItemAction =
   | 'edit' | 'start' | 'hold' | 'resume' | 'close' | 'reopen' | 'cancel'
   | 'withdraw_closure' | 'approve_closure' | 'reject_closure'
   | 'transfer' | 'manage_people' | 'change_confidentiality' | 'post_update' | 'comment' | 'request_update'
-  | 'attach' | 'archive' | 'unarchive' | 'delete' | 'add_report' | 'add_correspondence';
+  | 'attach' | 'archive' | 'unarchive' | 'delete' | 'add_report' | 'add_correspondence' | 'add_document';
 
 export interface PagedResult<T> { items: T[]; page: number; pageSize: number; totalCount: number; }
 
@@ -44,7 +44,11 @@ export interface ClosureRequest {
 
 export interface UpdateRequest { id: string; requestedBy: UserReference; message: string | null; requestedAt: string; }
 
-export interface ArchiveInfo { archivedAt: string; archivedBy: UserReference | null; reason: string | null; deleteAvailableFrom: string; }
+export interface ArchiveInfo {
+  archivedAt: string; archivedBy: UserReference | null; reason: string | null; deleteAvailableFrom: string;
+  /** Feature 11: documents that go with the record when it is deleted. */
+  documents?: number;
+}
 
 export interface WorkItemDetail {
   id: string; reference: string; version: number; title: string; description: string | null; category: CategoryRef;
@@ -133,5 +137,5 @@ export interface DeletedRecordDetail {
   id: string; recordKind: string; recordId: string; reference: string; title: string | null; confidentiality: Confidentiality;
   categoryCode: string | null; createdAt: string; createdBy: UserReference | null; archivedAt: string; archivedBy: UserReference | null;
   archiveReason: string; deletedAt: string; deletedBy: UserReference | null; deleteReason: string; filesPurgedAt: string | null;
-  summary: { people: number; comments: number; updates: number; attachments: number; bytes: number; files: { sha256: string; size: number }[] };
+  summary: { people: number; comments: number; updates: number; attachments: number; bytes: number; files: { sha256: string; size: number }[]; /** The record a document was deleted with. */ deletedWith?: string | null };
 }

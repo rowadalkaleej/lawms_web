@@ -1,0 +1,54 @@
+@if (!inPanel()) {
+  <a class="back" routerLink="/documents"><lawms-icon name="arrow" [size]="15" class="flip" />{{ 'documents.title' | t }}</a>
+  <h1>{{ (attachment() ? 'documents.create.fromFileTitle' : 'documents.create.title') | t }}</h1>
+}
+<div class="body" [class.lawms-card]="!inPanel()">
+  @if (uploadsOff()) { <div class="lawms-alert warn" role="alert"><lawms-icon name="alert" [size]="16" /><span>{{ 'errors.Attachment.Disabled' | t }}</span></div> }
+  @if (source(); as s) {
+    <p class="parent" data-testid="document-source"><lawms-icon name="paperclip" [size]="15" /><span>{{ 'documents.create.copyOf' | t }} <bdi class="ltr"><b>{{ s.name }}</b></bdi></span></p>
+  } @else if (!attachment()) {
+    <lawms-document-file [(file)]="file" [limits]="store.meta()?.limits ?? null" [progress]="progress()" />
+  }
+
+  <mat-form-field appearance="outline" subscriptSizing="dynamic">
+    <mat-label>{{ 'documents.fields.title' | t }}</mat-label>
+    <input matInput required [maxlength]="LIMITS.titleMax" [ngModel]="title()" (ngModelChange)="setTitle($event)" data-testid="document-title" />
+  </mat-form-field>
+  <mat-form-field appearance="outline" subscriptSizing="dynamic">
+    <mat-label>{{ 'documents.fields.category' | t }}</mat-label>
+    <mat-select required [ngModel]="categoryId()" (ngModelChange)="categoryId.set($event)" data-testid="document-category">
+      @for (c of store.meta()?.categories ?? []; track c.id) { <mat-option [value]="c.id">{{ language.pick(c.nameAr, c.nameEn) }}</mat-option> }
+    </mat-select>
+  </mat-form-field>
+  @if (context() === 'ready') { <lawms-document-record-picker [(record)]="record" [(unpicked)]="unpicked" [locked]="fromRecord()" /> }
+  <mat-form-field appearance="outline" subscriptSizing="dynamic">
+    <mat-label>{{ 'documents.fields.description' | t }} ({{ 'common.optional' | t }})</mat-label>
+    <textarea matInput rows="3" [maxlength]="LIMITS.descriptionMax" [ngModel]="description()" (ngModelChange)="description.set($event)" data-testid="document-description"></textarea>
+  </mat-form-field>
+  <mat-form-field appearance="outline" subscriptSizing="dynamic">
+    <mat-label>{{ 'documents.fields.note' | t }} ({{ 'common.optional' | t }})</mat-label>
+    <input matInput [maxlength]="LIMITS.noteMax" [ngModel]="note()" (ngModelChange)="note.set($event)" data-testid="document-note" />
+  </mat-form-field>
+
+  <section class="block">
+    <span class="lbl" id="document-level-label">{{ 'documents.fields.confidentiality' | t }}</span>
+    @if (recordRestricted()) {
+      <p class="parent" data-testid="document-level-fixed"><lawms-icon name="lock" [size]="15" /><span><b>{{ 'workItems.level.restricted' | t }}</b> · {{ 'documents.create.levelFixed' | t }}</span></p>
+    } @else {
+      <div class="levels" role="radiogroup" aria-labelledby="document-level-label">
+        @for (l of LEVELS; track l) {
+          <button type="button" role="radio" class="level" [class.on]="level() === l" [attr.aria-checked]="level() === l" (click)="setLevel(l)" [attr.data-testid]="'document-level-' + l">
+            <strong><lawms-icon [name]="l === 'internal' ? 'globe' : 'lock'" [size]="15" />{{ 'workItems.level.' + l | t }}</strong><small>{{ 'documents.levelHelp.' + l | t }}</small>
+          </button>
+        }
+      </div>
+    }
+    <lawms-document-audience [level]="level()" [record]="record()" [implicitMe]="true" [max]="LIMITS.maxPeople - 1" [(audience)]="audience" [(people)]="people" [(onlyMe)]="onlyMe" />
+  </section>
+
+  @if (error()) { <div class="lawms-alert error" role="alert" data-testid="create-error">{{ error() }}</div> }
+</div>
+<div class="foot">
+  <button mat-button type="button" (click)="cancel()">{{ 'common.cancel' | t }}</button>
+  <button mat-flat-button class="lawms-cta" type="button" [disabled]="!canSave()" (click)="save()" data-testid="document-save"><lawms-icon name="check" [size]="16" class="gap" />{{ 'documents.create.save' | t }}</button>
+</div>

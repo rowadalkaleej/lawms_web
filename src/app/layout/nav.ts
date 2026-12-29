@@ -45,7 +45,7 @@ export const NAV: NavGroup[] = [
       { route: '/dashboard', icon: 'grid', label: 'nav.dashboard', permission: P.dashboard.view },
       { route: '/workload', icon: 'chart', label: 'nav.workload', permission: P.workload.view },
       { route: '/management-reports', icon: 'report', label: 'nav.managementReports', permission: P.managementReports.view },
-      { route: '/handovers', icon: 'transfer', label: 'nav.handovers', anyPermission: [P.workItems.transfer, P.correspondence.manage, P.reports.manage] },
+      { route: '/handovers', icon: 'transfer', label: 'nav.handovers', anyPermission: [P.workItems.transfer, P.correspondence.manage, P.reports.manage, P.documents.manage] },
       { route: '/audit/supervised', icon: 'history', label: 'nav.supervised', supervisorOnly: true },
     ],
   },

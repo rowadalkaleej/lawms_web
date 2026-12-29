@@ -16,7 +16,7 @@ export const REPORT_LEVELS: readonly ReportLevel[] = ['internal', 'restricted'];
 export type ReportAction =
   | 'edit' | 'manage_people' | 'change_author' | 'change_confidentiality' | 'submit' | 'finalise' | 'recall' | 'decide' | 'change_approver'
   | 'revise' | 'discard_revision' | 'issue' | 'cancel' | 'create_follow_up' | 'attach' | 'comment' | 'distribute' | 'print' | 'archive'
-  | 'unarchive' | 'delete';
+  | 'unarchive' | 'delete' | 'add_document';
 
 export interface ReportTemplateSection { key: string; titleEn: string; titleAr: string; kind: 'text' | 'recommendations'; isRequired: boolean; guidance: string | null; defaultText: string | null; }
 export interface ReportStep {
@@ -96,7 +96,7 @@ export interface FollowUpRequest {
   title: string; description: string | null; workItemId: string | null; typeId: string | null; assigneeId: string | null; dueDate: string | null;
   priority: string | null; complexity: string | null; requiresReview: boolean; confirmAddToWorkItem: boolean;
 }
-export interface ReportDeletePreview { versions: number; attachments: number; comments: number; followUps: number; kpiFacts: number; deleteAvailableFrom: string; }
+export interface ReportDeletePreview { versions: number; attachments: number; comments: number; followUps: number; kpiFacts: number; deleteAvailableFrom: string; documents?: number; }
 
 // ── templates ──
 export interface ReportTemplateListItem {

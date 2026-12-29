@@ -446,7 +446,8 @@ export class ReportFollowUpDialogComponent extends ReportDialogBase {
     <h2 mat-dialog-title>{{ 'reports.dialog.delete.title' | t }}</h2>
     <mat-dialog-content><div class="col">
       <p class="hint">{{ 'reports.dialog.delete.body' | t }}</p>
-      @if (preview(); as p) { <p class="hint" data-testid="delete-preview">{{ 'reports.dialog.delete.counts' | t: { versions: p.versions, files: p.attachments, comments: p.comments, followUps: p.followUps } }}</p> }
+      @if (preview(); as p) { <p class="hint" data-testid="delete-preview">{{ 'reports.dialog.delete.counts' | t: { versions: p.versions, files: p.attachments, comments: p.comments, followUps: p.followUps } }}</p>
+        @if (p.documents) { <p class="hint" data-testid="delete-documents">{{ 'documents.goWith' | t: { n: p.documents } }}</p> } }
       <lawms-kpi-history-choice [(choice)]="kpiHistory" />
       <mat-form-field appearance="outline"><mat-label>{{ 'workItems.fields.reason' | t }}</mat-label><textarea matInput rows="2" maxlength="1000" [(ngModel)]="reason"></textarea></mat-form-field>
       <mat-form-field appearance="outline"><mat-label>{{ 'reports.dialog.delete.typeReference' | t: { reference: report.reference } }}</mat-label><input matInput [(ngModel)]="confirm" autocomplete="off" /></mat-form-field>
@@ -462,7 +463,7 @@ export class ReportFollowUpDialogComponent extends ReportDialogBase {
 export class ReportDeleteDialogComponent extends ReportDialogBase {
   protected readonly report = inject<ReportDetail>(MAT_DIALOG_DATA);
   private readonly ref = inject(MatDialogRef<ReportDeleteDialogComponent>);
-  protected readonly preview = signal<{ versions: number; attachments: number; comments: number; followUps: number } | null>(null);
+  protected readonly preview = signal<{ versions: number; attachments: number; comments: number; followUps: number; documents?: number } | null>(null);
   protected readonly kpiHistory = signal<KpiHistoryChoice>('keep');
   protected reason = '';
   protected confirm = '';

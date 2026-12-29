@@ -79,6 +79,7 @@ wait a minute, then `-g "screens en"`: the per-account sign-in limit).
 Workload & KPIs (feature 08): also raise `RateLimits__KpiWritesPerUserPerMinute` and set `Kpi__CacheEnabled=false` so numbers update at once;
 screenshots `e2e/kpi-screens.spec.ts` (same `-g "screens ar"` / `-g "screens en"` split).
 Correspondence (feature 10): also raise `RateLimits__CorrespondenceWritesPerUserPerMinute`; screenshots `e2e/correspondence-screens.spec.ts` (same split).
+Documents (feature 11): also raise `RateLimits__DocumentWritesPerUserPerMinute`; screenshots `e2e/document-screens.spec.ts` (same split).
 
 ## Project layout
 
@@ -89,7 +90,8 @@ src/app/
   layout/     shell: floating sidebar (desktop), navy rail (tablets/foldables), bottom tab bar + "more" sheet (phones); resizable side panel, a bottom sheet on phones (opens a record's full-page route)
   features/   auth (login, forgot, reset, change password), profile (+ availability, my activity),
               admin (users, roles & matrix, job titles), configuration (lists, work item settings), audit (log, detail, settings, supervised activity),
-              work-items (list, panel / page, create, close, access, files, archive / delete, deleted records)
+              work-items (list, panel / page, create, close, access, files, archive / delete, deleted records),
+              documents (list, add, versions, legal hold, people, sections on records, sending)
   shared/     status pages (403, 404, coming soon)
 e2e/          Playwright tests and their test-data setup
 tools/        gen-permissions.mjs

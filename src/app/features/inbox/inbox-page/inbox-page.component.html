@@ -135,7 +135,7 @@
                   <td class="ref ltr"><a [href]="'/inbox/' + r.reference" (click)="$event.stopPropagation(); openFromLink($event, r.reference)" data-testid="inbox-row-link">{{ r.reference }}</a></td>
                   <td><lawms-rt-purpose [purpose]="r.purpose" /></td>
                   <td class="ttl-cell">
-                    <a class="ttl" [href]="r.subject.link" (click)="openRecord($event, r.subject.link)">{{ r.subject.title ?? ('inbox.confidential' | t) }}</a>
+                    <a class="ttl" [href]="r.subject.link" (click)="openRecord($event, r.subject.link, r)">{{ r.subject.title ?? ('inbox.confidential' | t) }}</a>
                     <span class="sub"><span class="ltr">{{ r.subject.reference }}</span><lawms-wi-level [level]="$any(r.subject.confidentiality)" [quiet]="true" />
                       @if (r.hasParent) { <span class="muted">{{ 'inbox.forwarded' | t }}</span> }
                       @if (r.childCount) { <span class="muted">{{ 'inbox.forwardedCount' | t: { n: r.childCount } }}</span> }

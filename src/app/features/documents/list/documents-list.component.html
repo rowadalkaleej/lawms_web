@@ -1,0 +1,121 @@
+<div class="lawms-page-head">
+  <div><h1>{{ 'documents.title' | t }}</h1><p>{{ 'documents.subtitle' | t }}</p></div>
+  @if (!viewport.phone() && canCreate()) {
+    <button mat-flat-button class="lawms-cta" type="button" (click)="create()" data-testid="new-document"><lawms-icon name="plus" [size]="18" class="gap" />{{ 'documents.new' | t }}</button>
+  }
+</div>
+
+<section class="lawms-card list-card" [class.over]="over()" (dragover)="onDragOver($event)" (dragleave)="over.set(false)" (drop)="onDrop($event)" data-testid="documents-drop">
+  <nav class="tabs" role="tablist" [attr.aria-label]="'documents.title' | t">
+    @for (t of TABS; track t) {
+      <button type="button" role="tab" class="tab" [class.on]="query().tab === t" [attr.aria-selected]="query().tab === t" (click)="setTab(t)" [attr.data-testid]="'tab-' + t">
+        {{ 'documents.tabs.' + t | t }}@if (count(t)) { <span class="n" [attr.data-testid]="'count-' + t">{{ count(t) }}</span> }
+      </button>
+    }
+  </nav>
+
+  <div class="toolbar">
+    <mat-form-field appearance="outline" subscriptSizing="dynamic" class="cat">
+      <mat-label>{{ 'documents.fields.category' | t }}</mat-label>
+      <mat-select [value]="query().categoryId ?? ''" (selectionChange)="setFilter('categoryId', $event.value || undefined)" data-testid="filter-category">
+        <mat-option value="">{{ 'common.all' | t }}</mat-option>
+        @for (c of store.meta()?.categories ?? []; track c.id) { <mat-option [value]="c.id">{{ language.pick(c.nameAr, c.nameEn) }}</mat-option> }
+      </mat-select>
+    </mat-form-field>
+    <button type="button" class="fbtn" [class.on]="showFilters() || filters() > 0" (click)="showFilters.set(!showFilters())" [attr.aria-expanded]="showFilters()" data-testid="document-filters">
+      <lawms-icon name="filter" [size]="16" />{{ 'documents.filters.title' | t }}@if (filters()) { <span class="n">{{ filters() }}</span> }
+    </button>
+    <label class="search">
+      <lawms-icon name="search" [size]="18" /><span class="visually-hidden">{{ 'common.search' | t }}</span>
+      <input type="search" [placeholder]="'documents.searchPlaceholder' | t" [ngModel]="searchText()" (ngModelChange)="onSearch($event)" maxlength="100" data-testid="document-search" />
+    </label>
+  </div>
+
+  @if (showFilters()) {
+    <div class="filters" data-testid="document-filter-panel">
+      <mat-form-field appearance="outline" subscriptSizing="dynamic">
+        <mat-label>{{ 'documents.fields.link' | t }}</mat-label>
+        <mat-select [value]="query().linkedTo ?? ''" (selectionChange)="setFilter('linkedTo', $event.value || undefined)" data-testid="filter-linked">
+          <mat-option value="">{{ 'common.all' | t }}</mat-option>
+          @for (k of LINKED_TO; track k) { <mat-option [value]="k">{{ 'documents.linkKind.' + k | t }}</mat-option> }
+        </mat-select>
+      </mat-form-field>
+      @if (canReadItems) { <lawms-letter-item-picker [item]="workItem()" (itemChange)="onWorkItem($event)" [optional]="false" [openOnly]="false" testId="filter-item" /> }
+      <mat-form-field appearance="outline" subscriptSizing="dynamic">
+        <mat-label>{{ 'documents.filters.sort' | t }}</mat-label>
+        <mat-select [value]="query().sort ?? 'updated'" (selectionChange)="setFilter('sort', $event.value === 'updated' ? undefined : $event.value)" data-testid="filter-sort">
+          @for (s of SORTS; track s) { <mat-option [value]="s">{{ 'documents.sort.' + s | t }}</mat-option> }
+        </mat-select>
+      </mat-form-field>
+      <label class="date">{{ 'documents.filters.from' | t }}<input type="date" [value]="query().from ?? ''" [max]="query().to ?? ''" (change)="setFilter('from', $any($event.target).value || undefined)" data-testid="filter-from" /></label>
+      <label class="date">{{ 'documents.filters.to' | t }}<input type="date" [value]="query().to ?? ''" [min]="query().from ?? ''" (change)="setFilter('to', $any($event.target).value || undefined)" data-testid="filter-to" /></label>
+      <label class="check"><input type="checkbox" [checked]="!!query().onHold" (change)="setFilter('onHold', $any($event.target).checked || undefined)" data-testid="filter-hold" />{{ 'documents.onHold' | t }}</label>
+      <label class="check"><input type="checkbox" [checked]="!!query().approved" (change)="setFilter('approved', $any($event.target).checked || undefined)" data-testid="filter-approved" />{{ 'documents.filters.approved' | t }}</label>
+      <label class="check"><input type="checkbox" [checked]="!!query().archived" (change)="setFilter('archived', $any($event.target).checked || undefined)" data-testid="filter-archived" />{{ 'documents.filters.archived' | t }}</label>
+      @if (filters()) { <button mat-button type="button" (click)="clearFilters()">{{ 'documents.filters.clear' | t }}</button> }
+    </div>
+  }
+
+  @if (error()) { <div class="lawms-alert error pad" role="alert"><span>{{ error() }}</span></div> }
+
+  <ng-template #chipsTpl let-d>
+    <lawms-wi-level [level]="d.confidentiality" [quiet]="true" />
+    @if (d.onHold) { <lawms-document-hold /> }
+    <lawms-document-approval [current]="d.currentNumber" [approved]="d.approvedNumber" />
+    @if (d.archived) { <span class="wi-chip"><lawms-icon name="archive" [size]="13" />{{ 'documents.archived' | t }}</span> }
+  </ng-template>
+  <ng-template #emptyTpl>
+    @if (narrowed()) { <span>{{ 'documents.emptyFiltered' | t }}</span> } @else {
+      <strong>{{ 'documents.empty.' + query().tab | t }}</strong><span class="why" data-testid="document-empty-why">{{ 'documents.empty.why' | t }}</span>
+      @if (canCreate()) { <span class="why">{{ 'documents.empty.how' | t }}</span> }
+    }
+  </ng-template>
+
+  @if (viewport.phone()) {
+    <ul class="cards" [attr.aria-busy]="loading()">
+      @for (d of result()?.items ?? []; track d.id) {
+        <li>
+          <a class="rcard" [href]="'/documents/' + d.reference" (click)="openFromLink($event, d)" data-testid="document-row">
+            <span class="top"><span class="ref ltr">{{ d.reference }}</span><span class="small">{{ version(d) }}</span></span>
+            <strong class="ttl">{{ d.title }}</strong>
+            <span class="wi-chips">@if (d.category; as c) { <lawms-wi-category [category]="c" /> }<ng-container *ngTemplateOutlet="chipsTpl; context: { $implicit: d }" /></span>
+            <span class="meta"><lawms-document-link [link]="d.link" /><span class="muted">{{ date(d.updatedAtUtc) }}</span></span>
+          </a>
+        </li>
+      } @empty {
+        @if (!loading()) { <li class="empty" data-testid="document-empty"><ng-container *ngTemplateOutlet="emptyTpl" /></li> }
+      }
+    </ul>
+  } @else {
+    <div class="scroll">
+      <table [attr.aria-busy]="loading()">
+        <thead><tr>
+          <th scope="col">{{ 'documents.fields.reference' | t }}</th><th scope="col">{{ 'documents.fields.title' | t }}</th><th scope="col">{{ 'documents.fields.category' | t }}</th>
+          <th scope="col" class="c-link">{{ 'documents.fields.link' | t }}</th><th scope="col">{{ 'documents.fields.version' | t }}</th><th scope="col">{{ 'documents.fields.updated' | t }}</th>
+          <th scope="col" class="c-person">{{ 'documents.fields.by' | t }}</th>
+        </tr></thead>
+        <tbody>
+          @for (d of result()?.items ?? []; track d.id) {
+            <tr data-testid="document-row" [class.selected]="isOpen(d.reference)">
+              <td class="ref"><span class="ltr">{{ d.reference }}</span></td>
+              <td class="ttl-cell"><a class="ttl" [href]="'/documents/' + d.reference" (click)="openFromLink($event, d)">{{ d.title }}</a>
+                <span class="sub"><ng-container *ngTemplateOutlet="chipsTpl; context: { $implicit: d }" /></span></td>
+              <td>@if (d.category; as c) { <lawms-wi-category [category]="c" /> }</td>
+              <td class="c-link"><lawms-document-link [link]="d.link" /></td>
+              <td class="small">{{ version(d) }}</td>
+              <td class="small">{{ date(d.updatedAtUtc) }}</td>
+              <td class="c-person"><lawms-wi-person [user]="d.updatedBy" [size]="28" /></td>
+            </tr>
+          } @empty {
+            @if (!loading()) { <tr><td colspan="7" class="empty" data-testid="document-empty"><ng-container *ngTemplateOutlet="emptyTpl" /></td></tr> }
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+  <mat-paginator [length]="result()?.totalCount ?? 0" [pageIndex]="query().page - 1" [pageSize]="query().pageSize" [pageSizeOptions]="[10, 25, 50, 100]" (page)="onPage($event)" [hidePageSize]="viewport.phone()" />
+</section>
+
+@if (canCreate() && viewport.phone()) {
+  <button mat-fab class="fab" type="button" (click)="create()" [attr.aria-label]="'documents.new' | t" data-testid="new-document"><lawms-icon name="plus" [size]="24" /></button>
+}

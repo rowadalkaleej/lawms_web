@@ -9,7 +9,7 @@ import {
 } from './inbox.models';
 
 /** Where each kind of record keeps its routing history in the API. */
-const RECORD_PATH: Record<HistoryKind, string> = { work_item: 'work-items', task: 'tasks', correspondence: 'correspondence' };
+const RECORD_PATH: Record<HistoryKind, string> = { work_item: 'work-items', task: 'tasks', correspondence: 'correspondence', document: 'documents' };
 
 /** Recipient actions: POST /api/routings/{id}/{route}. */
 export type RoutingActionRoute = 'acknowledge' | 'start' | 'mark-read' | 'complete' | 'return' | 'cancel';

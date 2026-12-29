@@ -11,6 +11,9 @@ import { AvatarComponent } from '../avatar/avatar.component';
 import { WorkItemsApi } from '../../features/work-items/data/work-items.api';
 import { PersonOption } from '../../features/work-items/data/work-item.models';
 
+/** A person who shows in the results but can't be picked; the reason is not said (documents, 11 03-design §4). */
+export type PickOption = PersonOption & { blocked?: boolean };
+
 export interface PickedState { state: 'ok' | 'will_be_added' | 'refused'; label: string; }
 
 /**
@@ -49,12 +52,13 @@ import { LoadChipComponent } from '../../features/kpis/shared/kpi-chips';
         <input matInput [ngModel]="query()" (ngModelChange)="onInput($event)" (focus)="onFocus()" [matAutocomplete]="ac" autocomplete="off" [attr.data-testid]="testId()" />
         <mat-autocomplete #ac="matAutocomplete" (optionSelected)="add($event.option.value)">
           @for (p of options(); track p.user.id) {
-            <mat-option [value]="p" data-testid="person-option">
+            <mat-option [value]="p" [disabled]="!!p.blocked" data-testid="person-option">
               <span class="opt">
                 <lawms-avatar [userId]="p.user.id" [name]="name(p)" [gender]="p.user.gender" [photoVersion]="p.user.photoVersion" [size]="30" [decorative]="true" />
                 <span class="txt"><span>{{ name(p) }}</span>@if (title(p)) {<small>{{ title(p) }}</small>}</span>
                 @if (loads()[p.user.id]; as l) { <lawms-load-chip [level]="l.level" [percent]="l.percent" /> }
-                @if (!p.isAvailable) { <span class="away">{{ 'availability.away' | t }}</span> }
+                @if (p.blocked) { <span class="st st-refused" data-testid="person-blocked">{{ 'workItems.people.cantBeAdded' | t }}</span> }
+                @else if (!p.isAvailable) { <span class="away">{{ 'availability.away' | t }}</span> }
               </span>
             </mat-option>
           }
@@ -94,11 +98,13 @@ export class PersonPickerComponent {
   readonly loads = input<Record<string, PersonLoad>>({});
   /** Replaces /api/people: the list to choose from (filtered locally by name). */
   readonly source = input<(() => Observable<PersonOption[]>) | null>(null);
+  /** Replaces the /api/people search with another one, which may mark people who can't be picked. */
+  readonly search = input<((q: string) => Observable<PickOption[]>) | null>(null);
 
   private readonly api = inject(WorkItemsApi);
   private readonly language = inject(LanguageService);
   protected readonly query = signal('');
-  protected readonly options = signal<PersonOption[]>([]);
+  protected readonly options = signal<PickOption[]>([]);
   private fixed: PersonOption[] | null = null;
   private timer: ReturnType<typeof setTimeout> | null = null;
 
@@ -125,7 +131,7 @@ export class PersonPickerComponent {
       const q = value.trim();
       if (q.length < 2) { this.options.set([]); return; }
       try {
-        const people = await firstValueFrom(this.api.people(q, this.permission()));
+        const people = await firstValueFrom(this.search()?.(q) ?? this.api.people(q, this.permission()));
         this.options.set(this.notTaken(people));
       } catch {
         this.options.set([]);
@@ -149,7 +155,7 @@ export class PersonPickerComponent {
     this.options.set(q ? all.filter((p) => `${p.user.fullNameAr} ${p.user.fullNameEn}`.toLowerCase().includes(q)) : all);
   }
 
-  private notTaken(people: PersonOption[]): PersonOption[] {
+  private notTaken(people: PickOption[]): PickOption[] {
     const taken = new Set([...this.selected().map((p) => p.user.id), ...this.exclude()]);
     return people.filter((p) => !taken.has(p.user.id));
   }

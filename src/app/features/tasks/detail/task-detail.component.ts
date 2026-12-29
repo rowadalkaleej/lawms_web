@@ -38,6 +38,7 @@ import { TaskActivityComponent } from './task-activity.component';
 import { AuthStore } from '../../../core/auth/auth.store';
 import { P } from '../../../core/auth/permissions';
 import { RecordLettersComponent } from '../../correspondence/record/record-letters.component';
+import { RecordDocumentsComponent } from '../../documents/record/record-documents.component';
 import { DelegationBannerComponent, RouteButtonComponent } from '../../inbox/record/record-routing.component';
 import { RoutingHistoryComponent } from '../../inbox/record/routing-history.component';
 import { KpiApi } from '../../kpis/data/kpi.api';
@@ -46,8 +47,8 @@ import { DelayExcuseComponent } from '../../kpis/task/delay-excuse.component';
 import { TaskEvaluationComponent } from '../../kpis/task/task-evaluation.component';
 import { TaskTimeComponent } from '../../kpis/task/task-time.component';
 
-export type TaskTab = 'details' | 'checklist' | 'subtasks' | 'updates' | 'discussion' | 'files' | 'correspondence' | 'routings' | 'time' | 'evaluation' | 'activity';
-const ALL_TABS: readonly TaskTab[] = ['details', 'checklist', 'subtasks', 'updates', 'discussion', 'files', 'correspondence', 'routings', 'time', 'evaluation', 'activity'];
+export type TaskTab = 'details' | 'checklist' | 'subtasks' | 'updates' | 'discussion' | 'files' | 'documents' | 'correspondence' | 'routings' | 'time' | 'evaluation' | 'activity';
+const ALL_TABS: readonly TaskTab[] = ['details', 'checklist', 'subtasks', 'updates', 'discussion', 'files', 'documents', 'correspondence', 'routings', 'time', 'evaluation', 'activity'];
 
 /** The one big button, in this order of preference; the rest sit next to it or in "More". */
 const PRIMARY: readonly TaskAction[] = ['release', 'start', 'complete', 'submit_review', 'resume', 'reopen'];
@@ -75,7 +76,7 @@ const STATUS_ROUTE: Partial<Record<TaskAction, TaskStatusRoute>> = {
   imports: [
     NgTemplateOutlet, FormsModule, CdkDropList, CdkDrag, CdkDragHandle, MatButtonModule, MatMenuModule, RouterLink, TranslatePipe, IconComponent,
     ...CHIPS, ...TASK_CHIPS, MarkdownViewComponent, UpdatesComponent, CommentsComponent, AttachmentsComponent, TaskActivityComponent,
-    RouteButtonComponent, DelegationBannerComponent, RoutingHistoryComponent, RecordLettersComponent, DelayExcuseComponent, TaskTimeComponent, TaskEvaluationComponent,
+    RouteButtonComponent, DelegationBannerComponent, RoutingHistoryComponent, RecordLettersComponent, RecordDocumentsComponent, DelayExcuseComponent, TaskTimeComponent, TaskEvaluationComponent,
   ],
   templateUrl: './task-detail.component.html',
   styleUrl: './task-detail.component.scss',
@@ -109,7 +110,10 @@ export class TaskDetailComponent {
     const t = this.task();
     return !!t && !t.archive && !['done', 'cancelled'].includes(t.status) && this.auth.has(P.correspondence.create);
   });
-  protected readonly TABS = ALL_TABS.filter((x) => (x !== 'routings' || this.canRoute) && (x !== 'correspondence' || this.canReadLetters));
+  /** Feature 11: the API offers `add_document` on an open task to people who may add documents. */
+  protected readonly canReadDocuments = this.auth.has(P.documents.read);
+  protected readonly documentRecord = computed(() => { const t = this.task(); return t?.allowedActions.includes('add_document') ? { kind: 'task' as const, reference: t.reference } : null; });
+  protected readonly TABS = ALL_TABS.filter((x) => (x !== 'routings' || this.canRoute) && (x !== 'correspondence' || this.canReadLetters) && (x !== 'documents' || this.canReadDocuments));
   protected readonly reloadKey = signal(0);
   /** Feature 08: delay reasons and evaluation criteria for the KPI sections. */
   protected readonly kpiDefs = signal<KpiDefinitions | null>(null);

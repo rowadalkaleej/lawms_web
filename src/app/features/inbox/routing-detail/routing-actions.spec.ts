@@ -20,5 +20,6 @@ describe('routing actions and history', () => {
     expect(FORWARDABLE.task).toContain('coordination');
     expect(FORWARDABLE.correspondence).toEqual(['action', 'response', 'information']);
     expect(FORWARDABLE.report).toEqual(['information']);
+    expect(FORWARDABLE.document).toEqual(['information']);
   });
 });
