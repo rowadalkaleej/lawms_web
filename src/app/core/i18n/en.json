@@ -2334,7 +2334,7 @@
     "subtitle": "Your work at a glance.",
     "myLoad": "My load",
     "dueSoon": "Due soon",
-    "next7": "Next 7 days",
+    "nextDays": "Days ahead: {n}",
     "onTime": "On time",
     "last90": "Last 90 days",
     "target": "Target {v}%",
