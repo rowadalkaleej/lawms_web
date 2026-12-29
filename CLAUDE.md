@@ -17,6 +17,7 @@ npm start                                   # ng serve on :4200, proxies /api an
 npm run lint
 npm test -- --watch=false                   # Vitest through ng test
 npx ng test --watch=false --include src/app/core/auth/auth.session.spec.ts   # one spec file
+npx ng test --watch=false --filter 'i18n'   # by suite / test name (regular expression)
 npm run build
 npm run gen:permissions                     # regenerate src/app/core/auth/permissions.ts from the API catalog
 ```
@@ -38,7 +39,9 @@ screenshots (Arabic + English, desktop + phone) into `E2E_SCREENS`.
   store and the SignalR connection.
 - `src/app/layout`: the shell (sidebar on desktop, rail on tablets, bottom tab bar on phones) and `nav.ts`,
   the single list of menu items with their permissions.
-- `src/app/features/<feature>`: lazy-loaded screens, each with its own `*.api.ts` over `HttpClient`.
+- `src/app/features/<feature>`: lazy-loaded screens. The larger features share one layout: `data/` (`*.api.ts`
+  over `HttpClient`, models, a root store), `list/`, `create/`, `detail/`, `dialogs/`, `shared/`, and `record/`
+  for the section shown inside other records' pages.
 - `src/app/testing`: shared fixtures and fakes for unit tests.
 
 Things that span several files:
@@ -55,6 +58,12 @@ Things that span several files:
   not in the `BUILT` set. A new screen needs its route, its `NAV` entry and its path added to `BUILT`.
 - **Permissions**: UI checks only hide what the API refuses anyway. `permissions.ts` is generated; never edit
   it by hand.
+- **Actions**: records come with `allowedActions` from the API. Show buttons from that list; do not re-implement
+  the rules here.
+- **Errors**: `errorMessage()` shows `errors.<code>` for the API's error `code`, so a new API error code needs a
+  text in both languages. `fieldErrors()` maps validation messages to form fields.
+- **Side panel**: `SidePanel` (`layout/side-panel`) shows a record's component beside the list, one at a time;
+  the same component is also a full-page route. Any navigation closes the panel.
 - **Texts**: every user-visible string is a key in both `ar.json` and `en.json`; `i18n-parity.spec.ts` fails
   when keys or `{placeholders}` differ. Translations load as a lazy chunk per language. Check layouts in RTL.
 - **Same origin**: the app and the API must share one origin (dev proxy, one reverse proxy in production),
