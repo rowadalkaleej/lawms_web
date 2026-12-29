@@ -310,6 +310,7 @@ export class TaskSeriesDialogComponent extends TaskDialogBase {
     <h2 mat-dialog-title>{{ 'tasks.dialog.delete.title' | t }}</h2>
     <mat-dialog-content><div class="col">
       <p class="hint">{{ 'tasks.dialog.delete.body' | t }}</p>
+      @if (task.archive?.documents; as n) { <p class="hint" data-testid="delete-documents">{{ 'documents.goWith' | t: { n } }}</p> }
       <lawms-kpi-history-choice [taskId]="task.id" [(choice)]="kpiHistory" />
       <mat-form-field appearance="outline"><mat-label>{{ 'workItems.fields.reason' | t }}</mat-label><textarea matInput rows="2" maxlength="1000" [(ngModel)]="reason"></textarea></mat-form-field>
       <mat-form-field appearance="outline"><mat-label>{{ 'tasks.dialog.delete.typeReference' | t: { reference: task.reference } }}</mat-label><input matInput [(ngModel)]="confirm" autocomplete="off" /></mat-form-field>

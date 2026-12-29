@@ -216,6 +216,10 @@
       <section class="box doc-box"><ng-container *ngTemplateOutlet="docTpl" /></section>
       @if (r.recommendations.length) { <section class="box"><ng-container *ngTemplateOutlet="recsTpl" /></section> }
       <section class="box"><ng-container *ngTemplateOutlet="factsTpl" /></section>
+      @if (canReadDocuments) {
+        <section class="box" data-testid="report-documents-section"><h3 class="side-h"><lawms-icon name="folder" [size]="15" />{{ 'documents.title' | t }}</h3>
+          <lawms-record-documents kind="report" [recordId]="r.id" [reference]="r.reference" [canAdd]="!!documentRecord()" [reloadKey]="reloadKey()" /></section>
+      }
       <section class="box"><ng-container *ngTemplateOutlet="historyTpl" /></section>
     </div>
   } @else {
@@ -233,11 +237,15 @@
       <aside class="side">
         <section class="lawms-card pad"><ng-container *ngTemplateOutlet="factsTpl" /></section>
         <section class="lawms-card pad"><h3 class="side-h"><lawms-icon name="paperclip" [size]="15" />{{ 'reports.files' | t }}</h3>
-          <lawms-wi-attachments [itemId]="r.id" [source]="api" [compact]="true" />
+          <lawms-wi-attachments [itemId]="r.id" [source]="api" [compact]="true" [documentRecord]="documentRecord()" />
           @if (r.requiredAttachments.length) {
             <div class="reminder" data-testid="attachments-reminder"><lawms-icon name="info" [size]="14" /><span>{{ 'reports.requiredAttachments' | t }}: {{ r.requiredAttachments.join('، ') }}</span></div>
           }
         </section>
+        @if (canReadDocuments) {
+          <section class="lawms-card pad" data-testid="report-documents-section"><h3 class="side-h"><lawms-icon name="folder" [size]="15" />{{ 'documents.title' | t }}</h3>
+            <lawms-record-documents kind="report" [recordId]="r.id" [reference]="r.reference" [canAdd]="!!documentRecord()" [reloadKey]="reloadKey()" /></section>
+        }
         <section class="lawms-card pad"><ng-container *ngTemplateOutlet="versionsTpl" /></section>
       </aside>
     </div>

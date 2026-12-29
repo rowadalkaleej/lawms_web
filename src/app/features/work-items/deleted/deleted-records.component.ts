@@ -31,7 +31,8 @@ import { formatBytes } from '../shared/files';
           <dt>{{ 'deleted.archived' | t }}</dt><dd><lawms-wi-person [user]="r.archivedBy" [size]="24" /> · {{ dt(r.archivedAt) }}<div class="reason">{{ r.archiveReason }}</div></dd>
           <dt>{{ 'deleted.deleted' | t }}</dt><dd><lawms-wi-person [user]="r.deletedBy" [size]="24" /> · {{ dt(r.deletedAt) }}<div class="reason">{{ r.deleteReason }}</div></dd>
           <dt>{{ 'deleted.summary' | t }}</dt>
-          <dd>{{ 'deleted.counts' | t: { people: r.summary.people, comments: r.summary.comments, updates: r.summary.updates, files: r.summary.attachments, size: size(r.summary.bytes) } }}</dd>
+          <dd>@if (r.recordKind === 'document') { {{ 'deleted.documentCounts' | t: { versions: r.summary.attachments, size: size(r.summary.bytes), people: r.summary.people } }} } @else { {{ 'deleted.counts' | t: { people: r.summary.people, comments: r.summary.comments, updates: r.summary.updates, files: r.summary.attachments, size: size(r.summary.bytes) } }} }</dd>
+          @if (r.summary.deletedWith; as parent) { <dt>{{ 'deleted.deletedWith' | t }}</dt><dd><span class="ltr">{{ parent }}</span></dd> }
           <dt>{{ 'deleted.files' | t }}</dt><dd>{{ r.filesPurgedAt ? ('deleted.purged' | t: { date: dt(r.filesPurgedAt) }) : ('deleted.purgePending' | t) }}</dd>
         </dl>
       </div>

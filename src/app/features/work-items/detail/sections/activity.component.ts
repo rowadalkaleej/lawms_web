@@ -5,7 +5,7 @@ import { LanguageService } from '../../../../core/i18n/language.service';
 import { TranslatePipe } from '../../../../core/i18n/translate.pipe';
 import { IconComponent } from '../../../../core/ui/icon.component';
 import { IconName } from '../../../../core/ui/icons';
-import { formatDate, formatRelative } from '../../../../core/util/format';
+import { formatDate, formatRelative, isolateLtr } from '../../../../core/util/format';
 import { UserReference } from '../../../admin/admin.models';
 import { WorkItemsApi } from '../../data/work-items.api';
 import { ActivityItem } from '../../data/work-item.models';
@@ -15,7 +15,7 @@ const ICONS: Record<string, IconName> = {
   created: 'plus', details_changed: 'edit', status_changed: 'flag', closure_requested: 'send', closure_approved: 'check',
   closure_rejected: 'x', closure_withdrawn: 'undo', ownership_transferred: 'transfer', people_added: 'user', people_removed: 'user',
   confidentiality_changed: 'lock', update_posted: 'message', update_requested: 'bell', attachment_added: 'paperclip',
-  attachment_renamed: 'edit', attachment_removed: 'trash', attachment_restored: 'undo', archived: 'archive', unarchived: 'archive',
+  document_added: 'folder', attachment_renamed: 'edit', attachment_removed: 'trash', attachment_restored: 'undo', archived: 'archive', unarchived: 'archive',
 };
 
 /** The item's history, newest first, "old → new" per field (06-frontend §3). */
@@ -89,6 +89,7 @@ export class ActivityComponent {
     if (a.kind === 'attachment_removed' || a.kind === 'attachment_restored') params['names'] = String(d['name'] ?? '');
     if (a.kind === 'attachment_renamed') params['names'] = `${String(d['from'] ?? '')} → ${String(d['to'] ?? '')}`;
     if (a.kind === 'tasks_cancelled') params['names'] = ((d['references'] as string[] | undefined) ?? []).join('، ');
+    if (a.kind === 'document_added') params['reference'] = isolateLtr(String(d['reference'] ?? ''));
     const key = `workItems.activity.kind.${a.kind}`;
     return this.language.has(key) ? this.language.t(key, params) : `${actor} · ${a.kind}`;
   }

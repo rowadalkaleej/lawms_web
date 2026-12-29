@@ -45,3 +45,8 @@ export function formatShortDate(value: string | Date | null | undefined, lang: L
 export function formatHijri(value: string, lang: Lang, opts: Intl.DateTimeFormatOptions = { day: 'numeric', month: 'long', year: 'numeric' }): string {
   return new Intl.DateTimeFormat(lang === 'ar' ? 'ar-SA-u-nu-latn-ca-islamic-umalqura' : 'en-GB-u-ca-islamic-umalqura', opts).format(new Date(`${value}T00:00:00`));
 }
+
+/** Keeps a reference, version or file name left to right inside a sentence that is built as plain text (markup uses the `ltr` class). */
+export function isolateLtr(text: string): string {
+  return `\u2066${text}\u2069`;
+}

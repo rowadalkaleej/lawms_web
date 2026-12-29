@@ -24,7 +24,10 @@ export const P = {
     view: 'dashboard.view',
   },
   documents: {
+    create: 'documents.create',
+    delete: 'documents.delete',
     legalHold: 'documents.legal_hold',
+    manage: 'documents.manage',
     read: 'documents.read',
   },
   inbox: {
@@ -125,7 +128,10 @@ export const ALL_PERMISSIONS: readonly Permission[] = [
   'correspondence.manage',
   'correspondence.read',
   'dashboard.view',
+  'documents.create',
+  'documents.delete',
   'documents.legal_hold',
+  'documents.manage',
   'documents.read',
   'inbox.read',
   'job_titles.manage',

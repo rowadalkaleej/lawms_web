@@ -4,13 +4,21 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatDialog } from '@angular/material/dialog';
 import { MatMenuModule } from '@angular/material/menu';
 import { MatSlideToggleModule } from '@angular/material/slide-toggle';
+import { Router } from '@angular/router';
 import { Subscription, firstValueFrom } from 'rxjs';
+import { AuthStore } from '../../../../core/auth/auth.store';
+import { P } from '../../../../core/auth/permissions';
 import { ApiError } from '../../../../core/http/api-error';
 import { errorMessage } from '../../../../core/i18n/error-message';
 import { LanguageService } from '../../../../core/i18n/language.service';
 import { TranslatePipe } from '../../../../core/i18n/translate.pipe';
 import { IconComponent } from '../../../../core/ui/icon.component';
 import { formatRelative } from '../../../../core/util/format';
+import { SidePanel } from '../../../../layout/side-panel/side-panel.service';
+import { Viewport } from '../../../../layout/viewport';
+import { AddDocumentComponent } from '../../../documents/create/add-document.component';
+import { DocumentLinkKind } from '../../../documents/data/document.models';
+import { addDocumentQuery } from '../../../documents/shared/document-rules';
 import { WorkItemsApi } from '../../data/work-items.api';
 import { SectionSource } from '../../shared/section-source';
 import { AttachmentItem, AttachmentList } from '../../data/work-item.models';
@@ -72,7 +80,8 @@ interface Upload {
       @if (compact()) {
         <ul class="mini">
           @for (f of active().slice(0, 3); track f.id) {
-            <li><span class="tile" [class]="'k-' + f.kind">{{ tag(f.name, f.kind) }}</span><button type="button" class="link" (click)="preview(f)" [disabled]="!previewable(f)">{{ f.name }}</button><small>{{ size(f.sizeBytes) }}</small></li>
+            <li><span class="tile" [class]="'k-' + f.kind">{{ tag(f.name, f.kind) }}</span><button type="button" class="link" (click)="preview(f)" [disabled]="!previewable(f)">{{ f.name }}</button><small>{{ size(f.sizeBytes) }}</small>
+              @if (canSaveAs(f)) { <button mat-icon-button type="button" (click)="saveAsDocument(f)" [attr.aria-label]="('documents.saveAs' | t) + ' ' + f.name" [title]="'documents.saveAs' | t" data-testid="file-save-as-document"><lawms-icon name="folder" [size]="17" /></button> }</li>
           } @empty { <li class="muted">{{ 'workItems.files.empty' | t }}</li> }
         </ul>
       } @else {
@@ -94,9 +103,10 @@ interface Upload {
                   <td class="acts">
                     @if (previewable(f)) { <button mat-icon-button type="button" (click)="preview(f)" [attr.aria-label]="('workItems.files.preview' | t) + ' ' + f.name" data-testid="file-preview"><lawms-icon name="eye" [size]="17" /></button> }
                     @if (f.canDownload) { <button mat-icon-button type="button" (click)="download(f)" [attr.aria-label]="('workItems.files.download' | t) + ' ' + f.name" data-testid="file-download"><lawms-icon name="download" [size]="17" /></button> }
-                    @if (f.canRename || f.canRemove || f.canRestore) {
-                      <button mat-icon-button type="button" [matMenuTriggerFor]="m" [attr.aria-label]="'common.more' | t"><lawms-icon name="more" [size]="17" /></button>
+                    @if (f.canRename || f.canRemove || f.canRestore || canSaveAs(f)) {
+                      <button mat-icon-button type="button" [matMenuTriggerFor]="m" [attr.aria-label]="('common.more' | t) + ' ' + f.name" data-testid="file-more"><lawms-icon name="more" [size]="17" /></button>
                       <mat-menu #m="matMenu">
+                        @if (canSaveAs(f)) { <button mat-menu-item type="button" (click)="saveAsDocument(f)" data-testid="file-save-as-document">{{ 'documents.saveAs' | t }}</button> }
                         @if (f.canRename) { <button mat-menu-item type="button" (click)="rename(f)">{{ 'workItems.files.rename' | t }}</button> }
                         @if (f.canRemove) { <button mat-menu-item type="button" (click)="remove(f)">{{ 'workItems.files.remove' | t }}</button> }
                         @if (f.canRestore) { <button mat-menu-item type="button" (click)="restore(f)">{{ 'workItems.files.restore' | t }}</button> }
@@ -124,9 +134,15 @@ export class AttachmentsComponent {
 
   /** Work item by default; tasks pass their own client (feature 06). */
   readonly source = input<SectionSource | null>(null);
+  /** Feature 11: the record these files are on, when documents may be added to it (`add_document`); offers "Save as document" on each file. */
+  readonly documentRecord = input<{ kind: DocumentLinkKind; reference: string } | null>(null);
   private readonly workItems = inject(WorkItemsApi);
   private get api(): SectionSource { return this.source() ?? this.workItems; }
   private readonly dialog = inject(MatDialog);
+  private readonly panel = inject(SidePanel);
+  private readonly router = inject(Router);
+  private readonly viewport = inject(Viewport);
+  private readonly canAddDocuments = inject(AuthStore).hasAll([P.documents.read, P.documents.create]);
   private readonly language = inject(LanguageService);
   protected readonly list = signal<AttachmentList | null>(null);
   protected readonly uploads = signal<Upload[]>([]);
@@ -193,6 +209,19 @@ export class AttachmentsComponent {
   }
 
   protected dismiss(u: Upload): void { this.uploads.update((l) => l.filter((x) => x.key !== u.key)); }
+
+  /** A copy under a reference number of its own (11 03-design §5). A file that waits for the virus scan can't be saved this way. */
+  protected canSaveAs(f: AttachmentItem): boolean {
+    return !!this.documentRecord() && this.canAddDocuments && !f.removedAt && f.canDownload && f.scanStatus !== 'pending';
+  }
+
+  protected saveAsDocument(f: AttachmentItem): void {
+    const record = this.documentRecord();
+    if (!record) return;
+    const from = addDocumentQuery(record.kind, record.reference, f.id);
+    if (this.viewport.phone()) { void this.router.navigate(['/documents/new'], { queryParams: from }); return; }
+    this.panel.open({ component: AddDocumentComponent, inputs: { inPanel: true, ...from }, title: 'documents.create.fromFileTitle', fullPageUrl: ['/documents/new'], fullPageQuery: from });
+  }
 
   protected preview(f: AttachmentItem): void {
     this.dialog.open(PreviewDialogComponent, { data: { itemId: this.itemId(), file: f, download: () => this.download(f), source: this.api }, width: '960px', maxWidth: '96vw' });

@@ -1,0 +1,93 @@
+@if (doc(); as d) {
+  <header class="head">
+    @if (!inPanel() && canList) { <a class="back" routerLink="/documents"><lawms-icon name="arrow" [size]="15" class="flip" />{{ 'documents.title' | t }}</a> }
+    <div class="title-row">
+      <div class="tt">
+        <span class="ref ltr" data-testid="document-reference">{{ d.reference }}</span>
+        @if (inPanel()) { <h3 class="h" data-testid="document-heading">{{ d.title }}</h3> } @else { <h1 class="h" data-testid="document-heading">{{ d.title }}</h1> }
+        <div class="wi-chips" data-testid="document-chips">
+          @if (d.category; as c) { <lawms-wi-category [category]="c" /> }
+          <span class="wi-chip" data-testid="document-version">{{ d.currentNumber === null ? ('documents.noCurrent' | t) : ('documents.versionN' | t: { n: d.currentNumber }) }}</span>
+          <lawms-document-approval [current]="d.currentNumber" [approved]="d.approvedNumber" [byDefault]="current()?.approved?.byDefault ?? false" />
+          @if (d.confidentiality === 'restricted') {
+            <button type="button" class="wi-chip cf-restricted who" (click)="who(d)" data-testid="document-who"><lawms-icon name="lock" [size]="13" />{{ 'workItems.level.restricted' | t }} · {{ whoLabel() }}</button>
+          } @else { <lawms-wi-level [level]="d.confidentiality" /> }
+          @if (d.legalHold) { <lawms-document-hold /> }
+          @if (d.archived) { <span class="wi-chip" data-testid="document-archived"><lawms-icon name="archive" [size]="13" />{{ 'documents.archived' | t }}</span> }
+        </div>
+      </div>
+      <div class="actions" data-testid="document-actions">
+        @if (inPanel()) { <button mat-stroked-button type="button" (click)="openFull()" data-testid="open-full"><lawms-icon name="maximize" [size]="16" class="gap" />{{ 'documents.openFull' | t }}</button> }
+        @if (actions().primary; as p) {
+          <button mat-flat-button class="lawms-cta" type="button" [disabled]="busy()" (click)="run(p)" [attr.data-testid]="'action-' + p"><lawms-icon [name]="icon(p)" [size]="16" class="gap" />{{ label(p, d) | t }}</button>
+        }
+        @if (actions().menu.length) {
+          <button mat-stroked-button type="button" [matMenuTriggerFor]="moreMenu" data-testid="action-more"><lawms-icon name="more" [size]="16" class="gap" />{{ 'common.more' | t }}</button>
+          <mat-menu #moreMenu="matMenu">
+            @for (a of actions().menu; track a) {
+              <button mat-menu-item type="button" (click)="run(a)" [class.danger]="a === 'delete'" [attr.data-testid]="'action-' + a"><lawms-icon [name]="icon(a)" [size]="16" class="gap" />{{ label(a, d) | t }}</button>
+            }
+          </mat-menu>
+        }
+      </div>
+    </div>
+  </header>
+
+  <div class="banners">
+    @if (stale()) {
+      <div class="lawms-alert warn" role="alert" data-testid="document-stale"><lawms-icon name="refresh" [size]="16" /><span class="grow">{{ 'errors.Document.Concurrency' | t }}</span><button mat-button type="button" (click)="load()">{{ 'workItems.reload' | t }}</button></div>
+    }
+    @if (d.legalHold; as h) {
+      <div class="banner held" data-testid="document-hold-line"><lawms-icon name="lock" [size]="18" /><div class="grow"><strong>{{ 'documents.holdBanner' | t }}</strong>
+        <small>{{ 'documents.holdBy' | t: { date: date(h.atUtc), name: name(h.by) } }}@if (h.reason) { · {{ h.reason }} }</small></div></div>
+    }
+    @if (d.archived; as a) {
+      <div class="banner arch" data-testid="archived-banner"><lawms-icon name="archive" [size]="18" /><div class="grow"><strong>{{ 'documents.archivedBanner' | t }}</strong>
+        <small>{{ 'workItems.archive.by' | t: { date: date(a.atUtc), name: name(a.by) } }}@if (a.reason) { · {{ a.reason }} }</small></div></div>
+    }
+    @if (d.recordArchived) { <div class="banner arch" data-testid="record-archived"><lawms-icon name="archive" [size]="18" /><div class="grow">{{ 'documents.recordArchivedBanner' | t }}</div></div> }
+    @if (d.currentNumber === null) { <div class="banner arch" data-testid="document-no-current"><lawms-icon name="file" [size]="18" /><div class="grow"><strong>{{ 'documents.noCurrent' | t }}</strong><small>{{ 'documents.noCurrentHint' | t }}</small></div></div> }
+  </div>
+
+  <ng-template #factsTpl>
+    <div class="facts" data-testid="document-facts">
+      <div class="kv"><span class="k">{{ 'documents.fields.link' | t }}</span><lawms-document-link [link]="d.link" [open]="true" /></div>
+      <div class="kv"><span class="k">{{ 'documents.fields.addedBy' | t }}</span><span><lawms-wi-person [user]="d.createdBy" /></span></div>
+      <div class="kv"><span class="k">{{ 'documents.fields.added' | t }}</span><span>{{ date(d.createdAtUtc) }}</span></div>
+      <div class="kv"><span class="k">{{ 'documents.fields.updated' | t }}</span><span>{{ date(d.updatedAtUtc) }}</span></div>
+      <div class="kv wide"><span class="k">{{ 'documents.fields.description' | t }}</span>
+        @if (d.description) { <p class="desc" data-testid="document-description">{{ d.description }}</p> } @else { <span class="muted">{{ 'documents.noDescription' | t }}</span> }</div>
+    </div>
+  </ng-template>
+  <ng-template #versionsTpl>
+    <div class="sh"><h3>{{ 'documents.versions' | t }} ({{ d.versions.length }})</h3></div>
+    <lawms-document-versions [versions]="d.versions" [current]="d.currentNumber" [busy]="busy()" (act)="onVersion($event)" />
+  </ng-template>
+  <ng-template #historyTpl>
+    <div class="sh"><h3><lawms-icon name="history" [size]="16" />{{ 'documents.history' | t }}</h3></div>
+    <lawms-document-activity [documentId]="d.id" [reloadKey]="reloadKey()" />
+  </ng-template>
+
+  @if (inPanel()) {
+    <div class="sections">
+      <section class="box"><ng-container *ngTemplateOutlet="factsTpl" /></section>
+      <section class="box"><ng-container *ngTemplateOutlet="versionsTpl" /></section>
+      <section class="box"><ng-container *ngTemplateOutlet="historyTpl" /></section>
+    </div>
+  } @else {
+    <div class="layout">
+      <div class="main">
+        @if (previewed(); as v) { <section class="lawms-card pad"><lawms-document-preview [documentId]="d.id" [version]="v" /></section> }
+        <section class="lawms-card pad"><ng-container *ngTemplateOutlet="versionsTpl" /></section>
+      </div>
+      <aside class="side">
+        <section class="lawms-card pad"><ng-container *ngTemplateOutlet="factsTpl" /></section>
+        <section class="lawms-card pad"><ng-container *ngTemplateOutlet="historyTpl" /></section>
+      </aside>
+    </div>
+  }
+} @else if (error()) {
+  <div class="lawms-alert error" role="alert" data-testid="document-error"><span>{{ error() }}</span>@if (!notFound()) { <button mat-button type="button" (click)="load()">{{ 'workItems.reload' | t }}</button> }</div>
+} @else {
+  <p class="muted loading">{{ 'common.loading' | t }}</p>
+}

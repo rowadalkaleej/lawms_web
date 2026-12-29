@@ -154,7 +154,11 @@
       @if (t.subtasks.length || allowed().has('add_subtask')) { <section class="box"><div class="sh"><h4>{{ 'tasks.sections.subtasks' | t }}</h4></div><ng-container *ngTemplateOutlet="subtasksTpl" /></section> }
       <section class="box"><div class="sh"><h4>{{ 'workItems.sections.updates' | t }}</h4></div><lawms-wi-updates [itemId]="t.id" [source]="api" [canPost]="allowed().has('post_update')" [reloadKey]="reloadKey()" /></section>
       <section class="box"><div class="sh"><h4>{{ 'tasks.sections.discussion' | t }} ({{ t.commentCount }})</h4></div><lawms-wi-comments [itemId]="t.id" [source]="api" [canComment]="allowed().has('comment')" /></section>
-      @if (store.meta()?.attachmentsEnabled !== false) { <section class="box"><div class="sh"><h4>{{ 'workItems.sections.files' | t }}</h4></div><lawms-wi-attachments [itemId]="t.id" [source]="api" [compact]="true" /></section> }
+      @if (store.meta()?.attachmentsEnabled !== false) { <section class="box"><div class="sh"><h4>{{ 'workItems.sections.files' | t }}</h4></div><lawms-wi-attachments [itemId]="t.id" [source]="api" [compact]="true" [documentRecord]="documentRecord()" /></section> }
+      @if (canReadDocuments) {
+        <section class="box" data-testid="task-documents-section"><div class="sh"><h4>{{ 'documents.title' | t }}</h4></div>
+          <lawms-record-documents kind="task" [recordId]="t.id" [reference]="t.reference" [canAdd]="!!documentRecord()" [reloadKey]="reloadKey()" /></section>
+      }
       @if (canReadLetters) {
         <section class="box" data-testid="task-letters-section"><div class="sh"><h4>{{ 'correspondence.title' | t }}</h4></div>
           <lawms-record-letters kind="task" [recordId]="t.id" [reference]="t.reference" [canAdd]="canAddLetter()" [reloadKey]="reloadKey()" /></section>
@@ -198,7 +202,8 @@
           @case ('correspondence') { <lawms-record-letters kind="task" [recordId]="t.id" [reference]="t.reference" [canAdd]="canAddLetter()" [reloadKey]="reloadKey()" /> }
           @case ('routings') { <lawms-routing-history kind="task" [recordId]="t.id" [reloadKey]="reloadKey()" /> }
           @case ('discussion') { <lawms-wi-comments [itemId]="t.id" [source]="api" [canComment]="allowed().has('comment')" /> }
-          @case ('files') { <lawms-wi-attachments [itemId]="t.id" [source]="api" /> }
+          @case ('files') { <lawms-wi-attachments [itemId]="t.id" [source]="api" [documentRecord]="documentRecord()" /> }
+          @case ('documents') { <lawms-record-documents kind="task" [recordId]="t.id" [reference]="t.reference" [canAdd]="!!documentRecord()" [reloadKey]="reloadKey()" /> }
           @case ('time') { <lawms-task-time [taskId]="t.id" /> }
           @case ('evaluation') { <lawms-task-evaluation [taskId]="t.id" [reference]="t.reference" [criteria]="kpiDefs()?.evaluationCriteria ?? []" /> }
           @case ('activity') { <lawms-task-activity [taskId]="t.id" [people]="people()" [reloadKey]="reloadKey()" /> }

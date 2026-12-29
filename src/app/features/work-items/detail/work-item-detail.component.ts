@@ -40,11 +40,12 @@ import { UpdatesComponent } from './sections/updates.component';
 import { WorkItemTasksComponent } from '../../tasks/work-item/work-item-tasks.component';
 import { RecordReportsComponent } from '../../reports/record/record-reports.component';
 import { RecordLettersComponent } from '../../correspondence/record/record-letters.component';
+import { RecordDocumentsComponent } from '../../documents/record/record-documents.component';
 import { DelegationBannerComponent, RouteButtonComponent } from '../../inbox/record/record-routing.component';
 import { RoutingHistoryComponent } from '../../inbox/record/routing-history.component';
 
-export type DetailTab = 'summary' | 'tasks' | 'reports' | 'correspondence' | 'updates' | 'comments' | 'files' | 'people' | 'routings' | 'history';
-const DETAIL_TABS: readonly DetailTab[] = ['summary', 'tasks', 'reports', 'correspondence', 'updates', 'comments', 'files', 'people', 'routings', 'history'];
+export type DetailTab = 'summary' | 'tasks' | 'reports' | 'correspondence' | 'updates' | 'comments' | 'files' | 'documents' | 'people' | 'routings' | 'history';
+const DETAIL_TABS: readonly DetailTab[] = ['summary', 'tasks', 'reports', 'correspondence', 'updates', 'comments', 'files', 'documents', 'people', 'routings', 'history'];
 
 interface ActionButton { action: WorkItemAction; label: string; icon: IconName; }
 
@@ -65,7 +66,7 @@ const ICON: Partial<Record<WorkItemAction, IconName>> = {
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     NgTemplateOutlet, MatButtonModule, MatMenuModule, MatTooltipModule, RouterLink, TranslatePipe, IconComponent, AvatarComponent, ...CHIPS,
-    UpdatesComponent, CommentsComponent, ActivityComponent, AttachmentsComponent, WorkItemTasksComponent, RecordReportsComponent, RecordLettersComponent,
+    UpdatesComponent, CommentsComponent, ActivityComponent, AttachmentsComponent, WorkItemTasksComponent, RecordReportsComponent, RecordLettersComponent, RecordDocumentsComponent,
     RouteButtonComponent, DelegationBannerComponent, RoutingHistoryComponent,
   ],
   templateUrl: './work-item-detail.component.html',
@@ -96,7 +97,7 @@ export class WorkItemDetailComponent {
   protected readonly busy = signal(false);
   protected readonly tab = signal<DetailTab>('summary');
   protected readonly TABS = DETAIL_TABS.filter((t) => (t !== 'tasks' || this.auth.has(P.tasks.read)) && (t !== 'reports' || this.auth.has(P.reports.read)) &&
-    (t !== 'correspondence' || this.auth.has(P.correspondence.read)) && (t !== 'routings' || this.auth.has(P.inbox.read)));
+    (t !== 'correspondence' || this.auth.has(P.correspondence.read)) && (t !== 'documents' || this.auth.has(P.documents.read)) && (t !== 'routings' || this.auth.has(P.inbox.read)));
   protected readonly canReadTasks = this.auth.has(P.tasks.read);
   protected readonly canReadReports = this.auth.has(P.reports.read);
   /** Feature 09: the API offers `add_report` on an editable item to people who may create reports. */
@@ -104,6 +105,10 @@ export class WorkItemDetailComponent {
   /** Feature 10: the API offers `add_correspondence` on an open item to people who may register letters. */
   protected readonly canReadLetters = this.auth.has(P.correspondence.read);
   protected readonly canAddLetter = computed(() => this.allowed().has('add_correspondence'));
+  /** Feature 11: the API offers `add_document` on an open record to people who may add documents. */
+  protected readonly canReadDocuments = this.auth.has(P.documents.read);
+  protected readonly canAddDocument = computed(() => this.allowed().has('add_document'));
+  protected readonly documentRecord = computed(() => { const i = this.item(); return i && this.canAddDocument() ? { kind: 'work_item' as const, reference: i.reference } : null; });
   protected readonly reportItem = computed(() => { const i = this.item(); return i ? { id: i.id, reference: i.reference, title: i.title, level: i.confidentiality } : null; });
   /** "Task for this item": the item is open and not archived, and the person may create tasks. */
   protected readonly canAddTask = computed(() => {

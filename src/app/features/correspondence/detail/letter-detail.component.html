@@ -99,6 +99,11 @@
     </ul>
   </ng-template>
 
+  <ng-template #documentsTpl>
+    <div class="sh"><h3>{{ 'documents.title' | t }}</h3></div>
+    <lawms-record-documents kind="correspondence" [recordId]="l.id" [reference]="l.reference" [canAdd]="!!documentRecord()" [reloadKey]="reloadKey()" />
+  </ng-template>
+
   <ng-template #summaryTpl>
     @if (l.summary) { <p class="summary" data-testid="letter-summary">{{ l.summary }}</p> } @else { <p class="muted">{{ 'correspondence.noSummary' | t }}</p> }
   </ng-template>
@@ -107,7 +112,8 @@
     <div class="sections">
       <section class="box"><ng-container *ngTemplateOutlet="factsTpl" /></section>
       <section class="box"><div class="sh"><h3>{{ 'correspondence.fields.summary' | t }}</h3></div><ng-container *ngTemplateOutlet="summaryTpl" /></section>
-      <section class="box"><div class="sh"><h3>{{ 'correspondence.fields.files' | t }} ({{ l.attachmentsCount }})</h3></div><lawms-wi-attachments [itemId]="l.id" [source]="api" [compact]="true" /></section>
+      <section class="box"><div class="sh"><h3>{{ 'correspondence.fields.files' | t }} ({{ l.attachmentsCount }})</h3></div><lawms-wi-attachments [itemId]="l.id" [source]="api" [compact]="true" [documentRecord]="documentRecord()" /></section>
+      @if (canReadDocuments) { <section class="box" data-testid="letter-documents-section"><ng-container *ngTemplateOutlet="documentsTpl" /></section> }
       @if (thread().length > 1) { <section class="box"><ng-container *ngTemplateOutlet="threadTpl" /></section> }
       @if (l.followUps.length) { <section class="box"><ng-container *ngTemplateOutlet="followUpsTpl" /></section> }
       <section class="box"><div class="sh"><h3>{{ 'correspondence.history' | t }}</h3></div><lawms-letter-activity [letterId]="l.id" [people]="people()" [reloadKey]="reloadKey()" /></section>
@@ -117,8 +123,9 @@
       <div class="main">
         <section class="lawms-card pad">
           @if (!viewport.phone()) { <lawms-letter-preview [letterId]="l.id" [reloadKey]="reloadKey()" /> }
-          <lawms-wi-attachments [itemId]="l.id" [source]="api" (changed)="filesChanged()" />
+          <lawms-wi-attachments [itemId]="l.id" [source]="api" [documentRecord]="documentRecord()" (changed)="filesChanged()" />
         </section>
+        @if (canReadDocuments) { <section class="lawms-card pad" data-testid="letter-documents-section"><ng-container *ngTemplateOutlet="documentsTpl" /></section> }
         <section class="lawms-card pad"><div class="sh"><h3>{{ 'correspondence.fields.summary' | t }}</h3></div><ng-container *ngTemplateOutlet="summaryTpl" /></section>
         @if (thread().length > 1) { <section class="lawms-card pad"><ng-container *ngTemplateOutlet="threadTpl" /></section> }
         @if (l.followUps.length) { <section class="lawms-card pad"><ng-container *ngTemplateOutlet="followUpsTpl" /></section> }
