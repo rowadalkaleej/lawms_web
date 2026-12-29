@@ -291,6 +291,45 @@ test('the work item tiles open the items they count', async ({ browser }) => {
   await expect(page.locator('[role="alert"]')).toHaveCount(0);
 });
 
+test('the task tiles open the tasks they count', async ({ browser }) => {
+  const id = ids();
+  const wi = await item('KPI task tiles');
+  const make = (title: string, body: Record<string, unknown> = {}) => mgr.task({ title, workItemId: wi.id, assigneeId: id.mgr, ...body });
+  const finish = async (title: string): Promise<Ref> => {
+    const t = await make(title);
+    await mgr.step(t, 'start');
+    await mgr.step(t, 'complete');
+    return t;
+  };
+  const plain = await make('KPI tile open');
+  const late = await make('KPI tile late', { startDate: day(-10), dueDate: day(-2) });
+  const soon = await make('KPI tile due soon', { dueDate: day(3) });
+  const free = await make('KPI tile nobody', { assigneeId: null });
+  const done = await finish('KPI tile done');
+  const old = await finish('KPI tile done long ago');
+  psql(`UPDATE lawms.tasks SET completed_at_utc = now() - interval '400 days' WHERE id = '${old.id}'`);
+
+  const page = await asUser(browser, USERS.kpiMgr.email);
+  const rows = page.getByTestId('task-row');
+  // The manager can open every task, so the list is as long as the number on the tile.
+  const check = async (code: string, shown: Ref[], hidden: Ref[]): Promise<void> => {
+    await page.goto('/dashboard');
+    const tile = page.getByTestId(`tile-${code}`);
+    const n = Number(await tile.locator('strong').textContent());
+    await tile.click();
+    await expect(page).toHaveURL(/\/tasks\?scope=all/);
+    for (const t of shown) await expect(rows.filter({ hasText: t.reference })).toBeVisible();
+    await expect(rows).toHaveCount(n);
+    for (const t of hidden) await expect(rows.filter({ hasText: t.reference })).toHaveCount(0);
+    await expect(page.locator('[role="alert"]')).toHaveCount(0);
+  };
+  await check('open_tasks', [plain, late, soon, free], [done, old]);
+  await check('tasks_completed', [done], [plain, old]);
+  await check('overdue_tasks', [late], [plain, soon, done]);
+  await check('unassigned_tasks', [free], [plain, late, done]);
+  await check('due_soon', [soon], [plain, late, done]);
+});
+
 test('manager changes the KPI settings and deletes a task keeping its KPI history', async ({ browser }) => {
   const id = ids();
   const t = await mgr.task({ title: 'KPI delete me', assigneeId: id.mgr, dueDate: day(1) });

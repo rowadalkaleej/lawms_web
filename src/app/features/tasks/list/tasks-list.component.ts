@@ -11,13 +11,16 @@ import { firstValueFrom, fromEvent } from 'rxjs';
 import { errorMessage } from '../../../core/i18n/error-message';
 import { LanguageService } from '../../../core/i18n/language.service';
 import { TranslatePipe } from '../../../core/i18n/translate.pipe';
+import { LookupsStore } from '../../../core/lookups/lookups.store';
 import { IconComponent } from '../../../core/ui/icon.component';
 import { SidePanel } from '../../../layout/side-panel/side-panel.service';
 import { Viewport } from '../../../layout/viewport';
+import { PersonPickerComponent } from '../../../shared/person-picker/person-picker.component';
+import { CATEGORY_LIST } from '../../work-items/data/work-items.store';
 import { CHIPS } from '../../work-items/shared/chips';
 import { CreateTaskComponent } from '../create/create-task.component';
-import { DueGroup, dueGroup, taskFilterCount, taskParamsFromQuery, taskQueryFromParams } from '../data/task-query';
-import { PRIORITIES, PagedResult, STATUSES, SCOPES, TaskCounts, TaskListItem, TaskQuery, TaskScope, TaskSort } from '../data/task.models';
+import { DUE_WITHIN_MAX, DueGroup, dueGroup, dueWithinDays, taskFilterCount, taskParamsFromQuery, taskQueryFromParams } from '../data/task-query';
+import { PRIORITIES, PagedResult, PersonOption, STATUSES, SCOPES, TaskCounts, TaskListItem, TaskQuery, TaskScope, TaskSort } from '../data/task.models';
 import { TasksApi } from '../data/tasks.api';
 import { TasksStore } from '../data/tasks.store';
 import { TaskDetailComponent } from '../detail/task-detail.component';
@@ -40,7 +43,7 @@ const GROUPS: readonly DueGroup[] = ['overdue', 'today', 'week', 'later', 'none'
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     FormsModule, MatButtonModule, MatFormFieldModule, MatMenuModule, MatPaginatorModule, MatSelectModule, TranslatePipe, IconComponent,
-    TaskViewsComponent, ...CHIPS, ...TASK_CHIPS,
+    TaskViewsComponent, PersonPickerComponent, ...CHIPS, ...TASK_CHIPS,
   ],
   templateUrl: './tasks-list.component.html',
   styleUrl: './tasks-list.component.scss',
@@ -50,11 +53,13 @@ export class TasksListComponent {
   protected readonly store = inject(TasksStore);
   private readonly router = inject(Router);
   private readonly route = inject(ActivatedRoute);
+  private readonly lookups = inject(LookupsStore);
   protected readonly panel = inject(SidePanel);
   protected readonly viewport = inject(Viewport);
   protected readonly language = inject(LanguageService);
   protected readonly STATUSES = STATUSES;
   protected readonly PRIORITIES = PRIORITIES;
+  protected readonly DUE_WITHIN_MAX = DUE_WITHIN_MAX;
 
   private readonly params = toSignal(this.route.queryParams, { initialValue: {} });
   protected readonly query = computed(() => taskQueryFromParams(this.params()));
@@ -65,6 +70,17 @@ export class TasksListComponent {
   protected readonly error = signal('');
   protected readonly searchText = signal('');
   protected readonly showFilters = signal(false);
+  protected readonly categories = computed(() => this.lookups.items(CATEGORY_LIST));
+  private readonly picked = signal<PersonOption | null>(null);
+  /** The person in the assignee filter. A link only has the id: the name then comes from the tasks found. */
+  protected readonly assignee = computed<PersonOption[]>(() => {
+    const id = this.query().assigneeId;
+    const picked = this.picked();
+    if (!id) return [];
+    if (picked?.user.id === id) return [picked];
+    const user = this.result()?.items.find((t) => t.assignee?.id === id)?.assignee;
+    return user ? [{ user, jobTitleEn: null, jobTitleAr: null, isAvailable: true }] : [];
+  });
   protected readonly canCreate = computed(() => this.store.meta()?.canCreate ?? false);
   /** Scopes the caller can use: the counts answer null for the ones needing tasks.read_all. */
   protected readonly scopes = computed(() => SCOPES.filter((s) => { const c = this.counts(); return !c || c[COUNT_KEY[s]] !== null; }));
@@ -79,6 +95,7 @@ export class TasksListComponent {
   constructor() {
     inject(DestroyRef).onDestroy(() => this.timer && clearTimeout(this.timer));
     void this.store.ensureMeta().catch(() => undefined);
+    void this.lookups.ensure().catch(() => undefined);
     effect(() => {
       const q = this.query();
       untracked(() => { this.searchText.set(q.q ?? ''); void this.load(q); });
@@ -96,6 +113,8 @@ export class TasksListComponent {
     this.timer = setTimeout(() => this.navigate({ ...this.query(), q: value.trim() || undefined, page: 1 }), 300);
   }
   protected setFilter<K extends keyof TaskQuery>(key: K, value: TaskQuery[K]): void { this.navigate({ ...this.query(), [key]: value, page: 1 }); }
+  protected setAssignee(people: PersonOption[]): void { this.picked.set(people[0] ?? null); this.setFilter('assigneeId', people[0]?.user.id); }
+  protected setDueWithin(days: string): void { this.setFilter('dueWithin', dueWithinDays(days)); }
   protected setSort(sort: TaskSort): void { this.navigate({ ...this.query(), sort, page: 1 }); }
   protected clearFilters(): void { const q = this.query(); this.navigate({ scope: q.scope, q: q.q, page: 1, pageSize: q.pageSize, sort: q.sort }); }
   protected onPage(e: PageEvent): void { this.navigate({ ...this.query(), page: e.pageIndex + 1, pageSize: e.pageSize }); }

@@ -106,7 +106,7 @@ export interface LetterReportRow {
 }
 export interface LetterReport { period: KpiPeriod; team: LetterReportRow; rows: LetterReportRow[]; }
 export interface OverviewTeam { overloaded: number; overdueTotal: number; reviewsWaiting: number; }
-export interface OverviewKpis { load: WorkloadRow; dueSoon: number; onTimeRate: KpiRate; onTimeTarget: number | null; reviewsWaiting: number; team: OverviewTeam | null;
+export interface OverviewKpis { load: WorkloadRow; dueSoon: number; dueSoonDays: number; onTimeRate: KpiRate; onTimeTarget: number | null; reviewsWaiting: number; team: OverviewTeam | null;
   /** Feature 09: the viewer's draft and in-approval reports (null without reports.read). */
   myReportsInPreparation?: number | null; }
 

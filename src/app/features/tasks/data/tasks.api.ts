@@ -173,5 +173,11 @@ export function listParams(q: TaskQuery, withScope: boolean): HttpParams {
   if (q.dueFrom) p = p.set('dueFrom', q.dueFrom);
   if (q.dueTo) p = p.set('dueTo', q.dueTo);
   if (q.noDueDate) p = p.set('noDueDate', true);
+  if (q.categoryId?.length) p = p.set('categoryId', q.categoryId.join(','));
+  if (q.overdue) p = p.set('overdue', true);
+  if (q.unassigned) p = p.set('unassigned', true);
+  if (q.dueWithin !== undefined) p = p.set('dueWithin', q.dueWithin);
+  if (q.completedFrom) p = p.set('completedFrom', q.completedFrom);
+  if (q.completedTo) p = p.set('completedTo', q.completedTo);
   return p;
 }

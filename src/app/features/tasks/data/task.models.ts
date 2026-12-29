@@ -88,6 +88,7 @@ export interface TaskCounts {
 
 export interface TaskQuery {
   scope: TaskScope; q?: string; status?: string[]; priority?: string[]; typeId?: string[]; workItemId?: string; assigneeId?: string;
+  categoryId?: string[]; overdue?: boolean; unassigned?: boolean; dueWithin?: number; completedFrom?: string; completedTo?: string;
   dueFrom?: string; dueTo?: string; noDueDate?: boolean; sort?: TaskSort; archived?: boolean; page: number; pageSize: number;
 }
 
