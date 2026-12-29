@@ -20,6 +20,8 @@ export function queryFromParams(p: Params): WorkItemQuery {
     ownerId: typeof p['owner'] === 'string' && p['owner'] ? p['owner'] : undefined,
     dueFrom: isDate(p['from']) ? p['from'] : undefined,
     dueTo: isDate(p['to']) ? p['to'] : undefined,
+    closedFrom: isDate(p['closedFrom']) ? p['closedFrom'] : undefined,
+    closedTo: isDate(p['closedTo']) ? p['closedTo'] : undefined,
     overdue: p['overdue'] === '1' || p['overdue'] === 'true' || undefined,
     sort,
     page,
@@ -40,6 +42,8 @@ export function paramsFromQuery(q: WorkItemQuery): Params {
     owner: q.ownerId ?? null,
     from: q.dueFrom ?? null,
     to: q.dueTo ?? null,
+    closedFrom: q.closedFrom ?? null,
+    closedTo: q.closedTo ?? null,
     overdue: q.overdue ? '1' : null,
     sort: q.sort && q.sort !== 'due' ? q.sort : null,
     page: q.page > 1 ? q.page : null,
@@ -49,7 +53,7 @@ export function paramsFromQuery(q: WorkItemQuery): Params {
 
 export function filterCount(q: WorkItemQuery): number {
   return (q.categoryId?.length ? 1 : 0) + (q.status?.length ? 1 : 0) + (q.priority?.length ? 1 : 0) + (q.confidentiality?.length ? 1 : 0)
-    + (q.ownerId ? 1 : 0) + (q.dueFrom || q.dueTo ? 1 : 0) + (q.overdue ? 1 : 0);
+    + (q.ownerId ? 1 : 0) + (q.dueFrom || q.dueTo ? 1 : 0) + (q.closedFrom || q.closedTo ? 1 : 0) + (q.overdue ? 1 : 0);
 }
 
 function isDate(v: unknown): v is string {

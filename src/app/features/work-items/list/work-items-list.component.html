@@ -69,6 +69,8 @@
         </div>
         <label class="date"><span>{{ 'workItems.filters.dueFrom' | t }}</span><input type="date" [value]="query().dueFrom ?? ''" (change)="setFilter('dueFrom', $any($event.target).value || undefined)" /></label>
         <label class="date"><span>{{ 'workItems.filters.dueTo' | t }}</span><input type="date" [value]="query().dueTo ?? ''" (change)="setFilter('dueTo', $any($event.target).value || undefined)" /></label>
+        <label class="date"><span>{{ 'workItems.filters.closedFrom' | t }}</span><input type="date" [value]="query().closedFrom ?? ''" (change)="setFilter('closedFrom', $any($event.target).value || undefined)" data-testid="filter-closed-from" /></label>
+        <label class="date"><span>{{ 'workItems.filters.closedTo' | t }}</span><input type="date" [value]="query().closedTo ?? ''" (change)="setFilter('closedTo', $any($event.target).value || undefined)" data-testid="filter-closed-to" /></label>
         @if (filters()) { <button mat-button type="button" (click)="clearFilters()" data-testid="clear-filters">{{ 'workItems.filters.clear' | t }}</button> }
       </div>
     }

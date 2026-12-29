@@ -1267,6 +1267,8 @@
       "clear": "Clear filters",
       "dueFrom": "Due from",
       "dueTo": "Due to",
+      "closedFrom": "Closed from",
+      "closedTo": "Closed to",
       "overdue": "Overdue only"
     },
     "fields": {
