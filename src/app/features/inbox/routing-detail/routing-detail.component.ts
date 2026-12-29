@@ -30,6 +30,7 @@ export const FORWARDABLE: Record<SubjectKind, readonly RoutingPurpose[]> = {
   task: ['action', 'response', 'coordination', 'information'],
   correspondence: ['action', 'response', 'information'],
   report: ['information'],
+  document: ['information'],
 };
 const PRIMARY: readonly RoutingAction[] = ['acknowledge', 'start', 'complete', 'mark_read', 'resend'];
 const SECONDARY: readonly RoutingAction[] = ['return', 'forward', 'open_record'];

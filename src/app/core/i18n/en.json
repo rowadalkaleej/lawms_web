@@ -989,7 +989,8 @@
       "Configuration": "Configuration lists",
       "Audit": "Audit",
       "WorkItems": "Work items",
-      "Notifications": "Notifications"
+      "Notifications": "Notifications",
+      "Documents": "Documents"
     },
     "detail": {
       "panelTitle": "Audit entry",
@@ -2210,7 +2211,8 @@
       "work_item": "Work item",
       "task": "Task",
       "report": "Report",
-      "correspondence": "Letter"
+      "correspondence": "Letter",
+      "document": "Document"
     },
     "empty": {
       "pending": "Nothing is waiting for your action.",
@@ -2260,7 +2262,8 @@
     "access": {
       "ok": "Has access",
       "will_be_added": "Will get access",
-      "refused": "Can't receive"
+      "refused": "Can't receive",
+      "document_will_be_added": "Will be able to open this document"
     },
     "refusal": {
       "not_found": "not found",
@@ -2269,7 +2272,8 @@
       "self": "that is you",
       "no_record_access": "can't open this record and you can't add them",
       "cannot_add": "can't be added to this record",
-      "already_responsible": "already responsible for this record"
+      "already_responsible": "already responsible for this record",
+      "cannot_open_document": "can't open this document and you can't add them"
     },
     "warnings": {
       "away": "{name} is not available now.",
@@ -2293,7 +2297,9 @@
       "removeRefused": "Remove the people who can't receive it.",
       "confirmAdd": "Confirm giving them access, or remove them.",
       "addAsMembers": "Give access to this record to: {names}",
-      "requiresAck": "Ask them to acknowledge receipt"
+      "requiresAck": "Ask them to acknowledge receipt",
+      "titleDocument": "Send this document",
+      "addAsReaders": "Will be able to open this document: {names}"
     },
     "delegation": {
       "to": "Delegated to {name}",
@@ -3289,7 +3295,8 @@
     "kind": {
       "work_item": "Work item",
       "report": "Report",
-      "correspondence": "Letter"
+      "correspondence": "Letter",
+      "document": "Document"
     }
   },
   "documents": {
@@ -3538,6 +3545,7 @@
       "sent": "{actor} sent it",
       "archived": "{actor} archived it",
       "unarchived": "{actor} restored it from the archive"
-    }
+    },
+    "sentTo": "Sent to"
   }
 }

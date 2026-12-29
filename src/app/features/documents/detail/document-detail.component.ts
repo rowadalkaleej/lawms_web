@@ -20,6 +20,8 @@ import { PageCrumb } from '../../../layout/page-crumb';
 import { SidePanel } from '../../../layout/side-panel/side-panel.service';
 import { Viewport } from '../../../layout/viewport';
 import { UserReference } from '../../admin/admin.models';
+import { RouteButtonComponent } from '../../inbox/record/record-routing.component';
+import { RoutingHistoryComponent } from '../../inbox/record/routing-history.component';
 import { ReasonDialogComponent, ReasonDialogData } from '../../work-items/dialogs/reason.dialog';
 import { CHIPS, personName } from '../../work-items/shared/chips';
 import { DOCUMENT_LIMITS, DocumentAction, DocumentDetail, DocumentSavedResponse } from '../data/document.models';
@@ -43,7 +45,7 @@ const REASON_ROUTE: Partial<Record<DocumentAction, DocumentReasonRoute>> = { pla
 
 /**
  * One document (06-frontend §2), in the side panel or as a full page: header with chips, the legal hold line, a preview of the current
- * version, every version newest first, details and history. One main button, "New version"; the rest under "More", all from
+ * version, every version newest first, details, who it was sent to and history. One main button, "New version", with "Send" beside it; the rest under "More", all from
  * `allowedActions`. The server decides who opens it: someone who is assigned may not hold `documents.read`, so nothing here needs it.
  */
 @Component({
@@ -52,7 +54,7 @@ const REASON_ROUTE: Partial<Record<DocumentAction, DocumentReasonRoute>> = { pla
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     NgTemplateOutlet, MatButtonModule, MatMenuModule, RouterLink, TranslatePipe, IconComponent, ...CHIPS, ...DOCUMENT_CHIPS, DocumentActivityComponent,
-    DocumentPreviewComponent, DocumentVersionsComponent,
+    DocumentPreviewComponent, DocumentVersionsComponent, RouteButtonComponent, RoutingHistoryComponent,
   ],
   templateUrl: './document-detail.component.html',
   styleUrl: './document-detail.component.scss',
@@ -70,6 +72,7 @@ export class DocumentDetailComponent {
   private readonly crumb = inject(PageCrumb);
   private readonly notifications = inject(NotificationsStore);
   protected readonly canList = inject(AuthStore).has(P.documents.read);
+  protected readonly canRoute = inject(AuthStore).has(P.inbox.read);
   protected readonly viewport = inject(Viewport);
   protected readonly language = inject(LanguageService);
 
@@ -210,7 +213,7 @@ export class DocumentDetailComponent {
     else void this.router.navigate([this.canList ? '/documents' : '/overview']);
   }
 
-  private async afterChange(): Promise<void> {
+  protected async afterChange(): Promise<void> {
     this.store.notifyChanged(this.reference());
     this.reloadKey.update((k) => k + 1);
     await this.load();

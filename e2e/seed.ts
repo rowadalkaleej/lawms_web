@@ -97,6 +97,18 @@ export const USERS = {
   rrPlain: { email: 'rr.plain@e2e.test', en: ['Test', 'Guest'], ar: ['اختبار', 'الضيف'], gender: 2 },
   /** Feature 10: may read letters but is on no restricted item. */
   coOut: { email: 'co.out@e2e.test', en: ['Test', 'Stranger'], ar: ['اختبار', 'الغريب'], gender: 2 },
+  /** Feature 11: adds documents. */
+  dcEmp: { email: 'dc.emp@e2e.test', en: ['Test', 'Employee'], ar: ['اختبار', 'الموظف'], gender: 1 },
+  /** Feature 11: supervisor who manages documents but opens only the restricted ones they are assigned to. */
+  dcLead: { email: 'dc.lead@e2e.test', en: ['Test', 'Captain'], ar: ['اختبار', 'قائد الفريق'], gender: 2 },
+  /** Feature 11: marks versions as approved; adds nothing. */
+  dcAppr: { email: 'dc.appr@e2e.test', en: ['Test', 'Endorser'], ar: ['اختبار', 'المصادق'], gender: 1 },
+  /** Feature 11: the department manager (every permission, also records.full_access). */
+  dcMgr: { email: 'dc.mgr@e2e.test', en: ['Test', 'Principal'], ar: ['اختبار', 'مدير القسم'], gender: 1 },
+  /** Feature 11: reads documents but is on no restricted record. */
+  dcOut: { email: 'dc.out@e2e.test', en: ['Test', 'Bystander'], ar: ['اختبار', 'غير المعني'], gender: 2 },
+  /** Feature 11: no permission at all; opens only the documents they are named on. */
+  dcNamed: { email: 'dc.named@e2e.test', en: ['Test', 'Reader'], ar: ['اختبار', 'القارئ'], gender: 1 },
 } as const;
 
 /** Feature 09 report types (the app ships defaults; e2e uses its own names). */
@@ -115,6 +127,13 @@ export const CATEGORIES = [
 export const TASK_TYPES = [
   { code: 'e2e_review', en: 'Review', ar: 'مراجعة', color: '#264089' },
   { code: 'e2e_drafting', en: 'Drafting', ar: 'صياغة', color: '#1AA152' },
+] as const;
+
+/** Feature 11 document categories (configuration list values). */
+export const DOCUMENT_CATEGORIES = [
+  { code: 'e2e_agreements', en: 'Agreements', ar: 'اتفاقيات', color: '#264089' },
+  { code: 'e2e_evidence', en: 'Evidence', ar: 'أدلة', color: '#F68C1F' },
+  { code: 'e2e_forms', en: 'Forms', ar: 'نماذج', color: '#1AA152' },
 ] as const;
 
 function category(c: { code: string; en: string; ar: string; color: string }, order: number, list = 'work_item_categories'): string {
@@ -192,6 +211,12 @@ export function seed(): void {
   const coWorker = role('e2e_co_worker', 'E2E letters', 'مراسلات الاختبار', coPermissions);
   const coLead = role('e2e_co_lead', 'E2E letter approver', 'معتمد مراسلات الاختبار', [...coPermissions, 'approvals.perform']);
   const manager = role('e2e_rr_manager', 'E2E department manager', 'مدير إدارة الاختبار', ALL_PERMISSIONS);
+  const dcWorker = role('e2e_dc_worker', 'E2E documents', 'مستندات الاختبار',
+    [...coPermissions, 'reports.read', 'reports.create', 'documents.read', 'documents.create']);
+  const dcLead = role('e2e_dc_lead', 'E2E document lead', 'قائد مستندات الاختبار',
+    [...coPermissions, 'documents.read', 'documents.create', 'documents.manage', 'approvals.perform']);
+  const dcApprover = role('e2e_dc_approver', 'E2E document approver', 'معتمد مستندات الاختبار',
+    ['work_items.read', 'inbox.read', 'correspondence.read', 'documents.read', 'approvals.perform']);
   const tkReader = role('e2e_tk_reader', 'E2E task reader', 'قارئ مهام الاختبار', ['work_items.read', 'tasks.read']);
   const sql = [
     'BEGIN;',
@@ -201,6 +226,8 @@ export function seed(): void {
     'TRUNCATE lawms.notifications, lawms.notification_events, lawms.email_deliveries, lawms.pending_actions, lawms.user_notification_preferences, lawms.user_notification_settings,'
       + ' lawms.notification_type_settings, lawms.action_reminder_policies, lawms.working_time_settings, lawms.non_working_days;',
     'UPDATE lawms.job_titles SET is_active = true;',
+    // Feature 11: documents, before the records they are on. TRUNCATE passes the row trigger that protects held documents.
+    'TRUNCATE lawms.documents, lawms.document_versions, lawms.document_people, lawms.document_activities, lawms.document_counters;',
     // Feature 05: work items and their settings (back to the defaults).
     'TRUNCATE lawms.work_items, lawms.work_item_people, lawms.work_item_activities, lawms.work_item_updates, lawms.work_item_update_requests,'
       + ' lawms.work_item_comments, lawms.work_item_closure_requests, lawms.work_item_attachments, lawms.deleted_records, lawms.work_item_counters CASCADE;',
@@ -211,6 +238,7 @@ export function seed(): void {
     ...CATEGORIES.map((c, i) => category(c, i)),
     ...TASK_TYPES.map((c, i) => category(c, i, 'task_types')),
     ...REPORT_TYPES.map((c, i) => category(c, i, 'report_types')),
+    ...DOCUMENT_CATEGORIES.map((c, i) => category(c, i, 'document_categories')),
     'TRUNCATE lawms.user_permission_overrides, lawms.user_sessions, lawms.refresh_tokens, lawms.user_roles, lawms.role_claims, lawms.user_claims, lawms.user_tokens, lawms.user_logins, lawms.audit_logs, lawms.users, lawms.roles CASCADE;',
     // Feature 07: routings and the inbox settings.
     'TRUNCATE lawms.routings, lawms.routing_sends, lawms.routing_counters CASCADE;',
@@ -247,6 +275,9 @@ export function seed(): void {
     coWorker.sql,
     coLead.sql,
     manager.sql,
+    dcWorker.sql,
+    dcLead.sql,
+    dcApprover.sql,
     user(USERS.admin, [admin.id], false),
     user(USERS.manager, [admin.id], false),
     user(USERS.viewer, [viewer.id], false),
@@ -295,6 +326,12 @@ export function seed(): void {
     user(USERS.coOut, [coWorker.id], false),
     user(USERS.rrMgr, [manager.id], false),
     user(USERS.rrPlain, [], false),
+    user(USERS.dcEmp, [dcWorker.id], false),
+    user(USERS.dcLead, [dcLead.id], false),
+    user(USERS.dcAppr, [dcApprover.id], false),
+    user(USERS.dcMgr, [manager.id], false),
+    user(USERS.dcOut, [dcWorker.id], false),
+    user(USERS.dcNamed, [], false),
     pendingAction(USERS.notified.email, 'TSK-118', 'Review the supply contract', 'مراجعة عقد التوريد', 'urgent', '/profile', 30, 1),
     pendingAction(USERS.notified.email, 'WI-2026-041', 'Reply to the ministry letter', 'الرد على مراسلة الوزارة', 'high', '/overview', 20, 0),
     'COMMIT;',

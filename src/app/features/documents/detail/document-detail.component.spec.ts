@@ -7,15 +7,25 @@ import { LanguageService } from '../../../core/i18n/language.service';
 import { NotificationsStore } from '../../../core/notifications/notifications.store';
 import { documentDetail, documentMeta, documentVersion, emptyPage, noPhotos, person } from '../../../testing/document-fakes';
 import { makeUser } from '../../../testing/fixtures';
+import { InboxApi } from '../../inbox/data/inbox.api';
+import { RoutingHistoryRow } from '../../inbox/data/inbox.models';
 import { DocumentDetail } from '../data/document.models';
 import { DocumentsApi } from '../data/documents.api';
 import { DocumentDetailComponent } from './document-detail.component';
+
+const sent = {
+  id: 'r1', reference: 'RT-2026-0001', purpose: 'information', from: person('u1'), to: person('u2'), status: 'received', createdAt: '2026-12-21T09:00:00Z',
+  acknowledgedAt: null, finishedAt: null, dueDate: null, overdue: false, subjectKind: 'document', subjectReference: 'DOC-2026-0001', instructions: null,
+  response: null, reason: null, textHidden: false, parentReference: null,
+} as RoutingHistoryRow;
 
 describe('DocumentDetailComponent', () => {
   let answer: () => Observable<DocumentDetail>;
   const meta = vi.fn(() => of(documentMeta));
   const content = vi.fn(() => of(new Blob(['x'])));
   const approve = vi.fn();
+  const options = vi.fn(() => of({ purposes: ['information'], activeDelegation: null, canRoute: true }));
+  const history = vi.fn((...args: unknown[]) => of({ items: args.length ? [sent] : [], totalCount: 1 }));
   let fixture: ComponentFixture<DocumentDetailComponent>;
 
   const show = async (d: Partial<DocumentDetail> | ApiError, inPanel = false) => {
@@ -30,7 +40,7 @@ describe('DocumentDetailComponent', () => {
   const text = (id: string) => all(id)[0]?.textContent?.trim() ?? null;
 
   beforeEach(() => {
-    for (const f of [meta, content]) f.mockClear();
+    for (const f of [meta, content, options, history]) f.mockClear();
     approve.mockReset().mockImplementation(() => of({ version: 8 }));
     vi.spyOn(URL, 'createObjectURL').mockReturnValue('blob:test/1');
     vi.spyOn(URL, 'revokeObjectURL').mockReturnValue(undefined);
@@ -38,6 +48,7 @@ describe('DocumentDetailComponent', () => {
       providers: [
         provideRouter([]), noPhotos, { provide: NotificationsStore, useValue: { readFor: () => undefined } },
         { provide: DocumentsApi, useValue: { get: () => answer(), meta, content, approve, activity: emptyPage } },
+        { provide: InboxApi, useValue: { options, history } },
       ],
     });
     TestBed.inject(LanguageService).set('en');
@@ -45,13 +56,26 @@ describe('DocumentDetailComponent', () => {
   });
   afterEach(() => { vi.restoreAllMocks(); });
 
-  it('offers only what the server allows, and never "send" before it is built', async () => {
+  it('offers only what the server allows, with "Send" beside the main button', async () => {
+    TestBed.inject(AuthStore).setUser(makeUser(['documents.read', 'inbox.read']));
     await show({ allowedActions: ['send'] });
     expect(all('action-add_version').length + all('action-more').length).toBe(0);
-    await show({ allowedActions: ['add_version', 'edit', 'send'] });
+    expect(text('route-record')).toBe('Send');
+    expect(options).toHaveBeenCalledWith('document', 'd1', false);
+    await show({ allowedActions: ['add_version', 'edit'] });
     expect(text('action-add_version')).toContain('New version');
     expect(all('action-more').length).toBe(1);
-    expect(all('action-send').length).toBe(0);
+    expect(all('route-record').length).toBe(0);
+  });
+
+  it.each([false, true])('shows who it was sent to, only to someone who has an inbox (in the panel: %s)', async (inPanel) => {
+    await show({}, inPanel);
+    expect(all('document-sent-to').length).toBe(0);
+    expect(history).not.toHaveBeenCalled();
+    TestBed.inject(AuthStore).setUser(makeUser(['documents.read', 'inbox.read']));
+    await show({}, inPanel);
+    expect(history.mock.calls[0].slice(0, 2)).toEqual(['document', 'd1']);
+    expect(text('document-sent-to')).toMatch(/Sent to.*RT-2026-0001/s);
   });
 
   it('names the state of the versions in the header', async () => {

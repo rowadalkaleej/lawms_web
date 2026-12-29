@@ -66,11 +66,11 @@ export function sendProblems(p: PurposeMeta | null, recipients: number, max: num
           [label]="r.singleRecipient ? 'inbox.fields.recipient' : 'inbox.fields.recipients'" [states]="states()" testId="rt-recipients" />
         @if (preview()?.refused?.length) {
           <ul class="refused" data-testid="rt-refused">
-            @for (x of preview()!.refused; track x.userId) { <li>{{ refusedName(x.userId) }}: {{ 'inbox.refusal.' + x.reason | t }}</li> }
+            @for (x of preview()!.refused; track x.userId) { <li>{{ refusedName(x.userId) }}: {{ refusalText(x.reason) | t }}</li> }
           </ul>
         }
         @if (needsAdd()) {
-          <mat-checkbox [checked]="addAsMembers()" (change)="addAsMembers.set($event.checked)" data-testid="rt-add-members">{{ 'inbox.send.addAsMembers' | t: { names: addedNames() } }}</mat-checkbox>
+          <mat-checkbox [checked]="addAsMembers()" (change)="addAsMembers.set($event.checked)" data-testid="rt-add-members">{{ (isDocument ? 'inbox.send.addAsReaders' : 'inbox.send.addAsMembers') | t: { names: addedNames() } }}</mat-checkbox>
         }
 
         <mat-form-field appearance="outline">
@@ -130,6 +130,8 @@ export class SendRoutingDialogComponent {
   private readonly ref = inject(MatDialogRef<SendRoutingDialogComponent, SendRoutingResponse | undefined>);
   private readonly api = inject(InboxApi);
   private readonly language = inject(LanguageService);
+  /** A document gets a reader, never a member of its record (11 03-design §10). */
+  protected readonly isDocument = this.target.kind === 'document';
   protected readonly PRIORITIES = PRIORITIES;
   protected readonly icon = PURPOSE_ICON;
   protected readonly max = INSTRUCTIONS_MAX;
@@ -159,7 +161,7 @@ export class SendRoutingDialogComponent {
     const out: Record<string, PickedState> = {};
     if (!p) return out;
     for (const u of p.ok) out[u.id] = { state: 'ok', label: this.language.t('inbox.access.ok') };
-    for (const u of p.willBeAdded) out[u.id] = { state: 'will_be_added', label: this.language.t('inbox.access.will_be_added') };
+    for (const u of p.willBeAdded) out[u.id] = { state: 'will_be_added', label: this.language.t(this.isDocument ? 'inbox.access.document_will_be_added' : 'inbox.access.will_be_added') };
     for (const r of p.refused) out[r.userId] = { state: 'refused', label: this.language.t('inbox.access.refused') };
     return out;
   });
@@ -168,7 +170,7 @@ export class SendRoutingDialogComponent {
     this.preview()?.refused.length ?? 0, this.needsAdd(), this.addAsMembers()));
   protected readonly title = computed(() => this.target.forwardOf ? 'inbox.send.forwardTitle'
     : this.target.resendOf ? 'inbox.send.resendTitle'
-    : this.target.fixedPurpose ? `inbox.send.title_${this.target.fixedPurpose}` : 'inbox.send.title');
+    : this.target.fixedPurpose ? `inbox.send.title_${this.target.fixedPurpose}` : this.isDocument ? 'inbox.send.titleDocument' : 'inbox.send.title');
 
   private previewId = 0;
   private timer: ReturnType<typeof setTimeout> | null = null;
@@ -210,6 +212,8 @@ export class SendRoutingDialogComponent {
     const p = this.people().find((x) => x.user.id === id);
     return p ? this.language.pick(p.user.fullNameAr, p.user.fullNameEn) : '';
   }
+
+  protected refusalText(reason: string): string { return this.isDocument && (reason === 'cannot_add' || reason === 'no_record_access') ? 'inbox.refusal.cannot_open_document' : `inbox.refusal.${reason}`; }
 
   private warningText(w: string): string {
     if (w.startsWith('recipient_not_available:')) {

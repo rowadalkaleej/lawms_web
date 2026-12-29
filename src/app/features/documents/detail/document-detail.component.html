@@ -21,6 +21,7 @@
         @if (actions().primary; as p) {
           <button mat-flat-button class="lawms-cta" type="button" [disabled]="busy()" (click)="run(p)" [attr.data-testid]="'action-' + p"><lawms-icon [name]="icon(p)" [size]="16" class="gap" />{{ label(p, d) | t }}</button>
         }
+        @if (d.allowedActions.includes('send')) { <lawms-route-button kind="document" [recordId]="d.id" [reference]="d.reference" [title]="d.title" label="inbox.send.send" [reloadKey]="reloadKey()" (sent)="afterChange()" /> }
         @if (actions().menu.length) {
           <button mat-stroked-button type="button" [matMenuTriggerFor]="moreMenu" data-testid="action-more"><lawms-icon name="more" [size]="16" class="gap" />{{ 'common.more' | t }}</button>
           <mat-menu #moreMenu="matMenu">
@@ -63,6 +64,10 @@
     <div class="sh"><h3>{{ 'documents.versions' | t }} ({{ d.versions.length }})</h3></div>
     <lawms-document-versions [versions]="d.versions" [current]="d.currentNumber" [busy]="busy()" (act)="onVersion($event)" />
   </ng-template>
+  <ng-template #sentTpl>
+    <div class="sh"><h3>{{ 'documents.sentTo' | t }}</h3></div>
+    <lawms-routing-history kind="document" [recordId]="d.id" [reloadKey]="reloadKey()" />
+  </ng-template>
   <ng-template #historyTpl>
     <div class="sh"><h3><lawms-icon name="history" [size]="16" />{{ 'documents.history' | t }}</h3></div>
     <lawms-document-activity [documentId]="d.id" [reloadKey]="reloadKey()" />
@@ -72,6 +77,7 @@
     <div class="sections">
       <section class="box"><ng-container *ngTemplateOutlet="factsTpl" /></section>
       <section class="box"><ng-container *ngTemplateOutlet="versionsTpl" /></section>
+      @if (canRoute) { <section class="box" data-testid="document-sent-to"><ng-container *ngTemplateOutlet="sentTpl" /></section> }
       <section class="box"><ng-container *ngTemplateOutlet="historyTpl" /></section>
     </div>
   } @else {
@@ -79,6 +85,7 @@
       <div class="main">
         @if (previewed(); as v) { <section class="lawms-card pad"><lawms-document-preview [documentId]="d.id" [version]="v" /></section> }
         <section class="lawms-card pad"><ng-container *ngTemplateOutlet="versionsTpl" /></section>
+        @if (canRoute) { <section class="lawms-card pad" data-testid="document-sent-to"><ng-container *ngTemplateOutlet="sentTpl" /></section> }
       </div>
       <aside class="side">
         <section class="lawms-card pad"><ng-container *ngTemplateOutlet="factsTpl" /></section>

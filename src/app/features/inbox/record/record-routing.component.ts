@@ -50,13 +50,14 @@ abstract class RecordRoutingBase {
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [MatButtonModule, TranslatePipe, IconComponent],
   template: `@if (options()?.purposes?.length) {
-    <button mat-stroked-button type="button" (click)="open()" data-testid="route-record"><lawms-icon name="send" [size]="16" class="gap" />{{ 'inbox.route' | t }}</button>
+    <button mat-stroked-button type="button" (click)="open()" data-testid="route-record"><lawms-icon name="send" [size]="16" class="gap" />{{ label() | t }}</button>
   }`,
   styles: `.gap { margin-inline-end: 6px; }`,
 })
 export class RouteButtonComponent extends RecordRoutingBase {
   readonly reference = input.required<string>();
   readonly title = input<string | null>(null);
+  readonly label = input('inbox.route');
   /** After a send: the record may have changed (transfer, members added). */
   readonly sent = output<SendRoutingResponse>();
   private readonly dialog = inject(MatDialog);

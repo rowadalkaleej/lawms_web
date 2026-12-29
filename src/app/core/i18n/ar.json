@@ -989,7 +989,8 @@
       "Configuration": "القوائم المرجعية",
       "Audit": "التدقيق",
       "WorkItems": "الأعمال",
-      "Notifications": "الإشعارات"
+      "Notifications": "الإشعارات",
+      "Documents": "المستندات"
     },
     "detail": {
       "panelTitle": "قيد التدقيق",
@@ -2210,7 +2211,8 @@
       "work_item": "عمل",
       "task": "مهمة",
       "report": "تقرير",
-      "correspondence": "مراسلة"
+      "correspondence": "مراسلة",
+      "document": "مستند"
     },
     "empty": {
       "pending": "لا شيء بانتظار إجرائك.",
@@ -2260,7 +2262,8 @@
     "access": {
       "ok": "لديه وصول",
       "will_be_added": "سيُمنح حق الاطلاع",
-      "refused": "لا يمكنه الاستلام"
+      "refused": "لا يمكنه الاستلام",
+      "document_will_be_added": "سيتمكن من فتح هذا المستند"
     },
     "refusal": {
       "not_found": "غير موجود",
@@ -2269,7 +2272,8 @@
       "self": "هذا أنت",
       "no_record_access": "لا يمكنه فتح السجل ولا يمكنك إضافته",
       "cannot_add": "لا يمكن إضافته إلى السجل",
-      "already_responsible": "هو المسؤول عن السجل حاليًا"
+      "already_responsible": "هو المسؤول عن السجل حاليًا",
+      "cannot_open_document": "لا يمكنه فتح هذا المستند ولا يمكنك إضافته"
     },
     "warnings": {
       "away": "{name} غير متاح الآن.",
@@ -2293,7 +2297,9 @@
       "removeRefused": "احذف من لا يمكنه الاستلام.",
       "confirmAdd": "أكّد منحهم حق الاطلاع أو أزلهم.",
       "addAsMembers": "منح حق الاطلاع على هذا السجل لـ: {names}",
-      "requiresAck": "اطلب منهم الإقرار بالاستلام"
+      "requiresAck": "اطلب منهم الإقرار بالاستلام",
+      "titleDocument": "إرسال هذا المستند",
+      "addAsReaders": "سيتمكن من فتح هذا المستند: {names}"
     },
     "delegation": {
       "to": "مفوّض إلى {name}",
@@ -3289,7 +3295,8 @@
     "kind": {
       "work_item": "عمل",
       "report": "تقرير",
-      "correspondence": "مراسلة"
+      "correspondence": "مراسلة",
+      "document": "مستند"
     }
   },
   "documents": {
@@ -3538,6 +3545,7 @@
       "sent": "أرسله {actor}",
       "archived": "أرشفه {actor}",
       "unarchived": "استعاده {actor} من الأرشيف"
-    }
+    },
+    "sentTo": "أُرسل إلى"
   }
 }

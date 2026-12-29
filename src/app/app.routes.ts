@@ -62,7 +62,7 @@ export const routes: Routes = [
       },
       {
         path: 'handovers', canMatch: [permissionGuard],
-        data: { title: 'nav.handovers', anyPermissions: [P.workItems.transfer, P.correspondence.manage, P.reports.manage] },
+        data: { title: 'nav.handovers', anyPermissions: [P.workItems.transfer, P.correspondence.manage, P.reports.manage, P.documents.manage] },
         loadComponent: () => import('./features/handovers/handovers.component').then((m) => m.HandoversComponent),
       },
       { path: 'profile', data: { title: 'userMenu.account' }, loadComponent: () => import('./features/profile/profile.component').then((m) => m.ProfileComponent) },
