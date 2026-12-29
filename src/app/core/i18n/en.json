@@ -3384,7 +3384,9 @@
     },
     "emptyFiltered": "No documents match your search or filters.",
     "record": {
-      "empty": "No documents here yet."
+      "empty": "No documents here yet.",
+      "failed": "The documents could not be loaded.",
+      "more": "Showing {n} of {total} documents."
     },
     "saveAs": "Save as document",
     "goWith": "Documents that will be deleted with it: {n}",

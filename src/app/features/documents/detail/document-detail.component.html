@@ -35,6 +35,7 @@
   </header>
 
   <div class="banners">
+    @if (error()) { <div class="lawms-alert error" role="alert" data-testid="document-error"><span class="grow">{{ error() }}</span><button mat-button type="button" (click)="load()">{{ 'workItems.reload' | t }}</button></div> }
     @if (stale()) {
       <div class="lawms-alert warn" role="alert" data-testid="document-stale"><lawms-icon name="refresh" [size]="16" /><span class="grow">{{ 'errors.Document.Concurrency' | t }}</span><button mat-button type="button" (click)="load()">{{ 'workItems.reload' | t }}</button></div>
     }

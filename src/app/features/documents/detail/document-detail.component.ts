@@ -34,7 +34,7 @@ import {
 import { DocumentActivityComponent } from '../shared/document-activity.component';
 import { DOCUMENT_CHIPS } from '../shared/document-chips';
 import { DocumentPreviewComponent, DocumentPreviewDialogComponent, downloadVersion } from '../shared/document-preview.component';
-import { actionLabel, documentActions, isPreviewed } from '../shared/document-rules';
+import { actionLabel, documentActions, isConflict, isPreviewed } from '../shared/document-rules';
 import { DocumentVersionsComponent, VersionRequest } from '../shared/version-list.component';
 
 const ICON: Partial<Record<DocumentAction, IconName>> = {
@@ -126,6 +126,7 @@ export class DocumentDetailComponent {
     } catch (e) {
       if (ref !== this.reference()) return;
       this.notFound.set(e instanceof ApiError && (e.status === 404 || e.status === 403));
+      if (this.notFound()) this.doc.set(null);   // not open to me any more: nothing of it stays on the screen
       this.error.set(errorMessage(this.language, e));
     }
   }
@@ -162,23 +163,28 @@ export class DocumentDetailComponent {
   protected who(d: DocumentDetail): void { this.dialog.open(DocumentWhoDialogComponent, { data: d, width: '480px', maxWidth: '96vw' }); }
   protected openFull(): void { this.panel.close(); void this.router.navigate(['/documents', this.reference()]); }
 
-  /** Cancelling after someone else added a version still reloads the page, because it is out of date. */
+  /** Cancelling still reloads when someone else added a version, or when a file was being sent: the server may have stored it. */
   private newVersion(d: DocumentDetail): void {
     const ref = this.dialog.open(DocumentVersionDialogComponent, { data: d, width: '560px', maxWidth: '96vw' });
     const form = ref.componentInstance;
-    ref.afterClosed().subscribe((ok) => { if (ok || form.outdated()) void this.afterChange(); });
+    ref.afterClosed().subscribe((ok) => { if (ok || form.outdated() || form.sent()) void this.afterChange(); });
   }
 
-  private open<T>(component: Type<T>, d: DocumentDetail, width: string): void {
-    this.dialog.open(component, { data: d, width, maxWidth: '96vw' }).afterClosed().subscribe((ok) => { if (ok) void this.afterChange(); });
+  private open<T extends { conflict(): boolean }>(component: Type<T>, d: DocumentDetail, width: string): void {
+    const ref = this.dialog.open(component, { data: d, width, maxWidth: '96vw' });
+    const form = ref.componentInstance;
+    ref.afterClosed().subscribe((ok) => { if (ok) void this.afterChange(); else if (form.conflict()) this.stale.set(true); });
   }
 
   private reason(action: string, call: (reason: string) => Observable<DocumentSavedResponse>, danger = false): void {
+    let conflict = false;
+    const send = (reason: string) => firstValueFrom(call(reason)).catch((e: unknown) => { conflict = isConflict(e); throw e; });
     const data: ReasonDialogData = {
       title: `documents.dialog.${action}.title`, confirm: `documents.dialog.${action}.confirm`, body: `documents.dialog.${action}.body`, required: true,
-      min: DOCUMENT_LIMITS.reasonMin, max: DOCUMENT_LIMITS.reasonMax, danger, run: (t) => firstValueFrom(call(t ?? '')),
+      min: DOCUMENT_LIMITS.reasonMin, max: DOCUMENT_LIMITS.reasonMax, danger, run: (t) => send(t ?? ''),
     };
-    this.dialog.open(ReasonDialogComponent, { data, width: '520px', maxWidth: '96vw' }).afterClosed().subscribe((ok) => { if (ok) void this.afterChange(); });
+    this.dialog.open(ReasonDialogComponent, { data, width: '520px', maxWidth: '96vw' }).afterClosed()
+      .subscribe((ok) => { if (ok) void this.afterChange(); else if (conflict) this.stale.set(true); });
   }
 
   private delete(d: DocumentDetail): void {
@@ -203,7 +209,7 @@ export class DocumentDetailComponent {
   }
 
   private fail(e: unknown): void {
-    if (e instanceof ApiError && e.code === 'Document.Concurrency') this.stale.set(true);
+    if (isConflict(e)) this.stale.set(true);
     else this.snack.open(errorMessage(this.language, e), undefined, { duration: 6000 });
   }
   private say(key: string, reference: string): void { this.snack.open(this.language.t(key, { reference: isolateLtr(reference) }), undefined, { duration: 6000 }); }

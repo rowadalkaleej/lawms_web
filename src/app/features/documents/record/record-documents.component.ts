@@ -31,7 +31,8 @@ import { addDocumentQuery } from '../shared/document-rules';
           <lawms-document-approval [current]="d.currentNumber" [approved]="d.approvedNumber" />
           @if (d.archived) { <span class="wi-chip"><lawms-icon name="archive" [size]="13" />{{ 'documents.archived' | t }}</span> }
           @if (kind() === 'work_item' && d.link?.kind && d.link?.kind !== 'work_item') { <lawms-document-link [link]="d.link" /> }</li>
-      } @empty { @if (loaded()) { <li class="ref">{{ 'documents.record.empty' | t }}</li> } }
+      } @empty { @if (failed()) { <li class="ref" data-testid="record-documents-failed">{{ 'documents.record.failed' | t }}</li> } @else if (loaded()) { <li class="ref">{{ 'documents.record.empty' | t }}</li> } }
+      @if (total() > items().length) { <li class="ref" data-testid="record-documents-more">{{ 'documents.record.more' | t: { n: items().length, total: total() } }}</li> }
     </ul>
     @if (canAdd()) { <button mat-button type="button" (click)="create()" data-testid="record-new-document"><lawms-icon name="plus" [size]="15" class="gap" />{{ 'documents.new' | t }}</button> }
   `,
@@ -53,7 +54,9 @@ export class RecordDocumentsComponent {
   private readonly router = inject(Router);
   private readonly viewport = inject(Viewport);
   protected readonly items = signal<DocumentListItem[]>([]);
+  protected readonly total = signal(0);
   protected readonly loaded = signal(false);
+  protected readonly failed = signal(false);
 
   constructor() {
     effect(() => { this.kind(); this.recordId(); this.reloadKey(); untracked(() => void this.load()); });
@@ -73,9 +76,11 @@ export class RecordDocumentsComponent {
 
   private async load(): Promise<void> {
     const id = this.recordId();
-    const list = await firstValueFrom(this.api.forRecord(this.kind(), id)).catch(() => []);
+    const list = await firstValueFrom(this.api.forRecord(this.kind(), id)).catch(() => null);
     if (id !== this.recordId()) return;
-    this.items.set(list);
+    this.failed.set(!list);
+    this.items.set(list?.items ?? []);
+    this.total.set(list?.total ?? 0);
     this.loaded.set(true);
   }
 }

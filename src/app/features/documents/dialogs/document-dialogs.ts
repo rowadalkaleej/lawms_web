@@ -22,7 +22,7 @@ import { DocumentsApi } from '../data/documents.api';
 import { DocumentsStore } from '../data/documents.store';
 import { AudienceRecord, DocumentAudienceComponent, audienceAnswer } from '../shared/document-audience.component';
 import { DocumentPreviewDialogComponent, downloadVersion } from '../shared/document-preview.component';
-import { audienceAnswered, isPreviewed, outdatedVersion, titleOk } from '../shared/document-rules';
+import { audienceAnswered, isConflict, isPreviewed, outdatedVersion, titleOk } from '../shared/document-rules';
 import { DocumentFileFieldComponent, runUpload } from '../shared/file-field.component';
 import { DocumentRecordPickerComponent } from '../shared/record-picker.component';
 
@@ -47,6 +47,8 @@ abstract class DocumentDialogBase {
   protected readonly me = inject(AuthStore).user()?.id ?? '';
   protected readonly busy = signal(false);
   protected readonly error = signal('');
+  /** Someone else changed the document: the page behind the dialog is out of date, also when the dialog is cancelled. */
+  readonly conflict = signal(false);
 
   protected async save(call: () => Observable<unknown>): Promise<void> {
     this.busy.set(true);
@@ -55,6 +57,7 @@ abstract class DocumentDialogBase {
       await firstValueFrom(call(), { defaultValue: null });
       this.ref.close(true);
     } catch (e) {
+      if (isConflict(e)) this.conflict.set(true);
       this.error.set(errorMessage(this.language, e));
     } finally {
       this.busy.set(false);
@@ -109,6 +112,8 @@ export class DocumentVersionDialogComponent extends DocumentDialogBase {
   protected readonly basedOn = signal(this.doc.lastNumber);
   /** Set when someone was faster; the page behind the dialog is out of date from then on. */
   readonly outdated = signal<{ number: number; name: string | null } | null>(null);
+  /** A file was sent: closing the dialog now does not say whether the server stored it. */
+  readonly sent = signal(false);
   protected readonly newer = signal<DocumentVersion | null>(null);
 
   protected previewed(v: DocumentVersion): boolean { return isPreviewed(v); }
@@ -117,6 +122,7 @@ export class DocumentVersionDialogComponent extends DocumentDialogBase {
     const file = this.file();
     if (!file || this.busy()) return;
     this.busy.set(true);
+    this.sent.set(true);
     this.error.set('');
     try {
       const r = await runUpload(this.api.addVersion(this.doc.id, this.basedOn(), this.note().trim() || null, file), this.destroy, (n) => this.progress.set(n));

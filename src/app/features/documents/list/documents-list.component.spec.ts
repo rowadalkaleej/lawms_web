@@ -7,7 +7,7 @@ import { SidePanel } from '../../../layout/side-panel/side-panel.service';
 import { documentMeta, documentRow, emptyPage, noPhotos } from '../../../testing/document-fakes';
 import { makeUser } from '../../../testing/fixtures';
 import { AddDocumentComponent } from '../create/add-document.component';
-import { DocumentListItem, DocumentMeta } from '../data/document.models';
+import { DocumentListItem } from '../data/document.models';
 import { DocumentsApi } from '../data/documents.api';
 import { DocumentDetailComponent } from '../detail/document-detail.component';
 import { DocumentsListComponent } from './documents-list.component';
@@ -15,7 +15,6 @@ import { DocumentsListComponent } from './documents-list.component';
 describe('DocumentsListComponent', () => {
   const params = new BehaviorSubject<Record<string, string>>({});
   const list = vi.fn();
-  let meta: DocumentMeta;
   let fixture: ComponentFixture<DocumentsListComponent>;
 
   const show = async (items: DocumentListItem[], query: Record<string, string> = {}) => {
@@ -34,11 +33,10 @@ describe('DocumentsListComponent', () => {
   };
 
   beforeEach(() => {
-    meta = documentMeta;
     TestBed.configureTestingModule({
       providers: [
         provideRouter([]), noPhotos, { provide: ActivatedRoute, useValue: { queryParams: params } },
-        { provide: DocumentsApi, useValue: { meta: () => of(meta), counts: () => of({ all: 3, mine: 1 }), list } },
+        { provide: DocumentsApi, useValue: { meta: () => of(documentMeta), counts: () => of({ all: 3, mine: 1 }), list } },
       ],
     });
     TestBed.inject(LanguageService).set('en');
@@ -87,7 +85,8 @@ describe('DocumentsListComponent', () => {
   });
 
   it('does not take files from someone who may not add documents', async () => {
-    meta = { ...documentMeta, canCreate: false };
+    // The person's own permissions decide: `meta` stays in memory when someone else signs in on the same tab.
+    TestBed.inject(AuthStore).setUser(makeUser(['documents.read']));
     await show([]);
     expect(find('new-document')).toBeNull();
     drop([new File(['x'], 'lease.pdf')]);

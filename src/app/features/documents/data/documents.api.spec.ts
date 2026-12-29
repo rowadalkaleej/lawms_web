@@ -52,4 +52,13 @@ describe('DocumentsApi', () => {
       backend.expectOne(`/api/${path}/r1/documents`).flush([]);
     }
   });
+
+  it('knows how many documents a record has beyond the first hundred', () => {
+    const totals: number[] = [];
+    api.forRecord('task', 'r1').subscribe((r) => totals.push(r.total));
+    backend.expectOne('/api/tasks/r1/documents').flush([], { headers: { 'X-Total-Count': '130' } });
+    api.forRecord('task', 'r1').subscribe((r) => totals.push(r.total));
+    backend.expectOne('/api/tasks/r1/documents').flush([]);   // without the header: what was sent
+    expect(totals).toEqual([130, 0]);
+  });
 });

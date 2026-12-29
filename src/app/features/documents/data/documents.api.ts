@@ -1,11 +1,11 @@
 import { HttpClient, HttpEvent, HttpParams } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
-import { Observable } from 'rxjs';
+import { Observable, map } from 'rxjs';
 import { API_BASE_URL } from '../../../core/http/api-base-url';
 import {
   ActivityItem, AddDocumentVersionResponse, ChangeDocumentLevelRequest, CreateDocumentFromAttachmentRequest, CreateDocumentRequest, CreateDocumentResponse,
   DeleteDocumentRequest, DocumentCounts, DocumentDeletePreview, DocumentDetail, DocumentLinkKind, DocumentListItem, DocumentMeta, DocumentPeopleOptions,
-  DocumentQuery, DocumentSavedResponse, LinkDocumentRequest, PagedResult, SetDocumentPeopleRequest, UpdateDocumentRequest,
+  DocumentQuery, DocumentSavedResponse, LinkDocumentRequest, PagedResult, RecordDocuments, SetDocumentPeopleRequest, UpdateDocumentRequest,
 } from './document.models';
 
 /** Actions that take only a reason and the row version. */
@@ -27,8 +27,12 @@ export class DocumentsApi {
   activity(id: string, page = 1, pageSize = 30): Observable<PagedResult<ActivityItem>> {
     return this.http.get<PagedResult<ActivityItem>>(this.url(`/${id}/activity`), { params: { page, pageSize } });
   }
-  forRecord(kind: DocumentLinkKind, recordId: string): Observable<DocumentListItem[]> {
-    return this.http.get<DocumentListItem[]>(`${this.base}/${RECORD_PATH[kind]}/${recordId}/documents`);
+  /** The first 100 documents of a record the person can open; the header says how many there are in all. */
+  forRecord(kind: DocumentLinkKind, recordId: string): Observable<RecordDocuments> {
+    return this.http.get<DocumentListItem[]>(`${this.base}/${RECORD_PATH[kind]}/${recordId}/documents`, { observe: 'response' }).pipe(map((r) => {
+      const items = r.body ?? [];
+      return { items, total: Math.max(Number(r.headers.get('X-Total-Count')) || 0, items.length) };
+    }));
   }
   /** People who can be named, and how many are on the record. */
   people(q: string, link: { kind: DocumentLinkKind; id: string } | null, documentId?: string | null): Observable<DocumentPeopleOptions> {

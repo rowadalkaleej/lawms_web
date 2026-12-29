@@ -1,6 +1,8 @@
+import { signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
-import { Observable, of, throwError } from 'rxjs';
+import { MatDialog } from '@angular/material/dialog';
+import { Observable, Subject, of, throwError } from 'rxjs';
 import { AuthStore } from '../../../core/auth/auth.store';
 import { ApiError } from '../../../core/http/api-error';
 import { LanguageService } from '../../../core/i18n/language.service';
@@ -154,5 +156,48 @@ describe('DocumentDetailComponent', () => {
     all('version-approve')[0].click();
     await settle();
     expect(all('document-stale').length).toBe(1);
+  });
+
+  // ── found in the review of the diff ──
+
+  const reload = async () => { await (fixture.componentInstance as unknown as { load(): Promise<void> }).load(); await settle(); };
+
+  it.each([403, 404])('stops showing the document when a reload says it is not open to me any more (%s)', async (status) => {
+    await show({});
+    expect(all('document-heading').length).toBe(1);
+    answer = () => throwError(() => new ApiError(status, 'Document.NotFound'));
+    await reload();
+    expect(all('document-heading').length).toBe(0);
+    expect(all('document-error').length).toBe(1);
+  });
+
+  it('keeps the document and says so when a reload fails for another reason', async () => {
+    await show({});
+    answer = () => throwError(() => new ApiError(500, 'General.Unknown'));
+    await reload();
+    expect(all('document-heading').length).toBe(1);
+    expect(all('document-error').length).toBe(1);
+  });
+
+  it('says the page is out of date after a dialog met a conflict, also when the dialog is cancelled', async () => {
+    const closed = new Subject<boolean | undefined>();
+    const form = { conflict: signal(true) };
+    vi.spyOn(TestBed.inject(MatDialog), 'open').mockReturnValue({ afterClosed: () => closed, componentInstance: form } as never);
+    await show({ allowedActions: ['edit'] });
+    (fixture.componentInstance as unknown as { run(a: string): void }).run('edit');
+    closed.next(undefined);
+    await settle();
+    expect(all('document-stale').length).toBe(1);
+  });
+
+  it('reloads after a new version was being sent when the dialog was closed: the server may have stored it', async () => {
+    const closed = new Subject<boolean | undefined>();
+    vi.spyOn(TestBed.inject(MatDialog), 'open').mockReturnValue({ afterClosed: () => closed, componentInstance: { outdated: signal(null), sent: signal(true) } } as never);
+    await show({ allowedActions: ['add_version'] });
+    answer = () => of(documentDetail({ currentNumber: 2, lastNumber: 2 }));
+    (fixture.componentInstance as unknown as { run(a: string): void }).run('add_version');
+    closed.next(undefined);
+    await settle();
+    expect(text('document-version')).toBe('Version 2');
   });
 });

@@ -1,6 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
-import { of } from 'rxjs';
+import { of, throwError } from 'rxjs';
 import { AuthStore } from '../../../core/auth/auth.store';
 import { LanguageService } from '../../../core/i18n/language.service';
 import { SidePanel } from '../../../layout/side-panel/side-panel.service';
@@ -28,7 +28,7 @@ describe('RecordDocumentsComponent', () => {
   };
 
   beforeEach(() => {
-    forRecord.mockReset().mockImplementation(() => of([documentRow({ archived: true })]));
+    forRecord.mockReset().mockImplementation(() => of({ items: [documentRow({ archived: true })], total: 1 }));
     TestBed.configureTestingModule({ providers: [provideRouter([]), noPhotos, { provide: DocumentsApi, useValue: { forRecord } }] });
     TestBed.inject(LanguageService).set('en');
     TestBed.inject(AuthStore).setUser(makeUser(['documents.read', 'documents.create']));
@@ -40,6 +40,19 @@ describe('RecordDocumentsComponent', () => {
     expect(all(f, 'record-document')[0].textContent).toMatch(/Lease agreement.*Archived/s);
     TestBed.inject(DocumentsStore).notifyChanged();
     expect(forRecord).toHaveBeenCalledTimes(2);
+  });
+
+  it('says when there are more documents than it shows', async () => {
+    expect(all(await open(false), 'record-documents-more').length).toBe(0);
+    forRecord.mockImplementation(() => of({ items: [documentRow()], total: 130 }));
+    expect(all(await open(false), 'record-documents-more')[0].textContent).toContain('1 of 130');
+  });
+
+  it('does not say "no documents" when they could not be loaded', async () => {
+    forRecord.mockImplementation(() => throwError(() => new Error('offline')));
+    const f = await open(false);
+    expect(all(f, 'record-documents')[0].textContent).not.toContain('No documents here yet');
+    expect(all(f, 'record-documents-failed').length).toBe(1);
   });
 
   it('adds a document to this record only when the server allows it', async () => {

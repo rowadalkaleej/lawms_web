@@ -184,4 +184,23 @@ describe('document dialogs', () => {
       expect(text('delete-blocked')).toContain('It can be deleted from');
     });
   });
+
+  it('remembers a conflict, so the page behind can say that it is out of date', async () => {
+    api.changeLevel.mockImplementation(() => throwError(() => new ApiError(409, 'Document.Concurrency')));
+    const c = await open(DocumentLevelDialogComponent, { confidentiality: 'restricted', ownConfidentiality: 'restricted', audience: 'named' });
+    c.reason.set('No longer private');
+    await c.ok();
+    await settle();
+    expect((c as unknown as { conflict(): boolean }).conflict()).toBe(true);
+    expect(close).not.toHaveBeenCalled();
+  });
+
+  it('remembers that a new version was sent, also when it failed', async () => {
+    api.addVersion.mockImplementation(() => throwError(() => new ApiError(409, 'Document.SameFile')));
+    const c = await open(DocumentVersionDialogComponent, {});
+    expect((c as unknown as { sent(): boolean }).sent()).toBe(false);
+    c.file.set(new File(['x'], 'a.pdf'));
+    await c.ok();
+    expect((c as unknown as { sent(): boolean }).sent()).toBe(true);
+  });
 });

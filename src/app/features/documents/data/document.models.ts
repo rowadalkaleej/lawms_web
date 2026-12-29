@@ -46,6 +46,9 @@ export interface DocumentListItem {
   kind: string | null; updatedAtUtc: string; updatedBy: UserReference | null; onHold: boolean; archived: boolean;
 }
 
+/** The section on a record: at most 100 rows, and how many the person can open. */
+export interface RecordDocuments { items: DocumentListItem[]; total: number; }
+
 /** Who did something, when, and why. */
 export interface DocumentEvent { by: UserReference | null; atUtc: string; reason: string | null; }
 

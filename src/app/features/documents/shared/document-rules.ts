@@ -39,6 +39,9 @@ export function isPreviewed(v: Pick<DocumentVersion, 'canPreview' | 'kind'> | nu
   return !!v?.canPreview && (v.kind === 'pdf' || v.kind === 'image');
 }
 
+/** Someone else changed the document since it was loaded: what is on the screen is out of date. */
+export function isConflict(e: unknown): boolean { return e instanceof ApiError && e.code === 'Document.Concurrency'; }
+
 /** DR5: someone added a version while this one was being prepared. */
 export function outdatedVersion(e: unknown): { number: number; name: string | null } | null {
   if (!(e instanceof ApiError) || e.code !== 'Document.VersionOutdated' || typeof e.extras['number'] !== 'number') return null;

@@ -496,6 +496,9 @@ test('8. a document is sent for information and the recipient marks it as read',
 });
 
 test('opening the document from the inbox marks the send as read', async ({ browser }) => {
+  // No open page while the two are sent: one that counts between them can leave the first count in the server's cache for 30 seconds.
+  const b = await as(browser, USERS.dcOut.email);
+  await b.goto('about:blank');
   const [plain, ack] = [await emp.document('Travel guide'), await emp.document('Safety rules')];
   for (const [d, requiresAck] of [[plain, false], [ack, true]] as const) {
     await emp.call('POST', '/api/routings', {
@@ -505,7 +508,6 @@ test('opening the document from the inbox marks the send as read', async ({ brow
   }
   const status = (d: Ref) => psql(`SELECT status FROM lawms.routings WHERE subject_id = '${d.id}'`);
 
-  const b = await as(browser, USERS.dcOut.email);
   const line = (title: string) => b.getByTestId('inbox-row').filter({ hasText: title });
   const follow = async (d: Ref, title: string) => {
     await b.goto('/inbox?tab=information&kind=document');

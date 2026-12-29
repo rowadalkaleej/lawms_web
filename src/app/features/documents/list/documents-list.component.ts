@@ -51,6 +51,7 @@ export class DocumentsListComponent {
   private readonly route = inject(ActivatedRoute);
   private readonly panel = inject(SidePanel);
   private readonly snack = inject(MatSnackBar);
+  private readonly auth = inject(AuthStore);
   protected readonly viewport = inject(Viewport);
   protected readonly language = inject(LanguageService);
   protected readonly TABS = DOCUMENT_TABS;
@@ -68,8 +69,9 @@ export class DocumentsListComponent {
   protected readonly searchText = signal('');
   protected readonly showFilters = signal(false);
   protected readonly over = signal(false);
-  protected readonly canCreate = computed(() => this.store.meta()?.canCreate ?? false);
-  protected readonly canReadItems = inject(AuthStore).has(P.workItems.read);
+  /** From the person's own permissions: `meta` stays in memory when someone else signs in on the same tab. */
+  protected readonly canCreate = computed(() => this.auth.hasAll([P.documents.read, P.documents.create]));
+  protected readonly canReadItems = this.auth.has(P.workItems.read);
   private readonly pickedItem = signal<LetterItemPick | null>(null);
   /** The picked work item; after a reload its reference comes from a result that is linked to it directly. */
   protected readonly workItem = computed<LetterItemPick | null>(() => {
