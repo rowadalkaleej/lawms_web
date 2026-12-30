@@ -22,6 +22,9 @@ npm run build
 npm run gen:permissions                     # regenerate src/app/core/auth/permissions.ts from the API catalog
 ```
 
+`gen:permissions` needs a running API and `LAWMS_TOKEN` (an access token with `permissions.read`), or
+`-- --file catalog.json` with a saved `GET /api/permissions` response.
+
 CI runs lint, unit tests and build. Formatting is Prettier (`printWidth` 100, single quotes).
 
 End-to-end tests (`npm run e2e`, Playwright) are not in CI. They need the real API on `:5180` with a
@@ -56,6 +59,9 @@ Things that span several files:
   `X-LAWMS-CSRF: 1`.
 - **Routes and menu**: `app.routes.ts` builds a "coming soon" placeholder for every `NAV` item whose route is
   not in the `BUILT` set. A new screen needs its route, its `NAV` entry and its path added to `BUILT`.
+  Record pages (`tasks/:reference`, …; not `inbox/:reference`) carry no permission guard, because a
+  person assigned to a restricted record may open it without the module's read permission. The list routes
+  therefore need `pathMatch: 'full'`, or their guard would close the record pages too.
 - **Permissions**: UI checks only hide what the API refuses anyway. `permissions.ts` is generated; never edit
   it by hand.
 - **Actions**: records come with `allowedActions` from the API. Show buttons from that list; do not re-implement
